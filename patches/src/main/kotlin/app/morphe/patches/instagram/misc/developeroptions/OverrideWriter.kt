@@ -161,7 +161,7 @@ internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWri
         val call = calls.only("override type decoder")
         publicStatic(call)
         TypeDecoder.Call(call.toString()) to callSite(putCode, call)
-    } else inlineDecoder(putCode)
+    } else inlineDecoder(put, putCode, updates)
     val dispatch = put.requireDispatch(putCode, site, updates)
 
     // The interface declares what the store calls, plus the remove its reset calls.
@@ -245,49 +245,229 @@ private fun callSite(code: List<Instruction>, decoder: MethodReference): DecodeS
     return DecodeSite(id, result, call + 2)
 }
 
-/**
- * 450's decoder, written into the put: a shift count, the ID shifted right by it, a mask, the
- * shifted ID masked in place, and that cut to an int. The type stub repeats it, so the mask must
- * fit an int.
- */
-private fun inlineDecoder(code: List<Instruction>): Pair<TypeDecoder, DecodeSite> {
-    val sites = (4 until code.size).mapNotNull { at ->
-        val shift = code[at - 4]; val shifted = code[at - 3]; val mask = code[at - 2]; val masked = code[at - 1]; val cut = code[at]
-        if (cut.opcode == Opcode.LONG_TO_INT && masked.opcode == Opcode.AND_LONG_2ADDR && shifted.opcode == Opcode.USHR_LONG &&
-            mask.opcode in WIDE_CONSTANTS && shift.opcode in NARROW_CONSTANTS &&
-            (cut as TwoRegisterInstruction).registerB == (masked as TwoRegisterInstruction).registerA &&
-            masked.registerB == (mask as OneRegisterInstruction).registerA &&
-            (shifted as ThreeRegisterInstruction).registerA == masked.registerA &&
-            shifted.registerC == (shift as OneRegisterInstruction).registerA
-        ) {
-            val literal = (mask as WideLiteralInstruction).wideLiteral
-            val id = shifted.registerB
-            Triple((shift as NarrowLiteralInstruction).narrowLiteral, literal, DecodeSite(listOf(id, id + 1), cut.registerA, at + 1))
-        } else null
-    }.ifEmpty {
-        // Alternative D8 ordering/shape: long shifted then cut to int and masked with and-int/lit*.
-        (2 until code.size).mapNotNull { at ->
-            val shift = code[at - 2]; val shifted = code[at - 1]; val cut = code[at]; val mask = code.getOrNull(at + 1)
-            if (shift.opcode in NARROW_CONSTANTS && shifted.opcode == Opcode.USHR_LONG &&
-                cut.opcode == Opcode.LONG_TO_INT && mask != null &&
-                (mask.opcode == Opcode.AND_INT_LIT8 || mask.opcode == Opcode.AND_INT_LIT16) &&
-                (shifted as ThreeRegisterInstruction).registerC == (shift as OneRegisterInstruction).registerA &&
-                (cut as TwoRegisterInstruction).registerB == shifted.registerA &&
-                (mask as TwoRegisterInstruction).registerB == cut.registerA
-            ) {
-                val literal = (mask as NarrowLiteralInstruction).narrowLiteral.toLong()
-                val id = shifted.registerB
-                Triple((shift as NarrowLiteralInstruction).narrowLiteral, literal, DecodeSite(listOf(id, id + 1), mask.registerA, at + 2))
-            } else null
-        }
-    }
-    val (shiftCount, mask, site) = sites.only("override type decoder")
-    if (mask !in 0..Int.MAX_VALUE.toLong()) writerRefuse("override type decoder's mask doesn't fit an int")
-    return TypeDecoder.Bits(shiftCount, mask.toInt()) to site
+private sealed interface InlineSym {
+    val isWide: Boolean get() = false
+    data class Narrow(val value: Int) : InlineSym
+    data class Wide(val value: Long) : InlineSym { override val isWide get() = true }
+    data class PreMask(val idRoot: Int, val mask: Long) : InlineSym { override val isWide get() = true }
+    data class LeftShifted(val idRoot: Int, val shift: Int) : InlineSym { override val isWide get() = true }
+    data class Shifted(val idRoot: Int, val shift: Int, val mask: Long?) : InlineSym { override val isWide get() = true }
+    data class Cut(val idRoot: Int, val shift: Int) : InlineSym
 }
 
-private val NARROW_CONSTANTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST)
-private val WIDE_CONSTANTS = setOf(Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE)
+private data class InlineCandidate(val shift: Int, val mask: Long, val site: DecodeSite)
+
+/**
+ * Resolves an inlined parameter-type decoder via forward CFG dataflow over [code]: supports hoisted
+ * or reordered constants, `move-wide` aliases, 2addr/3addr shifts & masks, pre-shift or post-cut
+ * masks, and left+unsigned-right bitfield extraction.
+ */
+private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<String, String>): Pair<TypeDecoder, DecodeSite> {
+    if (code.isEmpty()) writerRefuse("expected one override type decoder, found 0")
+    val addresses = IntArray(code.size + 1)
+    code.forEachIndexed { i, instruction -> addresses[i + 1] = addresses[i] + instruction.codeUnits }
+    val indexAt = code.indices.associateBy { addresses[it] }
+    val tries = method.implementation?.tryBlocks.orEmpty().map { block ->
+        Triple(block.startCodeAddress, block.startCodeAddress + block.codeUnitCount, block.exceptionHandlers.mapNotNull { indexAt[it.handlerCodeAddress] })
+    }
+    val leaving = setOf(Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_OBJECT, Opcode.RETURN_WIDE, Opcode.THROW)
+    val narrowConsts = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16)
+    val wideConsts = setOf(Opcode.CONST_WIDE_16, Opcode.CONST_WIDE_32, Opcode.CONST_WIDE, Opcode.CONST_WIDE_HIGH16)
+    val narrowMoves = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16)
+    val wideMoves = setOf(Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16)
+    val objMoves = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
+
+    data class FlowState(val syms: Map<Int, InlineSym>, val aliases: Map<Int, Int>)
+
+    val states = mutableMapOf<Int, FlowState>()
+    val pending = ArrayDeque<Int>()
+    fun enqueue(index: Int, incoming: FlowState) {
+        if (index !in code.indices) return
+        val prev = states[index]
+        val joined = if (prev == null) incoming else FlowState(
+            prev.syms.filter { (r, v) -> incoming.syms[r] == v },
+            prev.aliases.filter { (r, a) -> incoming.aliases[r] == a },
+        )
+        if (prev == null || prev != joined) {
+            states[index] = joined
+            pending += index
+        }
+    }
+    fun clearReg(syms: MutableMap<Int, InlineSym>, aliases: MutableMap<Int, Int>, reg: Int, isWide: Boolean) {
+        syms.remove(reg); aliases.remove(reg)
+        if (syms[reg - 1]?.isWide == true) syms.remove(reg - 1)
+        aliases.remove(reg - 1)
+        if (isWide) {
+            syms.remove(reg + 1); aliases.remove(reg + 1)
+        }
+    }
+
+    val candidates = linkedMapOf<Int, InlineCandidate>()
+    enqueue(0, FlowState(emptyMap(), emptyMap()))
+    var steps = 0
+    while (pending.isNotEmpty() && ++steps <= 20_000) {
+        val at = pending.removeFirst()
+        val instruction = code[at]
+        val state = states.getValue(at)
+        val syms = state.syms.toMutableMap()
+        val aliases = state.aliases.toMutableMap()
+        fun idRootOf(reg: Int): Int = aliases[reg] ?: reg
+
+        when (instruction.opcode) {
+            in narrowConsts -> {
+                val r = (instruction as OneRegisterInstruction).registerA
+                clearReg(syms, aliases, r, false)
+                syms[r] = InlineSym.Narrow((instruction as NarrowLiteralInstruction).narrowLiteral)
+            }
+            in wideConsts -> {
+                val r = (instruction as OneRegisterInstruction).registerA
+                clearReg(syms, aliases, r, true)
+                syms[r] = InlineSym.Wide((instruction as WideLiteralInstruction).wideLiteral)
+            }
+            in narrowMoves, in objMoves -> {
+                val mv = instruction as TwoRegisterInstruction
+                val v = syms[mv.registerB]
+                clearReg(syms, aliases, mv.registerA, false)
+                if (v != null && !v.isWide) syms[mv.registerA] = v
+            }
+            in wideMoves -> {
+                val mv = instruction as TwoRegisterInstruction
+                val v = syms[mv.registerB]
+                val root = idRootOf(mv.registerB)
+                clearReg(syms, aliases, mv.registerA, true)
+                if (v != null && v.isWide) syms[mv.registerA] = v
+                aliases[mv.registerA] = root
+            }
+            Opcode.SHL_LONG, Opcode.SHL_LONG_2ADDR -> {
+                val isTwo = instruction.opcode == Opcode.SHL_LONG_2ADDR
+                val dst = (instruction as OneRegisterInstruction).registerA
+                val src = if (isTwo) dst else (instruction as ThreeRegisterInstruction).registerB
+                val shReg = if (isTwo) (instruction as TwoRegisterInstruction).registerB else (instruction as ThreeRegisterInstruction).registerC
+                val sh = (syms[shReg] as? InlineSym.Narrow)?.value
+                val root = idRootOf(src)
+                clearReg(syms, aliases, dst, true)
+                if (sh != null && sh in 1..63 && syms[src] == null) {
+                    syms[dst] = InlineSym.LeftShifted(root, sh)
+                }
+            }
+            Opcode.USHR_LONG, Opcode.USHR_LONG_2ADDR, Opcode.SHR_LONG, Opcode.SHR_LONG_2ADDR -> {
+                val isTwo = instruction.opcode == Opcode.USHR_LONG_2ADDR || instruction.opcode == Opcode.SHR_LONG_2ADDR
+                val isUnsigned = instruction.opcode == Opcode.USHR_LONG || instruction.opcode == Opcode.USHR_LONG_2ADDR
+                val dst = (instruction as OneRegisterInstruction).registerA
+                val src = if (isTwo) dst else (instruction as ThreeRegisterInstruction).registerB
+                val shReg = if (isTwo) (instruction as TwoRegisterInstruction).registerB else (instruction as ThreeRegisterInstruction).registerC
+                val sh = (syms[shReg] as? InlineSym.Narrow)?.value
+                val srcSym = syms[src]
+                val srcRoot = idRootOf(src)
+                clearReg(syms, aliases, dst, true)
+                if (sh != null && sh in 1..63) {
+                    when (srcSym) {
+                        is InlineSym.PreMask -> if (isUnsigned || srcSym.mask >= 0L) {
+                            syms[dst] = InlineSym.Shifted(srcSym.idRoot, sh, srcSym.mask ushr sh)
+                        }
+                        is InlineSym.LeftShifted -> if (isUnsigned && sh > srcSym.shift) {
+                            val bits = 64 - sh
+                            val mask = if (bits >= 63) Long.MAX_VALUE else (1L shl bits) - 1L
+                            syms[dst] = InlineSym.Shifted(srcSym.idRoot, sh - srcSym.shift, mask)
+                        }
+                        null -> syms[dst] = InlineSym.Shifted(srcRoot, sh, null)
+                        else -> Unit
+                    }
+                }
+            }
+            Opcode.AND_LONG, Opcode.AND_LONG_2ADDR -> {
+                val isTwo = instruction.opcode == Opcode.AND_LONG_2ADDR
+                val dst = (instruction as OneRegisterInstruction).registerA
+                val r1 = if (isTwo) dst else (instruction as ThreeRegisterInstruction).registerB
+                val r2 = if (isTwo) (instruction as TwoRegisterInstruction).registerB else (instruction as ThreeRegisterInstruction).registerC
+                val s1 = syms[r1]; val s2 = syms[r2]
+                val root1 = idRootOf(r1); val root2 = idRootOf(r2)
+                clearReg(syms, aliases, dst, true)
+                fun combine(sym: InlineSym?, symRoot: Int, wReg: Int, wSym: InlineSym?): InlineSym? {
+                    if (wSym !is InlineSym.Wide) return null
+                    if (sym is InlineSym.Shifted && sym.mask == null) return InlineSym.Shifted(sym.idRoot, sym.shift, wSym.value)
+                    if (sym == null && wReg != dst) return InlineSym.PreMask(symRoot, wSym.value)
+                    return null
+                }
+                val res = combine(s1, root1, r2, s2) ?: if (r1 != r2) combine(s2, root2, r1, s1) else null
+                if (res != null) syms[dst] = res
+            }
+            Opcode.LONG_TO_INT -> {
+                val op = instruction as TwoRegisterInstruction
+                val s = syms[op.registerB]
+                clearReg(syms, aliases, op.registerA, false)
+                if (s is InlineSym.Shifted) {
+                    if (s.mask != null) {
+                        candidates[at + 1] = InlineCandidate(s.shift, s.mask, DecodeSite(listOf(s.idRoot, s.idRoot + 1), op.registerA, at + 1))
+                    } else {
+                        syms[op.registerA] = InlineSym.Cut(s.idRoot, s.shift)
+                    }
+                }
+            }
+            Opcode.AND_INT_LIT8, Opcode.AND_INT_LIT16 -> {
+                val op = instruction as TwoRegisterInstruction
+                val cut = syms[op.registerB]
+                val lit = (instruction as NarrowLiteralInstruction).narrowLiteral
+                clearReg(syms, aliases, op.registerA, false)
+                if (cut is InlineSym.Cut) {
+                    candidates[at + 1] = InlineCandidate(cut.shift, lit.toLong() and 0xFFFFFFFFL, DecodeSite(listOf(cut.idRoot, cut.idRoot + 1), op.registerA, at + 1))
+                }
+            }
+            Opcode.AND_INT, Opcode.AND_INT_2ADDR -> {
+                val isTwo = instruction.opcode == Opcode.AND_INT_2ADDR
+                val dst = (instruction as OneRegisterInstruction).registerA
+                val r1 = if (isTwo) dst else (instruction as ThreeRegisterInstruction).registerB
+                val r2 = if (isTwo) (instruction as TwoRegisterInstruction).registerB else (instruction as ThreeRegisterInstruction).registerC
+                val s1 = syms[r1]; val s2 = syms[r2]
+                clearReg(syms, aliases, dst, false)
+                val pair = when {
+                    s1 is InlineSym.Cut && s2 is InlineSym.Narrow && (!isTwo || r2 != dst) -> s1 to s2.value
+                    s2 is InlineSym.Cut && s1 is InlineSym.Narrow && !isTwo -> s2 to s1.value
+                    else -> null
+                }
+                if (pair != null) {
+                    val (cut, mask) = pair
+                    candidates[at + 1] = InlineCandidate(cut.shift, mask.toLong() and 0xFFFFFFFFL, DecodeSite(listOf(cut.idRoot, cut.idRoot + 1), dst, at + 1))
+                }
+            }
+            else -> if (instruction.opcode.setsRegister()) {
+                val written = (instruction as OneRegisterInstruction).registerA
+                clearReg(syms, aliases, written, instruction.opcode.setsWideRegister())
+            }
+        }
+
+        val nextState = FlowState(syms, aliases)
+        if (instruction.opcode.canThrow()) {
+            val here = addresses[at]
+            tries.filter { here >= it.first && here < it.second }.flatMap { it.third }.forEach { enqueue(it, nextState) }
+        }
+        val here = addresses[at]
+        when (instruction.opcode) {
+            in leaving -> Unit
+            Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32 -> indexAt[here + (instruction as OffsetInstruction).codeOffset]?.let { enqueue(it, nextState) }
+            Opcode.PACKED_SWITCH, Opcode.SPARSE_SWITCH -> {
+                val payload = indexAt[here + (instruction as OffsetInstruction).codeOffset]?.let { code[it] as? SwitchPayload }
+                payload?.switchElements?.forEach { indexAt[here + it.offset]?.let { t -> enqueue(t, nextState) } }
+                enqueue(at + 1, nextState)
+            }
+            else -> {
+                if (instruction is OffsetInstruction) indexAt[here + instruction.codeOffset]?.let { enqueue(it, nextState) }
+                enqueue(at + 1, nextState)
+            }
+        }
+    }
+
+    val valid = candidates.values.filter { it.mask in 0..Int.MAX_VALUE.toLong() }
+    val selected = if (valid.size > 1) {
+        val matching = valid.filter { runCatching { method.requireDispatch(code, it.site, updates) }.isSuccess }
+        matching.ifEmpty { candidates.values.toList() }.only("override type decoder")
+    } else if (candidates.size == 1 && valid.isEmpty()) {
+        writerRefuse("override type decoder's mask doesn't fit an int")
+    } else {
+        valid.only("override type decoder")
+    }
+    return TypeDecoder.Bits(selected.shift, selected.mask.toInt()) to selected.site
+}
 
 /**
  * Proves the typed put branches on the decoder's code. Walking the put from the decoder's result,

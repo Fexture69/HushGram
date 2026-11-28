@@ -59,11 +59,13 @@ class OverrideWriterTest {
 
     /** 450 decodes the type in the put itself; the type stub repeats the same shift and mask. */
     @Test fun anInlineDecoderIsRepeatedInTheTypeStub() {
-        val patch = PatchContexts.of(classes("", setOf("inlineDecoder")))
-        val writer = patch.findOverrideWriter(model())
-        patch.fillOverrideWriter(writer)
-        assertEquals(TypeDecoder.Bits(48, 0x3f), writer.decoder)
-        assertWriter(patch, writer, model())
+        for (variant in listOf("inlineDecoder", "inlineHoistedConsts", "inlineAndIntLit", "inlinePreMask")) {
+            val patch = PatchContexts.of(classes("", setOf(variant)))
+            val writer = patch.findOverrideWriter(model())
+            patch.fillOverrideWriter(writer)
+            assertEquals(variant, TypeDecoder.Bits(48, 0x3f), writer.decoder)
+            assertWriter(patch, writer, model())
+        }
     }
 
     @Test fun missingRenamedAndAmbiguousBoundariesRefuseBeforeAnyStubChanges() {
@@ -263,15 +265,30 @@ class OverrideWriterTest {
         val arm = mapOf(1 to "bool", 2 to "long", 3 to if (on("swappedArms")) "double" else "string",
             4 to if (on("swappedArms")) "string" else "double")
         val leave = if (on("unusedDecoder")) "nop" else "goto :done"
-        val inline = on("inlineDecoder") || on("inlineOtherId") || on("inlineOtherMask")
+        val inline = on("inlineDecoder") || on("inlineOtherId") || on("inlineOtherMask") ||
+            on("inlineHoistedConsts") || on("inlineAndIntLit") || on("inlinePreMask")
         // 450's put shifts and masks the ID itself, then zeroes the long the writers pass.
-        val decode = if (inline) listOf(
-            "const/16 v0, 0x30", "ushr-long v1, ${if (on("inlineOtherId")) "v3" else "p1"}, v0", "const-wide/16 v3, 0x3f",
-            "and-long/2addr v1, ${if (on("inlineOtherMask")) "v1" else "v3"}", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
-        ) else listOfNotNull(
-            if (on("noDecoder")) null else "invoke-static { ${if (on("otherId")) "v3, v4" else "p1, p2"} }, $ids->type(J)I",
-            if (on("noDecoder")) null else "move-result v5",
-        )
+        val decode = when {
+            on("inlineHoistedConsts") -> listOf(
+                "const-wide/16 v3, 0x3f", "const/16 v0, 0x30", "nop",
+                "move-wide v1, p1", "ushr-long/2addr v1, v0", "and-long/2addr v1, v3", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
+            on("inlineAndIntLit") -> listOf(
+                "const/16 v0, 0x30", "ushr-long v1, p1, v0", "long-to-int v5, v1", "and-int/lit8 v5, v5, 0x3f", "const-wide/16 v3, 0x0",
+            )
+            on("inlinePreMask") -> listOf(
+                "const-wide v3, 0x3f000000000000L", "const/16 v0, 0x30",
+                "and-long v1, p1, v3", "ushr-long v1, v1, v0", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
+            inline -> listOf(
+                "const/16 v0, 0x30", "ushr-long v1, ${if (on("inlineOtherId")) "v3" else "p1"}, v0", "const-wide/16 v3, 0x3f",
+                "and-long/2addr v1, ${if (on("inlineOtherMask")) "v1" else "v3"}", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
+            else -> listOfNotNull(
+                if (on("noDecoder")) null else "invoke-static { ${if (on("otherId")) "v3, v4" else "p1, p2"} }, $ids->type(J)I",
+                if (on("noDecoder")) null else "move-result v5",
+            )
+        }
         val putCode = listOfNotNull(
             "const-string v0, \"$PUT_FAILURE\"", "const-string v0, \"$DEBUG_STORE\"", "const-wide/16 v3, 0x0",
         ).plus(decode).plus(listOfNotNull(
