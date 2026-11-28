@@ -87,6 +87,10 @@ public final class SettingsDialog extends DialogFragment {
     static final long QUIET_RETAKE_DELAY_MS = 300;
     static final int QUIET_RETAKES = 2;
 
+    private int pendingRequestCode = -1;
+    private int pendingResultCode = 0;
+    private android.content.Intent pendingData = null;
+
     /**
      * The screen, expanding the section whose row has the key [page]. Null or a key no row
      * has opens the first page, as the screen always does.
@@ -417,8 +421,12 @@ public final class SettingsDialog extends DialogFragment {
     public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         Fragment page = getChildFragmentManager().findFragmentById(CONTAINER_ID);
-        if (page != null) {
+        if (page != null && page.isAdded()) {
             page.onActivityResult(requestCode, resultCode, data);
+        } else {
+            pendingRequestCode = requestCode;
+            pendingResultCode = resultCode;
+            pendingData = data;
         }
     }
 
@@ -712,11 +720,22 @@ public final class SettingsDialog extends DialogFragment {
             }
             if (child == null) {
                 container.removeAllViews();
+                HushgramPreferenceFragment pref = new HushgramPreferenceFragment();
                 manager.beginTransaction()
-                        .replace(CONTAINER_ID, new HushgramPreferenceFragment())
+                        .replace(CONTAINER_ID, pref)
                         .commitNow();
+                child = pref;
             } else if (child.isDetached()) {
                 manager.beginTransaction().attach(child).commitNow();
+            }
+            if (pendingRequestCode != -1 && child != null && child.isAdded()) {
+                int req = pendingRequestCode;
+                int res = pendingResultCode;
+                android.content.Intent dat = pendingData;
+                pendingRequestCode = -1;
+                pendingResultCode = 0;
+                pendingData = null;
+                child.onActivityResult(req, res, dat);
             }
             failed = false;
             retry = null;

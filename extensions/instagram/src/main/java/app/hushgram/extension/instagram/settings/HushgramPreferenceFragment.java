@@ -3108,6 +3108,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                         + "account and Instagram version. Use Discard saved overrides if you don't need it. Nothing "
                         + "changed."));
             } catch (Exception failure) {
+                Logger.printException(() -> "Override exchange failed (" + request + ")", failure);
+                String detail = failure.getMessage();
                 showOverrideResult(request == RESTORE_OVERRIDES
                         ? L10n.t("Couldn't restore overrides. Open settings from Home while signed in. Nothing changed.")
                         : request == RESET_OVERRIDES
@@ -3115,7 +3117,9 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                         : request == DISCARD_OVERRIDES
                         ? L10n.t("Couldn't discard overrides. Open settings from Home while signed in.")
                         : request == IMPORT_OVERRIDES
-                        ? L10n.t("Couldn't import overrides. Check the file and open settings from Home while signed in. Nothing changed.")
+                        ? (detail != null && !detail.isEmpty()
+                                ? L10n.t("Couldn't import overrides: ") + detail
+                                : L10n.t("Couldn't import overrides. Check the file and open settings from Home while signed in. Nothing changed."))
                         : L10n.t("Couldn't export overrides. The selected file may be incomplete. Instagram's "
                                 + "overrides haven't changed."));
             }

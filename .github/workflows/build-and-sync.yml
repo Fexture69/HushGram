@@ -172,6 +172,10 @@ jobs:
             --tests app.hushgram.extension.instagram.settings.SettingsDialogBoundaryTest \
             --tests app.hushgram.extension.instagram.settings.SettingsCardsTest \
             --tests app.hushgram.extension.instagram.settings.CategoryPagesSettingsTest \
+            --tests app.hushgram.extension.instagram.misc.DeviceSpoofTest \
+            --tests app.hushgram.extension.instagram.misc.SpoofLocationTest \
+            --tests app.hushgram.extension.instagram.misc.AppProxyTest \
+            --tests app.hushgram.extension.instagram.misc.DeveloperOptionsTest \
             --no-daemon --dependency-verification=lenient
           STATUS2=$?
           set -e

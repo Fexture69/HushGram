@@ -135,8 +135,15 @@ public final class OverrideExchange {
             File resolved = DeveloperOptions.getOverrideFileNative(manager);
             if (resolved == null || !resolved.isAbsolute()) throw invalid();
             File file = resolved.getCanonicalFile();
-            String privateRoot = activity.getFilesDir().getCanonicalPath() + File.separator;
-            if (!file.getPath().startsWith(privateRoot) || (file.exists() && !file.isFile())) throw invalid();
+            File filesDir = activity.getFilesDir();
+            File dataDir = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                    ? activity.getDataDir()
+                    : (filesDir != null ? filesDir.getParentFile() : null);
+            String privateFiles = filesDir != null ? filesDir.getCanonicalPath() + File.separator : null;
+            String privateRoot = dataDir != null ? dataDir.getCanonicalPath() + File.separator : null;
+            boolean validLocation = (privateFiles != null && file.getPath().startsWith(privateFiles))
+                    || (privateRoot != null && file.getPath().startsWith(privateRoot));
+            if (!validLocation || (file.exists() && !file.isFile())) throw invalid();
             List<?> nativeSchema = DeveloperOptions.getOverrideSchemaNative(manager);
             if (nativeSchema == null || nativeSchema.isEmpty() || nativeSchema.size() > MAX_PARAMETERS) throw invalid();
             List<Parameter> parameters = new ArrayList<>(nativeSchema.size());
