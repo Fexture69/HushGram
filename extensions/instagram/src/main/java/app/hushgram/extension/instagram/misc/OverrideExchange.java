@@ -6,6 +6,7 @@ package app.hushgram.extension.instagram.misc;
 
 import android.app.Activity;
 import android.content.pm.PackageInfo;
+import android.os.Build;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
