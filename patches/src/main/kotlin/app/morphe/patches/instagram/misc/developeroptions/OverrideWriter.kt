@@ -12,6 +12,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.instagram.misc.extension.classesCreating
 import app.morphe.patches.instagram.misc.extension.classesHolding
+import app.morphe.patches.instagram.misc.extension.classesLoadingString
+import app.morphe.patches.instagram.misc.extension.loadsString
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -135,8 +137,8 @@ internal fun prepareStubs(stubs: List<Method>, bodies: List<Pair<Int, String>>, 
  */
 internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWriter {
     val puts = mutableListOf<Method>()
-    classesHolding(DEBUG_STORE, PUT_FAILURE).forEach { clazz ->
-        clazz.methods.filterTo(puts) { it.texts().containsAll(listOf(DEBUG_STORE, PUT_FAILURE)) }
+    classesLoadingString(PUT_FAILURE).forEach { clazz ->
+        clazz.methods.filterTo(puts) { loadsString(it, DEBUG_STORE) && loadsString(it, PUT_FAILURE) }
     }
     val put = puts.only("typed override put")
     val store = put.definingClass
@@ -188,8 +190,10 @@ internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWri
         val bridge = native.methods.filter { it.toString() == "$TABLE_IMPL->updateOverrideForParam(J$value)V" }
             .only("native typed put for $value")
         val code = bridge.implementation?.instructions?.toList().orEmpty()
-        if (code.size != 2 || code[0].opcode != Opcode.INVOKE_VIRTUAL || code[0].reference()?.toString() != target ||
-            code[1].opcode != Opcode.RETURN_VOID) writerRefuse("native typed put doesn't go straight to $writer")
+        if (code.size != 2 || (code[0].opcode != Opcode.INVOKE_VIRTUAL && code[0].opcode != Opcode.INVOKE_VIRTUAL_RANGE) ||
+            code[0].reference()?.toString() != target || code[1].opcode != Opcode.RETURN_VOID) {
+            writerRefuse("native typed put doesn't go straight to $writer")
+        }
     }
     if (native.methods.none { it.toString() == "$TABLE_IMPL->removeOverrideForParam(J)V" && it.isNativeInstance() }) {
         writerRefuse("native table has no native remove")
@@ -219,9 +223,9 @@ internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWri
         writerRefuse("native manager gate doesn't check the native manager")
     }
     var gateUsers = 0
-    classesHolding(RUNTIME_NOT_READY).forEach { clazz ->
+    classesLoadingString(RUNTIME_NOT_READY).forEach { clazz ->
         gateUsers += clazz.methods.count { method ->
-            RUNTIME_NOT_READY in method.texts() && method.implementation!!.instructions.any { it.reference()?.toString() == gate.toString() }
+            loadsString(method, RUNTIME_NOT_READY) && method.implementation!!.instructions.any { it.reference()?.toString() == gate.toString() }
         }
     }
     if (gateUsers == 0) writerRefuse("no native-ready check uses the manager gate")
@@ -247,21 +251,39 @@ private fun callSite(code: List<Instruction>, decoder: MethodReference): DecodeS
  * fit an int.
  */
 private fun inlineDecoder(code: List<Instruction>): Pair<TypeDecoder, DecodeSite> {
-    val sites = (4 until code.size).filter { at ->
+    val sites = (4 until code.size).mapNotNull { at ->
         val shift = code[at - 4]; val shifted = code[at - 3]; val mask = code[at - 2]; val masked = code[at - 1]; val cut = code[at]
-        cut.opcode == Opcode.LONG_TO_INT && masked.opcode == Opcode.AND_LONG_2ADDR && shifted.opcode == Opcode.USHR_LONG &&
+        if (cut.opcode == Opcode.LONG_TO_INT && masked.opcode == Opcode.AND_LONG_2ADDR && shifted.opcode == Opcode.USHR_LONG &&
             mask.opcode in WIDE_CONSTANTS && shift.opcode in NARROW_CONSTANTS &&
             (cut as TwoRegisterInstruction).registerB == (masked as TwoRegisterInstruction).registerA &&
             masked.registerB == (mask as OneRegisterInstruction).registerA &&
             (shifted as ThreeRegisterInstruction).registerA == masked.registerA &&
             shifted.registerC == (shift as OneRegisterInstruction).registerA
+        ) {
+            val literal = (mask as WideLiteralInstruction).wideLiteral
+            val id = shifted.registerB
+            Triple((shift as NarrowLiteralInstruction).narrowLiteral, literal, DecodeSite(listOf(id, id + 1), cut.registerA, at + 1))
+        } else null
+    }.ifEmpty {
+        // Alternative D8 ordering/shape: long shifted then cut to int and masked with and-int/lit*.
+        (2 until code.size).mapNotNull { at ->
+            val shift = code[at - 2]; val shifted = code[at - 1]; val cut = code[at]; val mask = code.getOrNull(at + 1)
+            if (shift.opcode in NARROW_CONSTANTS && shifted.opcode == Opcode.USHR_LONG &&
+                cut.opcode == Opcode.LONG_TO_INT && mask != null &&
+                (mask.opcode == Opcode.AND_INT_LIT8 || mask.opcode == Opcode.AND_INT_LIT16) &&
+                (shifted as ThreeRegisterInstruction).registerC == (shift as OneRegisterInstruction).registerA &&
+                (cut as TwoRegisterInstruction).registerB == shifted.registerA &&
+                (mask as TwoRegisterInstruction).registerB == cut.registerA
+            ) {
+                val literal = (mask as NarrowLiteralInstruction).narrowLiteral.toLong()
+                val id = shifted.registerB
+                Triple((shift as NarrowLiteralInstruction).narrowLiteral, literal, DecodeSite(listOf(id, id + 1), mask.registerA, at + 2))
+            } else null
+        }
     }
-    val at = sites.only("override type decoder")
-    val mask = (code[at - 2] as WideLiteralInstruction).wideLiteral
+    val (shiftCount, mask, site) = sites.only("override type decoder")
     if (mask !in 0..Int.MAX_VALUE.toLong()) writerRefuse("override type decoder's mask doesn't fit an int")
-    val id = (code[at - 3] as ThreeRegisterInstruction).registerB
-    return TypeDecoder.Bits((code[at - 4] as NarrowLiteralInstruction).narrowLiteral, mask.toInt()) to
-        DecodeSite(listOf(id, id + 1), (code[at] as OneRegisterInstruction).registerA, at + 1)
+    return TypeDecoder.Bits(shiftCount, mask.toInt()) to site
 }
 
 private val NARROW_CONSTANTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST)
@@ -408,7 +430,7 @@ private fun BytecodePatchContext.storeFactory(store: String, model: String, base
         factory.returnType != store) writerRefuse("override store factory doesn't build the store for a session")
     val code = factory.implementation!!.instructions.toList()
     val delegateIndex = code.indices.filter { index ->
-        code[index].opcode == Opcode.INVOKE_VIRTUAL && code[index].reference()?.let {
+        (code[index].opcode == Opcode.INVOKE_VIRTUAL || code[index].opcode == Opcode.INVOKE_VIRTUAL_RANGE) && code[index].reference()?.let {
             it.definingClass == model && it.parameterTypes.isEmpty() && writerSuper(it.returnType) == base
         } == true
     }.only("session manager delegate call")
@@ -426,12 +448,37 @@ private fun BytecodePatchContext.storeFactory(store: String, model: String, base
     factory.requireStraight(code, delegateIndex + 1, tableIndex, delegateResult)
     val tableResult = (code.getOrNull(tableIndex + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT } as? OneRegisterInstruction)
         ?.registerA ?: writerRefuse("store factory doesn't keep the table")
-    val kept = (code.getOrNull(tableIndex + 2)?.takeIf { it.opcode == Opcode.IPUT_OBJECT && (it as TwoRegisterInstruction).registerA == tableResult }
-        as? ReferenceInstruction)?.reference as? FieldReference ?: writerRefuse("store factory doesn't keep the table")
+    val kept = findStoredTableField(code, tableIndex + 2, tableResult, store, table)
+        ?: writerRefuse("store factory doesn't keep the table")
     if (putCode.none { it.opcode == Opcode.IGET_OBJECT && (it as ReferenceInstruction).reference.toString() == kept.toString() }) {
         writerRefuse("typed put reads another table")
     }
     return delegate
+}
+
+/** Follows straight-line instructions from [start] while [tableResult] is intact to find the `store` field it's kept in. */
+private fun findStoredTableField(code: List<Instruction>, start: Int, tableResult: Int, store: String, table: String): FieldReference? {
+    val tracked = mutableSetOf(tableResult)
+    val leaving = setOf(Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_OBJECT, Opcode.RETURN_WIDE, Opcode.THROW)
+    for (index in start until code.size) {
+        val instruction = code[index]
+        if (instruction is OffsetInstruction || instruction.opcode in leaving) break
+        if (instruction.opcode == Opcode.IPUT_OBJECT) {
+            val source = (instruction as TwoRegisterInstruction).registerA
+            val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+            if (source in tracked && field?.definingClass == store && field.type == table) return field
+        } else if (instruction.opcode == Opcode.MOVE_OBJECT || instruction.opcode == Opcode.MOVE_OBJECT_FROM16 || instruction.opcode == Opcode.MOVE_OBJECT_16) {
+            val move = instruction as TwoRegisterInstruction
+            tracked.remove(move.registerA)
+            if (move.registerB in tracked) tracked += move.registerA
+        } else if (instruction.opcode.setsRegister()) {
+            val written = (instruction as OneRegisterInstruction).registerA
+            tracked.remove(written)
+            if (instruction.opcode.setsWideRegister()) tracked.remove(written + 1)
+        }
+        if (tracked.isEmpty()) break
+    }
+    return null
 }
 
 /** Nothing between the delegate's result and the table call may write it, leave, or be jumped into. */

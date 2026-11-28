@@ -18,6 +18,7 @@ import app.morphe.patches.instagram.misc.extension.instagramExtensionPatch
 import app.morphe.patches.instagram.misc.extension.loadsString
 import app.morphe.patches.instagram.misc.extension.patchLog
 import app.morphe.patches.instagram.misc.extension.requireStatusMethod
+import app.morphe.patches.instagram.misc.extension.writeStatusReason
 import app.morphe.patches.instagram.misc.settings.settingsPatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -92,12 +93,20 @@ internal fun BytecodePatchContext.openDeveloperOptions(editor: OverrideEditor, s
     if (gates.isNotEmpty()) applyEmployeeGates(gates)
     enableStatus("developerOptions")
     if (exchange != null) enableStatus(OVERRIDE_EXCHANGE_STATUS)
-    if (exchange?.writer != null) enableStatus(OVERRIDE_IMPORT_STATUS)
+    if (exchange?.writer != null) {
+        enableStatus(OVERRIDE_IMPORT_STATUS)
+    } else if (exchange != null && exchange.writerFailure != null) {
+        writeStatusReason("overrideImportFailure", exchange.writerFailure)
+    }
     if (names != null) enableStatus(FLAG_NAMES_STATUS)
 }
 
 /** The override reader's stubs, and the writer's when it was found too, assembled and not yet put in. */
-internal class OverrideExchangeStubs(val reader: PreparedStubs, val writer: PreparedStubs?)
+internal class OverrideExchangeStubs(
+    val reader: PreparedStubs,
+    val writer: PreparedStubs?,
+    val writerFailure: String? = null,
+)
 
 /**
  * The override reader and writer, or as much of them as this build has, with a warning in the patch
@@ -113,13 +122,15 @@ internal fun BytecodePatchContext.overrideExchangeOrWarn(editor: OverrideEditor)
             "Export, Validate and Import.")
         return null
     }
+    var failureReason: String? = null
     val writer = try {
         findOverrideWriter(reader.model).stubs
     } catch (moved: PatchException) {
+        failureReason = moved.message
         patchLog.warning("${moved.message}. Export and Validate go in without Import.")
         null
     }
-    return OverrideExchangeStubs(readerStubs, writer)
+    return OverrideExchangeStubs(readerStubs, writer, failureReason)
 }
 
 /** The developer options opener: its instance, a static field of its own class, and its open method. */

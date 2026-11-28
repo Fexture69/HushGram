@@ -47,6 +47,14 @@ internal fun BytecodePatchContext.requireStatusMethod(name: String) {
     statusMethod(name)
 }
 
+/** Records a diagnostic String return value on a status helper if declared in SettingsStatus. */
+internal fun BytecodePatchContext.writeStatusReason(name: String, reason: String) {
+    val method = mutableClassDefBy(SETTINGS_STATUS).methods.singleOrNull {
+        it.name == name && it.returnType == "Ljava/lang/String;" && it.parameterTypes.isEmpty()
+    } ?: return
+    method.returnEarly(reason)
+}
+
 private fun BytecodePatchContext.statusMethod(name: String): MutableMethod =
     mutableClassDefBy(SETTINGS_STATUS).methods.singleOrNull {
         it.name == name && it.returnType == "Z" && it.parameterTypes.isEmpty()

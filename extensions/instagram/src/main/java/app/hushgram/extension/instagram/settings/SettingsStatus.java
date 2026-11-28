@@ -844,6 +844,11 @@ public final class SettingsStatus {
         return false;
     }
 
+    /** Diagnostic reason why the native override writer was unavailable, or null when available or unset. */
+    public static String overrideImportFailure() {
+        return null;
+    }
+
     /** Import flag names: Open developer options' hook on Instagram's MetaConfig list, which a build can lack. */
     public static boolean flagNames() {
         return false;

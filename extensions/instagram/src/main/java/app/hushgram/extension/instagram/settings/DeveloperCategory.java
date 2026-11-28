@@ -184,6 +184,16 @@ final class DeveloperCategory {
                     return true;
                 });
                 developer.addPreference(mark(resetOverrides, SettingsIcons.CODE));
+            } else if (PatchFamily.overrideExchangeInBuild()) {
+                Row unavailable = new Row(context);
+                unavailable.setKey("hushgram_override_import_unavailable");
+                unavailable.setPersistent(false);
+                unavailable.setTitle(L10n.t("Import overrides unavailable"));
+                String reason = SettingsStatus.overrideImportFailure();
+                unavailable.setSummary(reason != null && !reason.isEmpty()
+                        ? reason
+                        : L10n.t("Instagram's native override writer did not match during patching."));
+                developer.addPreference(mark(unavailable, SettingsIcons.CODE));
             }
             } catch (Throwable failure) {
                 Logger.printException(() -> "DeveloperCategory.add failure", failure);
