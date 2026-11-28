@@ -370,7 +370,7 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
                             val mask = if (bits >= 63) Long.MAX_VALUE else (1L shl bits) - 1L
                             syms[dst] = InlineSym.Shifted(srcSym.idRoot, sh - srcSym.shift, mask)
                         }
-                        null -> syms[dst] = InlineSym.Shifted(srcRoot, sh, null)
+                        null, is InlineSym.Wide -> syms[dst] = InlineSym.Shifted(srcRoot, sh, null)
                         else -> Unit
                     }
                 }
