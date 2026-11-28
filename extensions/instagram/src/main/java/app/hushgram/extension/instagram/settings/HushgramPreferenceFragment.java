@@ -3070,9 +3070,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     try (InputStream input = openStream(context, uri)) {
                         bytes = OverrideExchange.read(input);
                     }
-                    try {
-                        showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
-                    }
+                    showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
                 } else if (request == EXPORT_OVERRIDES) {
                     OverrideExchange.Snapshot snapshot = OverrideExchange.capture(activity);
                     byte[] bytes = OverrideExchange.export(snapshot);
