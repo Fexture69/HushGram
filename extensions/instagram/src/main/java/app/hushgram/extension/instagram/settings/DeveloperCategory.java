@@ -141,6 +141,7 @@ final class DeveloperCategory {
                 importOverrides.setSummary(L10n.t("Applies a HushGram export, or Instagram's own overrides file. "
                         + "Your current overrides are saved first so Restore can bring them back."));
                 importOverrides.setOnPreferenceClickListener(row -> {
+                    Settings.ALLOW_OVERRIDE_IMPORT.save(true);
                     page.pickOverrides(HushgramPreferenceFragment.IMPORT_OVERRIDES);
                     return true;
                 });
@@ -153,6 +154,7 @@ final class DeveloperCategory {
                 restoreOverrides.setSummary(L10n.t("Puts back the overrides saved before your last import for this "
                         + "account and Instagram version."));
                 restoreOverrides.setOnPreferenceClickListener(row -> {
+                    Settings.ALLOW_OVERRIDE_IMPORT.save(true);
                     page.exchangeOverrides(null, HushgramPreferenceFragment.RESTORE_OVERRIDES);
                     return true;
                 });
@@ -164,6 +166,7 @@ final class DeveloperCategory {
                 discardOverrides.setTitle(L10n.t("Discard saved overrides"));
                 discardOverrides.setSummary(L10n.t("Forgets the saved overrides from an earlier import or reset, unblocking new imports."));
                 discardOverrides.setOnPreferenceClickListener(row -> {
+                    Settings.ALLOW_OVERRIDE_IMPORT.save(true);
                     page.exchangeOverrides(null, HushgramPreferenceFragment.DISCARD_OVERRIDES);
                     return true;
                 });
@@ -176,6 +179,7 @@ final class DeveloperCategory {
                 resetOverrides.setSummary(L10n.t("Removes every override from this signed-in account, so Instagram "
                         + "goes back to its own settings. Your current overrides are saved first for Restore."));
                 resetOverrides.setOnPreferenceClickListener(row -> {
+                    Settings.ALLOW_OVERRIDE_IMPORT.save(true);
                     page.exchangeOverrides(null, HushgramPreferenceFragment.RESET_OVERRIDES);
                     return true;
                 });

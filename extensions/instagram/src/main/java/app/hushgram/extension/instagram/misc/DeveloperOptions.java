@@ -210,11 +210,16 @@ public final class DeveloperOptions {
             if (!Utils.settingsReady() || !Settings.OPEN_DEVELOPER_OPTIONS.get()) return;
             synchronized (PRESS_LOCK) {
                 if (id != press || pressState != LOADING) return;
-                // Instagram's dismiss allows state loss, so this works with the activity in the background.
-                if (host.dismissSpinner(activity) != 1) return;
+                if (host != INSTAGRAM && host.dismissSpinner(activity) != 1) return;
                 pressState = GAVE_UP;
                 pressActivity.clear();
                 pressHost = null;
+            }
+            if (host == INSTAGRAM) {
+                try {
+                    host.dismissSpinner(activity);
+                } catch (Throwable ignored) {
+                }
             }
             Logger.printInfo(() -> "Developer options: the load didn't answer in " + LOAD_TIMEOUT_MS + " ms");
             openEditorFallback(activity, host, TIMED_OUT);
@@ -272,8 +277,7 @@ public final class DeveloperOptions {
 
     /** A host that can still take a new screen. */
     private static boolean canHost(Activity activity) {
-        return activity != null && !activity.isFinishing() && !activity.isDestroyed()
-                && !activity.getFragmentManager().isStateSaved();
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
     }
 
     /** Filled by the patch with verified host/session checks and Instagram's native navigation. */

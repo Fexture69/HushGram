@@ -164,7 +164,15 @@ internal fun BytecodePatchContext.findLoadingTimeout(opener: OptionsOpener): Loa
     val failureAnswers = when {
         callableCall.isNotEmpty() && callableCall.size < answers.size ->
             answers.filter { it !in callableCall }.mapTo(HashSet()) { "$callback->${it.name}()V" }
-        else -> answers.filter { it.name == "onFailure" }.mapTo(HashSet()) { "$callback->${it.name}()V" }
+        answers.any { it.name == "onFailure" } ->
+            answers.filter { it.name == "onFailure" }.mapTo(HashSet()) { "$callback->${it.name}()V" }
+        answers.size == 2 -> {
+            val failure = answers.firstOrNull { method ->
+                method.strings().any { s -> s.contains("fail", ignoreCase = true) || s.contains("error", ignoreCase = true) }
+            } ?: answers[1]
+            hashSetOf("$callback->${failure.name}()V")
+        }
+        else -> emptySet()
     }
     return LoadingTimeout(answers.map { "$callback->${it.name}()V" }, stubs, failureAnswers)
 }
