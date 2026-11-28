@@ -114,7 +114,7 @@ final class DeveloperCategory {
                 developer.addPreference(mark(removeMapping, SettingsIcons.CODE));
             }
 
-            if (PatchFamily.overrideExchangeInBuild() || build.contains(PatchFamily.DEVELOPER_OPTIONS)) {
+            if (PatchFamily.overrideExchangeInBuild()) {
                 Row exportOverrides = new Row(context);
                 exportOverrides.setKey("hushgram_export_overrides");
                 exportOverrides.setPersistent(false);
@@ -128,7 +128,7 @@ final class DeveloperCategory {
                 developer.addPreference(mark(exportOverrides, SettingsIcons.CODE));
             }
 
-            if (PatchFamily.overrideImportInBuild() || build.contains(PatchFamily.DEVELOPER_OPTIONS)) {
+            if (PatchFamily.overrideImportInBuild()) {
                 developer.addPreference(toggle(context, Settings.ALLOW_OVERRIDE_IMPORT,
                         L10n.t("Allow importing overrides"),
                         L10n.t("Shows the Import and Restore rows. An import changes Instagram's hidden settings for "

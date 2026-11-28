@@ -649,7 +649,7 @@ public enum PatchFamily {
         if (forced != null) return forced;
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(DEVELOPER_OPTIONS);
-        return DEVELOPER_OPTIONS.inBuild();
+        return DEVELOPER_OPTIONS.inBuild() && SettingsStatus.overrideExchange();
     }
 
     /** Whether this build writes them too, for Import, Restore and Reset. The writer needs the reader. */
@@ -658,7 +658,7 @@ public enum PatchFamily {
         if (forced != null) return forced;
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(DEVELOPER_OPTIONS);
-        return DEVELOPER_OPTIONS.inBuild();
+        return overrideExchangeInBuild() && SettingsStatus.overrideImport();
     }
 
     /** Whether a test says this build shows imported flag names in MetaConfig, instead of asking {@link SettingsStatus}. */
