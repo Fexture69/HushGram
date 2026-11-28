@@ -24,7 +24,7 @@ HushGram is a set of [Morphe](https://morphe.software) patches for Instagram on 
 
 Most switches start off, so a freshly patched Instagram looks like Instagram until you turn something on. It's the Instagram member of a small family. [Hushfacebook](https://github.com/SysAdminDoc/Hushfacebook) does the same job for Facebook, and HushGram is built on its foundation.
 
-The latest release is on the [releases page](https://github.com/Fexture69/HushGram/releases/latest), with 176 patches (synced with [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus fork features). Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram).
+The latest release is on the [releases page](https://github.com/Fexture69/HushGram/releases/latest), with 208 patches (synced with [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus fork features). Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram).
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 
@@ -34,7 +34,7 @@ This project has no connection to Meta or to the Morphe project. Neither endorse
 
 1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.5.0 or newer.
 2. Add this fork as a patch source by opening [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram) on your phone. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/Fexture69/HushGram` (or `github.com/Fexture69/HushGram/tree/Hi` for a specific branch). Use HushGram as your only Instagram source (disable or remove upstream `SysAdminDoc/HushGram` if installed), since mixing two Instagram sources can stop patching.
-3. Get Instagram 454.0.0.54.77 from APKMirror. Take [the bundle labelled (arm64-v8a) (480dpi) (Android 9.0+), build 386014758](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-454-0-0-54-77-release/). APKMirror lists three arm64 480dpi bundles for this version, so check the build number. The version's other builds work too (see [Supported Instagram builds](#supported-instagram-builds)).
+3. Get Instagram 457.0.0.55.73 from APKMirror. Take [the bundle labelled (arm64-v8a) (480-640dpi) (Android 9.0+), build 386314341](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/). APKMirror lists multiple arm64 bundles for this version, so check the build number. The version's other builds work too (see [Supported Instagram builds](#supported-instagram-builds)).
 4. Uninstall the Instagram you got from the Play Store. The patched app is signed with your own key, so Android won't install it over Meta's. Uninstalling signs you out, so have your password and two-factor codes ready. On a rooted phone, Manager's Root Mount can lay HushGram over the Play Store app instead, and you stay signed in.
 5. In Morphe Manager, pick the Instagram file, keep the default patch selection or change it, and patch.
 6. Open HushGram settings and turn on what you want. It's at the top of Instagram's Settings and activity. A long press on the Instagram logo at the top of your feed opens it too.
@@ -64,6 +64,29 @@ Morphe Manager signs the patched Instagram with a key it makes on your phone, an
 
 Back it up right after your first patch. In Morphe Manager open **Settings → System → Import & export → Signing key**, tap **Export** and keep the `Morphe.keystore` file somewhere private, since anyone who has it can sign an APK your phone will take as an update. On a new phone, import it before you patch anything. A different key means uninstalling the patched Instagram first, which deletes its data and signs you out. Morphe's own guide is [Backup and keystore](https://github.com/MorpheApp/morphe-manager/blob/main/docs/backup-and-keystore.md).
 
+## Highlights & Restored Features
+
+This fork extends upstream [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) with restored developer tooling, enhanced privacy protections, and device-tailored performance:
+
+- **Restored Developer Options & MetaConfig Overrides**:
+  - Long-press the Home tab icon to open Instagram's native internal **Developer Options** and MobileConfig panel.
+  - **MetaConfig Overrides Exchange**: Import, export, backup, and restore mobile configuration overrides (.json or pooled strings) via **HushGram settings > Developer > MetaConfig Overrides**.
+  - Restored Whitehat settings, network tracing, and internal diagnostics tools without requiring debug Meta credentials.
+- **Enhanced Ghost Mode Protections**:
+  - Block likes, replies and posts in Ghost mode: Prevents accidental interactions while Ghost mode is active (holds back post likes, reel likes, double-tap likes, comments, story replies, new posts, and link shares) with an on-screen toast.
+  - Mark a story seen when you like or reply: Automatically marks a story as seen only when you intentionally react or reply, keeping other views anonymous.
+- **Direct Messages & Inbox Enhancements**:
+  - Primary and General tabs: Enables Instagram's professional Primary and General inbox tabs on personal accounts.
+  - Chat groups: File conversations into custom groups accessible via a long press on Messages.
+  - Copy links from chat buttons: Copy target links directly from automated account chat action buttons.
+- **Media Quality & Content Preservation**:
+  - Keep HDR on video uploads: Preserves 10-bit HLG HDR dynamic range on Android 13+ video uploads instead of compressing to SDR.
+  - Keep HDR on photo uploads: Keeps Ultra HDR gain maps intact on Android 14+ photo posts.
+  - Select all in Your activity: Batch-select photos and videos across activity grids to quickly manage likes, interactions, and archive items.
+- **Interface & Aesthetic Customization**:
+  - Full glass tab bar styling with custom tint colors (including Material You wallpaper colors and AMOLED black).
+  - Liquid glass look with Search embedded in the animated floating pill.
+  - High-DPI icon rendering so enlarged tab bar icons remain crisp and sharp.
 ## Samsung Galaxy S24+ (Exynos 2400) Performance & Lightweight Profile
 
 HushGram includes specialized performance, battery, and lightweight enhancements tailored for the **Samsung Galaxy S24+** (Exynos 2400 / AMD Xclipse 940 GPU / 120Hz LTPO Dynamic AMOLED 2X):
