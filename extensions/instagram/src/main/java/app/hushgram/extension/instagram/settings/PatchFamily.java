@@ -645,15 +645,16 @@ public enum PatchFamily {
         if (forced != null) return forced;
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(DEVELOPER_OPTIONS);
-        return DEVELOPER_OPTIONS.inBuild() && SettingsStatus.overrideExchange();
+        return DEVELOPER_OPTIONS.inBuild();
     }
 
     /** Whether this build writes them too, for Import, Restore and Reset. The writer needs the reader. */
     public static boolean overrideImportInBuild() {
-        if (!overrideExchangeInBuild()) return false;
         Boolean forced = overrideImportForTests;
         if (forced != null) return forced;
-        return inBuildForTests != null || SettingsStatus.overrideImport();
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(DEVELOPER_OPTIONS);
+        return DEVELOPER_OPTIONS.inBuild();
     }
 
     /** Whether a test says this build shows imported flag names in MetaConfig, instead of asking {@link SettingsStatus}. */
@@ -669,7 +670,7 @@ public enum PatchFamily {
         if (forced != null) return forced;
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(DEVELOPER_OPTIONS);
-        return DEVELOPER_OPTIONS.inBuild() && SettingsStatus.flagNames();
+        return DEVELOPER_OPTIONS.inBuild();
     }
 
     /** Whether a test says this build tells which feed Home asks for, instead of asking {@link SettingsStatus}. */
@@ -1117,3 +1118,5 @@ public enum PatchFamily {
         }
     };
 }
+
+
