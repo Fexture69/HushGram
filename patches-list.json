@@ -1612,7 +1612,7 @@
     },
     {
       "name": "Explore without personalization",
-      "description": "Opens Explore on the grid that isn't personalized every time and keeps it from switching back after ten minutes. Instagram only promises that grid in the EU. A second switch hides the EU menu button for it. Both start off. Turn them on in HushGram settings > Explore.",
+      "description": "Opens Explore on the grid that isn't personalized every time, without the toast that says so, and keeps it from switching back after ten minutes. Instagram only promises that grid in the EU. A second switch hides the EU menu button for it. Both start off. Turn them on in HushGram settings > Explore.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -2548,7 +2548,7 @@
     },
     {
       "name": "Hide group buttons on the share sheet",
-      "description": "Takes the New group button and the button that sends to several people as a group off the share sheet, and lets you pick which of the round buttons under the people it shows and hide its search bar. It can also fill the row of people a long press on Share opens. You can still start a group from your messages. All start off. Find them in HushGram settings > Sharing.",
+      "description": "Takes the New group button and the button that sends to several people as a group off the share sheet, and lets you pick which of the round buttons under the people it shows and hide its search bar, or the people until you search. It can also turn on the row of people a long press on Share opens, and fill it. You can still start a group from your messages. All start off. Find them in HushGram settings > Sharing.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -2704,7 +2704,7 @@
     },
     {
       "name": "Hide posts when you block someone",
-      "description": "Takes the posts of someone you block out of Home right away, instead of after you refresh it. Starts off. Turn it on in HushGram settings > Feed.",
+      "description": "Takes the posts of someone you block out of Home right away, instead of after you refresh it, and can skip the message Instagram shows after a block. Both start off. Turn them on in HushGram settings > Feed.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -3055,7 +3055,7 @@
     },
     {
       "name": "Hide suggested people on profiles",
-      "description": "Takes Suggested for you and the Discover people button off profiles. Bios, counts and posts stay. More switches take Suggested for you off the follow lists, their Suggested tab and the Follow requests screen, Suggested subscriptions and the Discover people button off your own follow lists, the Complete your profile cards off your own profile, and People you don't follow back, suggested threads and people, and the Featured section off your notifications. Starts off. Turn it on in HushGram settings > Profiles.",
+      "description": "Takes Suggested for you and the Discover people button off profiles. Bios, counts and posts stay. More switches take Suggested for you off the follow lists, their Suggested tab and the Follow requests screen, Suggested subscriptions and the Discover people button off your own follow lists, the Complete your profile cards off your own profile, and People you don't follow back, suggested threads and people, and the Featured section off your notifications. One more hides the heart's badge. Starts off. Turn it on in HushGram settings > Profiles.",
       "category": "Profiles",
       "use": true,
       "dependencies": [
@@ -3289,7 +3289,7 @@
     },
     {
       "name": "Hide the Explore grid",
-      "description": "Empties the grid of posts and reels on the Search tab. Search, recent searches and results stay. Two more switches hide the suggested accounts that show when you tap the search bar and the You may also like posts below search results. Starts off. Turn it on in HushGram settings > Explore.",
+      "description": "Empties the grid of posts and reels on the Search tab. Search, recent searches and results stay. Two more switches hide the suggested accounts that show when you tap the search bar and the You may also like posts below search results. Another keeps the grid but leaves out its tall reels. Starts off. Turn it on in HushGram settings > Explore.",
       "category": "Interface",
       "use": true,
       "dependencies": [
@@ -4449,7 +4449,7 @@
     },
     {
       "name": "Keep story buttons below the story",
-      "description": "With a large font or display size, the reply box and buttons along the bottom of a story move down into the empty space under it instead of covering the story. Starts on. Turn it off in HushGram settings > Stories.",
+      "description": "With a large font or display size, the reply box and buttons along the bottom of a story move down into the empty space under it instead of covering the story. Starts on. A second switch moves the name and progress bar up into the black space above a story and the reply box down to the bottom, and starts off. Both are in HushGram settings > Stories.",
       "category": "Fixes",
       "use": true,
       "dependencies": [
@@ -7066,7 +7066,7 @@
     },
     {
       "name": "Start stories with sound",
-      "description": "Opens stories with their sound on, the same as tapping Instagram's speaker. Your phone's ringer and volume still count. Starts off. Turn it on in HushGram settings > Stories.",
+      "description": "Opens stories with their sound on, the same as tapping Instagram's speaker. Your phone's ringer and volume still count, unless `Even on silent` under it is on. Starts off. Turn it on in HushGram settings > Stories.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -7261,7 +7261,7 @@
     },
     {
       "name": "Stop swipe up to reply",
-      "description": "Stops a swipe up on someone's story from opening the reply box and its reactions. Tapping Send message still replies. Starts off. Turn it on in HushGram settings > Stories.",
+      "description": "Stops a swipe up on someone's story from opening the reply box and its reactions. Tapping Send message still replies. A second switch stops a tap on the left or right of a story from moving to the one before or after. Both start off. Turn them on in HushGram settings > Stories.",
       "category": "Stories",
       "use": true,
       "dependencies": [

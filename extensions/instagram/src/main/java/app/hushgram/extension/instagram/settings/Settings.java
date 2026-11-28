@@ -438,12 +438,28 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_start_stories_with_sound", FALSE);
 
     /**
+     * {@link #START_STORIES_WITH_SOUND} leaves the phone's ringer out of it: on silent or vibrate a story
+     * still opens with its sound, as long as the media volume is up
+     * ({@link app.hushgram.extension.instagram.stories.StorySound}). Off to start (#907).
+     */
+    public static final BooleanSetting START_STORIES_ON_SILENT =
+            new BooleanSetting("hushgram_start_stories_on_silent", FALSE, parent(START_STORIES_WITH_SOUND));
+
+    /**
      * A swipe up on someone's story leaves the reply box closed
      * ({@link app.hushgram.extension.instagram.stories.StorySwipeReply}). Read at each swipe, so a
      * change applies at once. Off to start.
      */
     public static final BooleanSetting STOP_STORY_SWIPE_REPLY =
             new BooleanSetting("hushgram_stop_story_swipe_reply", FALSE);
+
+    /**
+     * A tap on the left or right of a story no longer moves to the story before or after
+     * ({@link app.hushgram.extension.instagram.stories.StoryTaps}, #887). Read at each tap, so a
+     * change applies at once. Off to start.
+     */
+    public static final BooleanSetting STOP_STORY_SIDE_TAPS =
+            new BooleanSetting("hushgram_stop_story_side_taps", FALSE);
 
     /**
      * The Send message box stays off the bottom of other people's stories
@@ -501,6 +517,15 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting KEEP_STORY_BUTTONS_BELOW =
             new BooleanSetting("hushgram_keep_story_buttons_below", TRUE);
+
+    /**
+     * Where a story card leaves black space above and below it, the header with the progress bar moves
+     * up into it and the row along the story's bottom moves down to the bottom
+     * ({@link app.hushgram.extension.instagram.stories.StoryButtonsRoom}, #902). Read before each frame,
+     * and both go back the frame after it turns off. Off to start.
+     */
+    public static final BooleanSetting STORY_CONTROLS_OFF_STORY =
+            new BooleanSetting("hushgram_story_controls_off_story", FALSE);
 
     /**
      * The font files picked in settings show up in the story text editor alongside Instagram's own fonts
@@ -781,6 +806,14 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_BLOCKED_POSTS =
             new BooleanSetting("hushgram_hide_blocked_posts", FALSE);
+
+    /**
+     * The message Instagram shows at the bottom of the screen once a block is sent doesn't show (#888,
+     * {@link app.hushgram.extension.instagram.feed.BlockedPosts#skipsMessage}). The block itself goes
+     * through as always. Off to start.
+     */
+    public static final BooleanSetting SKIP_BLOCK_MESSAGE =
+            new BooleanSetting("hushgram_skip_block_message", FALSE);
 
     /**
      * A long press on a feed photo shows it zoomed in around the finger until the finger lifts, in
@@ -1729,6 +1762,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_story_recaps", FALSE);
 
     /**
+     * Accounts that are live right now, left out of the stories tray at the top of Home as the tray's
+     * response is read (#886). Off to start.
+     */
+    public static final BooleanSetting HIDE_TRAY_LIVE =
+            new BooleanSetting("hushgram_hide_tray_live", FALSE);
+
+    /**
      * Nothing in the stories tray at the top of Home loads: its items and the reels it fetches after
      * them are dropped as the tray's response is read. Off to start.
      */
@@ -2033,6 +2073,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_explore_grid", FALSE);
 
     /**
+     * The tall reels, one tile wide and two rows high, that {@link app.hushgram.extension.instagram.explore.ExploreGrid}
+     * leaves out of Explore's grid with the posts in their block (#880). Pages read after the
+     * switch changes follow it. Off to start.
+     */
+    public static final BooleanSetting HIDE_EXPLORE_TALL_REELS =
+            new BooleanSetting("hushgram_hide_explore_tall_reels", FALSE);
+
+    /**
      * The Suggested for you accounts {@link app.hushgram.extension.instagram.explore.SearchSuggestions}
      * leaves out of what shows when you tap the search bar. Recent searches stay. Off to start.
      */
@@ -2163,6 +2211,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_share_sheet_search", FALSE);
 
     /**
+     * The people on the share sheet while its search bar is empty (#899,
+     * {@link app.hushgram.extension.instagram.share.ShareSheet#people}): they show once you type.
+     * With {@link #HIDE_SHARE_SHEET_SEARCH} on too they stay, since there's nowhere to type. Off to start.
+     */
+    public static final BooleanSetting HIDE_SHARE_SHEET_PEOPLE =
+            new BooleanSetting("hushgram_hide_share_sheet_people", FALSE);
+
+    /**
      * The buttons the share sheet leaves out of its row of round buttons under the people, by the
      * name the sheet gives each, comma separated ({@link app.hushgram.extension.instagram.share.ShareSheetActions},
      * #252). Empty hides none, so every button shows to start.
@@ -2177,6 +2233,14 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting MORE_QUICK_SEND_PEOPLE =
             new BooleanSetting("hushgram_more_quick_send_people", FALSE);
+
+    /**
+     * The row of people a long press on Share opens, for accounts Instagram's server test leaves it
+     * off for (#889, {@link app.hushgram.extension.instagram.share.QuickSend#enabled}). Read each
+     * time the Share button is set up or pressed. Off to start.
+     */
+    public static final BooleanSetting QUICK_SEND =
+            new BooleanSetting("hushgram_quick_send", FALSE);
 
     /**
      * The Repost button under posts and beside reels, with its count: every post and reel reads as
@@ -3126,6 +3190,16 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_featured_dot", FALSE);
 
     /**
+     * The heart's whole badge at the top of Home, its red dot and its popup with numbers: every count
+     * under the heart is answered 0
+     * ({@link app.hushgram.extension.instagram.profile.ProfileSuggestions#heartCounts}, #908). Your
+     * messages' badge is another one and stays. Read each time the badge counts are built, so off or
+     * paused, it's back with the next one. Off to start.
+     */
+    public static final BooleanSetting HIDE_HEART_BADGE =
+            new BooleanSetting("hushgram_hide_heart_badge", FALSE);
+
+    /**
      * The row of story highlights on profiles
      * ({@link app.hushgram.extension.instagram.profile.ProfileHighlights}). Read each time Instagram
      * lays out a profile's header, so a change shows on the next profile opened. Off to start.
@@ -3421,6 +3495,14 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting REELS_BLOCKED_WORDS =
             new StringSetting("hushgram_reels_blocked_words", "", parent(HIDE_CAPTION_WORD_REELS));
+
+    /**
+     * {@link #REELS_BLOCKED_WORDS} read as regular expressions (#883): each entry is matched as a
+     * case-insensitive pattern, and one that isn't valid or could keep the matcher busy as plain
+     * words. Only shows with {@link #HIDE_CAPTION_WORD_REELS}, and is off to start.
+     */
+    public static final BooleanSetting CAPTION_WORDS_AS_PATTERNS =
+            new BooleanSetting("hushgram_caption_words_regex", FALSE, parent(HIDE_CAPTION_WORD_REELS));
 
     /**
      * {@link #REELS_BLOCKED_WORDS} on Home too: a post there whose caption holds one goes

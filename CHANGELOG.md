@@ -6,6 +6,16 @@ Every HushGram release, newest first.
 
 ### Features
 
+* `Move story controls off the story` is new under Stories. Where a story leaves black space above and below it, the name and progress bar move up into it and the reply box drops to the bottom. Starts off. Asked for in #902.
+* `Hide people until you search` is new under Sharing. The people on the share sheet stay hidden until you type in its search bar, so a tap meant for Copy link can't land on someone. Starts off. Asked for in #899.
+* `Turn on Hold Share to send` is new under Sharing. Holding a post's Share button opens Instagram's row of people to send it to, on accounts Instagram hasn't turned it on for. Experimental. Starts off. Asked for in #889.
+* `Hide the heart's badge` is new under Notifications, below `Keep Featured off the heart's dot`. The red dot and the popup with numbers on the heart at the top of Home don't show. Messages keep their badge. Starts off. Asked for in #908.
+* `Skip the message after you block someone` is new at the end of Feed. The block goes through, but the message Instagram puts at the bottom of the screen afterward doesn't show. An unblock still shows its own. Starts off. Asked for in #888.
+* `Blocked words as regular expressions` is new under Reels, right below `Blocked words`. Each entry is read as a regular expression, whatever the case. One that isn't valid is matched as plain words, and `Blocked words` names it. Starts off. Asked for in #883.
+* `Hide lives in the Stories tray` is new under Stories, below `Hide memories and recaps`. Accounts that are live right now drop out of the row of stories at the top of Home. Starts off. Asked for in #886.
+* `Even on silent` is new under `Start stories with sound`. With your phone on silent or vibrate, stories still open with their sound, as long as the media volume is up. Starts off. Asked for in #907.
+* `Stop story side taps` is new under Stories. A tap on the left or right of a story no longer jumps to the one before or after, so a stray tap won't skip it. Starts off. Asked for in #887.
+* `Hide tall reels in Explore` is new under Explore. It leaves the reels that take up two rows out of the Explore grid, along with the few posts in their block. Starts off. Asked for in #880.
 * `Block likes, replies and posts in Ghost mode` is new under Ads and privacy. While Ghost mode is on, liking, commenting, replying to a story, posting and sharing a link do nothing, and a message says why. Starts off. Asked for in #876.
 * `Primary and General tabs` is new under Messages. It turns on the Primary and General tabs Instagram gives professional accounts, for any account. Instagram may put every chat in Primary at first. Experimental. Starts off and takes a restart. Asked for in #832.
 * `Page dots on a pill` shows the page you're on in your accent color when `Accent color` is on, Material You included. `Pill look` gets `Dots only`, which drops the pill and keeps the dots on a soft shadow. Asked for in #187.
@@ -69,6 +79,8 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* On feed videos someone you follow reposted, the seek bar's button and the time under the tags button now sit past the reposter's picture and note in the bottom corner instead of on them. Reported in #891.
+* With `Hide the Like button` on, the buttons under a feed post now move over to fill the heart's spot, so the comment button sits at the left edge instead of next to an empty gap. Reported in #877.
 * With `Full-size Reels icon` or a bigger `Tab icon size`, the tab bar's icons are now sharp. They were drawn small and then stretched, which left them soft. Reported in #826.
 * Importing a big settings file no longer freezes Instagram. The settings page redid its whole list once for every setting in the file, so a file with hundreds of them could make Android offer to close Instagram. Reported in #341.
 * With Add the source on, a saved photo's post time is now marked as UTC. Without that, Android took it for your phone's local time, and the gallery left the photo's date taken empty. Reported in #792.
@@ -135,7 +147,7 @@ Every HushGram release, newest first.
 ### Improvements
 
 * HushGram now patches Instagram 457.0.0.55.73 instead of 456.0.0.53.78. Get APKMirror's (arm64-v8a) (480-640dpi) (Android 9.0+) bundle, build 386314341. Its 480dpi build, 386314297, works too. 32-bit phones take build 386314340 (armeabi-v7a) and x86_64 emulators build 386314286.
-* HushGram now builds on Morphe patcher 2.5.0, so patching needs Morphe Manager 2.7.0 or newer. On a computer, use Morphe Desktop 2.3.0 or newer.
+* HushGram now builds on Morphe patcher 2.6.0, so patching needs Morphe Manager 2.8.0 or newer. On a computer, use Morphe Desktop 2.4.0 or newer.
 * `Start feed videos with sound` now plays a photo post's song with sound too. A song that came before any video stayed silent, since Instagram only played it once a video had turned the sound on. Asked for in #762.
 * A saved profile's menu now names its folders under `Your saved profiles`, and tapping that row opens the folder picker with them ticked. Rows in the saved list show their folders too. Asked for in #629.
 * With `Icons in the accent color` on, the icons atop a screen, a profile's Posts, Reels, Reposts and Tagged tabs, the Saved page's buttons and the Saved bookmark on Search take your accent color too. Asked for in #187.
@@ -143,6 +155,7 @@ Every HushGram release, newest first.
 * HushGram's settings are now in Arabic, thanks to hamedhani1998 in #817. It's a first draft, so if you read Arabic and a line sounds off, open an issue with the better wording.
 * If starting a call recording closes Instagram, `Record calls` turns itself off the next time Instagram opens and says so, so a call doesn't close it again. Reported in #831.
 * In Morphe Manager, `Full resolution photos` now sits under Downloads, so the Feed group stays short. Its switches are still on the Feed settings page.
+* With `Explore without personalization` on, Explore no longer shows Instagram's message saying the suggestions aren't personalized each time it opens. Asked for in #311.
 
 ## 0.0.22 (2026-11-22)
 

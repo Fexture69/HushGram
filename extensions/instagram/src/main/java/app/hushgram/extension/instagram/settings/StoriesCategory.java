@@ -64,6 +64,9 @@ final class StoriesCategory {
             stories.add(toggle(context, Settings.HIDE_STORY_RECAPS, L10n.t("Hide memories and recaps"),
                     L10n.t("Takes the memories, recaps, follow anniversaries and birthday cards Instagram makes out "
                             + "of the row of stories at the top of Home. Stories people post stay.")));
+            stories.add(toggle(context, Settings.HIDE_TRAY_LIVE, L10n.t("Hide lives in the Stories tray"),
+                    L10n.t("Takes accounts that are live right now out of the row of stories at the top of Home. "
+                            + "Pull down on Home to refresh after changing it.")));
             stories.add(toggle(context, Settings.STOP_LOADING_STORIES, L10n.t("Stop loading stories and highlights"),
                     L10n.t("Nothing in the row of stories at the top of Home loads, your own story included, and "
                             + "highlights on profiles stay empty too. Saves data. A story ring on a profile or in a chat "
@@ -192,11 +195,18 @@ final class StoriesCategory {
             stories.add(toggle(context, Settings.START_STORIES_WITH_SOUND, L10n.t("Start stories with sound"),
                     L10n.t("Stories open with their sound on, the same as tapping Instagram's speaker. Your phone's "
                             + "ringer and volume still count, so on silent or with the volume down, stories stay quiet.")));
+            stories.add(toggle(context, Settings.START_STORIES_ON_SILENT, L10n.t("Even on silent"),
+                    L10n.t("Stories open with sound with the phone on silent or vibrate too. Only the media "
+                            + "volume counts.")));
         }
         if (build.contains(PatchFamily.STORY_SWIPE_REPLY)) {
             stories.add(toggle(context, Settings.STOP_STORY_SWIPE_REPLY, L10n.t("Stop swipe up to reply"),
                     L10n.t("A swipe up on someone's story no longer opens the reply box and its reactions. "
                             + "Tap Send message to reply.")));
+            // Rides on Stop swipe up to reply's patch, the story gesture patch (#887).
+            stories.add(toggle(context, Settings.STOP_STORY_SIDE_TAPS, L10n.t("Stop story side taps"),
+                    L10n.t("A tap on the left or right of a story no longer moves to the one before or after, "
+                            + "and the story keeps playing. Swipe to go to the next person's stories.")));
         }
         if (build.contains(PatchFamily.STORY_REPLY_BOX)) {
             stories.add(onFlip(toggle(context, Settings.HIDE_STORY_REPLY_BOX, L10n.t("Hide the reply box on stories"),
@@ -225,6 +235,10 @@ final class StoriesCategory {
             stories.add(toggle(context, Settings.KEEP_STORY_BUTTONS_BELOW, L10n.t("Keep story buttons below the story"),
                     L10n.t("With a large font or display size, the reply box and buttons at the bottom of a story "
                             + "sit in the space under it instead of covering the story.")));
+            // Rides on Keep story buttons below the story's patch, which already moves the row (#902).
+            stories.add(toggle(context, Settings.STORY_CONTROLS_OFF_STORY, L10n.t("Move story controls off the story"),
+                    L10n.t("Where a story leaves black space above and below it, the name and progress bar move up "
+                            + "into it and the reply box moves down to the bottom.")));
         }
         if (build.contains(PatchFamily.STORY_TIME)) {
             stories.add(toggle(context, Settings.SHOW_STORY_TIME, L10n.t("Show a story's exact time"),

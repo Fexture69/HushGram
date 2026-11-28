@@ -1820,12 +1820,15 @@ once-call Lapp/hushgram/extension/instagram/feed/FullResolution;->photo(Ljava/la
 # filter() once, in the one unsafeParseFromJson holding "tray", "story_ranking_token" and
 # "remaining_reel_ids_to_fetch", and the ids of the reels that parser reads under
 # "remaining_reel_ids_to_fetch" through remaining() once, so Stop loading stories and highlights empties both.
+# Each live broadcast the same parser reads under "broadcasts" goes through live() once, for Hide
+# lives in the Stories tray (#886).
 start-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->hideTray()Z in instance (L*;Ljava/lang/Object;Ljava/lang/Object;)V holding MainFeedStoryTrayBinderGroup.buildRowViewTypes
 once-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->hideTray()Z in instance (L*;Ljava/lang/Object;Ljava/lang/Object;)V holding MainFeedStoryTrayBinderGroup.buildRowViewTypes
 start-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->keepTrayOutOfOverlay()Z in instance (Landroid/view/View;Landroid/view/View;Ljava/lang/String;I)V pooled holding floating_tray_overlay_container show_tray_fail_reason
 once-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->keepTrayOutOfOverlay()Z in instance (Landroid/view/View;Landroid/view/View;Ljava/lang/String;I)V pooled holding floating_tray_overlay_container show_tray_fail_reason
 once-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->filter(Ljava/lang/Object;)Ljava/lang/Object; in instance (*)Ljava/lang/Object; holding tray story_ranking_token remaining_reel_ids_to_fetch
 once-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->remaining(Ljava/util/ArrayList;)Ljava/util/ArrayList; in instance (*)Ljava/lang/Object; holding tray story_ranking_token remaining_reel_ids_to_fetch
+once-call Lapp/hushgram/extension/instagram/stories/StoriesTray;->live(Ljava/lang/Object;)Ljava/lang/Object; in instance (*)Ljava/lang/Object; holding tray story_ranking_token remaining_reel_ids_to_fetch broadcasts
 # It also asks midcard(String) right after the type of a midcard reel is turned into its id, in each
 # static method that builds a reel with the (Object, Integer, List, List) constructor and takes the
 # viewer's list: nine on 452, told apart by their shape and one call each (Redex's class names are
@@ -2842,6 +2845,12 @@ shared-call Lapp/hushgram/extension/instagram/share/RepostButton;->eligible(Ljav
 # hands every row it returns through FeedSaveRow.likesRow and returns the answer, cast back. No rule:
 # the answer's move-result and cast sit between the call and each return, which a returns rule
 # doesn't take. LikesRowHookTest checks on every build that each return goes through the hook.
+# Hide the Like button (D#877), under Save in the post menu: the builder of a feed post's row of
+# buttons (04JN.A0p on 457's 386314341, the one method naming both lambdas below) hands the Like
+# button it wraps with the LIKE_LINK click area through FeedSaveRow.likeButton once, right before
+# its own null check, so a null answer leaves the heart out and the comment button takes its place.
+# LikeButtonHookTest checks on every build that the call, answer and cast sit right before that check.
+once-call Lapp/hushgram/extension/instagram/feed/FeedSaveRow;->likeButton(Ljava/lang/Object;)Ljava/lang/Object; in instance (LX/*;)LX/*; pooled holding getCommentComponent getShareComponent
 # Hide Reply on comments (#619), under Hide comments: the composable drawing the line under a
 # comment (0IEk.A04 on 454, the static one of the two methods holding the Reply button's tag below)
 # asks CommentReply.hidden in front of the Reply button and in front of the reply icon newer
@@ -4301,6 +4310,21 @@ once-call Lapp/hushgram/extension/instagram/stories/StoryReplyBox;->viewCreated(
 # over the story at a large font; twice or elsewhere, it isn't the call the patch wrote.
 # StoryButtonsRoomHookTest checks on the fixtures that the call sits right after the super call.
 once-call Lapp/hushgram/extension/instagram/stories/StoryButtonsRoom;->resumed(Ljava/lang/Object;)V in instance ()V holding ReelViewerFragment.onResume
+# Move story controls off the story (#902) shows a story's header above its card. Instagram's rounded
+# card (RoundedCornerFrameLayout, whose dispatchDraw is final) draws its children into a node clipped
+# to its rounded box, so first thing in that dispatchDraw StoryButtonsRoom.drawStart answers whether
+# the card's header is up. For such a card the children draw once more into the strip above it,
+# stripDrawn clips the canvas to the card's box, the card draws itself again and cardDrawn puts the
+# canvas back. Left out, a header moved up off the card never shows; twice or elsewhere, it isn't the
+# call the patch wrote. StoryButtonsRoomHookTest checks the order on every build.
+single-call Lapp/hushgram/extension/instagram/stories/StoryButtonsRoom;->drawStart(Ljava/lang/Object;Ljava/lang/Object;)I in dispatchDraw
+single-call Lapp/hushgram/extension/instagram/stories/StoryButtonsRoom;->stripDrawn(Ljava/lang/Object;Ljava/lang/Object;I)I in dispatchDraw
+single-call Lapp/hushgram/extension/instagram/stories/StoryButtonsRoom;->cardDrawn(Ljava/lang/Object;I)V in dispatchDraw
+# The story viewer never hands a touch above the card to the header, so every touch is offered to
+# StoryButtonsRoom.touch in IgFragmentActivity.dispatchTouchEvent, first or right after Tap to play's
+# TapClock. Left out, a tap on the name up above the card skips the story instead of opening the
+# profile.
+once-call Lapp/hushgram/extension/instagram/stories/StoryButtonsRoom;->touch(Landroid/app/Activity;Landroid/view/MotionEvent;)Z in instance (Landroid/view/MotionEvent;)Z holding dispatchTouchEvent
 # Download any story tells StoryListHold the story viewer came back, once, right after
 # ReelViewerFragment's onResume hands on to its superclass's (#745). Left out, no viewer is known, so
 # the story runs on under the Download button's lists; twice or elsewhere, it isn't the call the patch
@@ -4396,6 +4420,16 @@ once-call Lapp/hushgram/extension/instagram/ads/PlusUpsell;->hide()Z in static (
 start-call Lapp/hushgram/extension/instagram/stories/StorySwipeReply;->keepsSwipe()Z in instance ()Z calling instance Landroid/view/View;->requestFocus()Z class-holding fragment_paused ig4a-instagram-schema LX/*;->*:Landroid/widget/EditText;
 once-call Lapp/hushgram/extension/instagram/stories/StorySwipeReply;->keepsSwipe()Z in instance ()Z calling instance Landroid/view/View;->requestFocus()Z class-holding fragment_paused ig4a-instagram-schema LX/*;->*:Landroid/widget/EditText;
 once-call Lapp/hushgram/extension/instagram/stories/StorySwipeReply;->keepsSwipe()Z in instance (Landroid/view/MotionEvent;Landroid/view/MotionEvent;Ljava/lang/Object;FFZ)Z holding reelViewerListenerManager camera_entry_point
+# Stop story side taps (#887), the second switch of Stop swipe up to reply, asks StoryTaps.keepsTap()
+# first thing in the story viewer's tap forward and tap back handlers, its two instance (Float, Float)V
+# methods loading tap_forward and tap_back (ReelViewerFragment.GYF and GY8 on 386314286), and a no
+# returns before the tap is logged or moves anything. Left out, a tap on either side moves to the story
+# before or after whatever the switch says; twice or elsewhere, it isn't the guard the patch wrote.
+# StorySideTapsHookTest checks on the fixtures that each rule picks that one method.
+start-call Lapp/hushgram/extension/instagram/stories/StoryTaps;->keepsTap()Z in instance (Ljava/lang/Float;Ljava/lang/Float;)V holding tap_forward
+once-call Lapp/hushgram/extension/instagram/stories/StoryTaps;->keepsTap()Z in instance (Ljava/lang/Float;Ljava/lang/Float;)V holding tap_forward
+start-call Lapp/hushgram/extension/instagram/stories/StoryTaps;->keepsTap()Z in instance (Ljava/lang/Float;Ljava/lang/Float;)V holding tap_back
+once-call Lapp/hushgram/extension/instagram/stories/StoryTaps;->keepsTap()Z in instance (Ljava/lang/Float;Ljava/lang/Float;)V holding tap_back
 # Start feed videos with sound asks FeedSound.startWithSound() once, in the feed video controller's video
 # start, the one instance (Media, x, y, z, int, int, int, boolean, boolean, boolean) void method of the class
 # that loads the volume key handler's crash string. On a yes the same hook turns the account's audio state on
@@ -4746,6 +4780,12 @@ once-call Lapp/hushgram/extension/instagram/feed/FeedHoldSpeed;->speedReset(Ljav
 once-call Lapp/hushgram/extension/instagram/feed/BlockedPosts;->feed(Ljava/lang/Object;)V in instance (*)V pooled holding MainFeedAdapter:init
 start-call Lapp/hushgram/extension/instagram/feed/BlockedPosts;->blocked(Ljava/lang/Object;)V in instance (Ljava/lang/Object;)V calling static LX/*;->*(LX/*;LX/*;Z)Lcom/instagram/user/model/User; holding LX/*;->*(LX/*;Lcom/instagram/user/model/User;Ljava/lang/String;)V LX/*;->*(Lcom/instagram/common/session/UserSession;Lcom/instagram/user/model/User;)V
 once-call Lapp/hushgram/extension/instagram/feed/BlockedPosts;->blocked(Ljava/lang/Object;)V in instance (Ljava/lang/Object;)V calling static LX/*;->*(LX/*;LX/*;Z)Lcom/instagram/user/model/User; holding LX/*;->*(LX/*;Lcom/instagram/user/model/User;Ljava/lang/String;)V LX/*;->*(Lcom/instagram/common/session/UserSession;Lcom/instagram/user/model/User;)V
+# Skip the message after you block someone (#888): the message Instagram shows once a block is sent
+# asks BlockedPosts.skipsMessage first thing, with its kind, in the one static (Context, listener,
+# List, int) method that loads its icon, builds its text from the accounts and the kind, and loads a
+# string. Left out, the message always shows; twice or elsewhere, it isn't the hook the patch wrote.
+start-call Lapp/hushgram/extension/instagram/feed/BlockedPosts;->skipsMessage(I)Z in static (Landroid/content/Context;LX/*;Ljava/util/List;I)V calling static LX/*;->*(Landroid/content/Context;Ljava/util/List;I)Ljava/lang/String; holding Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable; Landroid/content/Context;->getString(I)Ljava/lang/String;
+once-call Lapp/hushgram/extension/instagram/feed/BlockedPosts;->skipsMessage(I)Z in static (Landroid/content/Context;LX/*;Ljava/util/List;I)V calling static LX/*;->*(Landroid/content/Context;Ljava/util/List;I)Ljava/lang/String; holding Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable; Landroid/content/Context;->getString(I)Ljava/lang/String;
 # On 451 a tap can reach Reels without the handler (the video's overlays, a server-sent tap), and
 # every way in ends in the feed's one Reels launcher, the instance (View, entry point, two objects,
 # Media, state, List, boolean, boolean) void method holding the contextual feed's profile argument

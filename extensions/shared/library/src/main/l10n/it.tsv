@@ -449,6 +449,9 @@ Hide group buttons	Nascondi i pulsanti dei gruppi
 Leaves New group out of the share sheet, and the button that sends to the people you picked as a group. Send separately stays, and you can still start a group from your messages.	Esclude Nuovo gruppo dal foglio di condivisione, e il pulsante che invia alle persone scelte come gruppo. Invia separatamente resta, e puoi comunque creare un gruppo dai tuoi messaggi.
 Hide the search bar	Nascondi la barra di ricerca
 Takes the search bar off the top of the share sheet. The people you can send to still show.	Toglie la barra di ricerca dalla parte alta del foglio di condivisione. Le persone a cui puoi inviare restano visibili.
+# context: Sharing > title and summary of Hide people until you search (#899), the switch that keeps the people on the share sheet hidden while its search bar is empty, so a tap on Copy link (Instagram's button under them) can't land on a person
+Hide people until you search	Nascondi le persone finché non cerchi
+The people on the share sheet stay hidden until you type in its search bar, so a tap meant for Copy link can't land on someone.	Le persone nel foglio di condivisione restano nascoste finché non scrivi nella barra di ricerca, così un tocco pensato per Copia link non finisce su qualcuno.
 Story ring size	Dimensione dei cerchi delle storie
 Hide rings outside the stories row	Nascondi i cerchi fuori dalla riga delle storie
 Takes the story and live rings off profile pictures on posts, comments, reels and profiles. The pictures stay, and so do the rings in the stories row.	Toglie i cerchi delle storie e delle dirette dalle immagini del profilo su post, commenti, reel e profili. Le immagini restano, e anche i cerchi nella riga delle storie.
@@ -497,6 +500,9 @@ Hide Featured in notifications	Nascondi In evidenza nelle notifiche
 Takes the Featured section off the top of your notifications, the posts and threads Instagram picks to show you there. Everything under it stays.	Toglie la sezione In evidenza dalla parte alta delle tue notifiche, i post e i thread che Instagram sceglie di mostrarti lì. Tutto quello che c'è sotto resta.
 Keep Featured off the heart's dot	Niente puntino sul cuore per In evidenza
 Stops the red dot on the heart from showing up for Featured alone. Likes, comments and new followers still light it.	Impedisce che il puntino rosso sul cuore compaia solo per In evidenza. Mi piace, commenti e nuovi follower continuano ad accenderlo.
+# context: Notifications > title and summary of Hide the heart's badge (#908), the switch that keeps the red dot and the popup with counts off the heart (Activity) icon at the top of Home; the messages badge is a different one and stays
+Hide the heart's badge	Nascondi il badge sul cuore
+The red dot and the popup with numbers on the heart don't show, so likes, comments and replies wait until you open it. Messages keep their badge.	Il puntino rosso e il popup con i numeri sul cuore non compaiono, quindi Mi piace, commenti e risposte aspettano finché non lo apri. I messaggi mantengono il loro badge.
 Hide highlights	Nascondi In evidenza
 Takes the row of story highlights off profiles, yours included. Bios, counts and posts stay, and so does Add to highlight on your stories.	Toglie la riga delle storie in evidenza dai profili, compreso il tuo. Bio, conteggi e post restano, e così Aggiungi a In evidenza sulle tue storie.
 # context: "Followers" and "Following" are the two buttons under a profile's name, beside the post count; use the words Instagram shows there in this language (#771)
@@ -848,6 +854,9 @@ Hide Subscribe on posts	Nascondi Iscriviti sui post
 Takes only the Subscribe button off the top of posts in your feed. Follow stays.	Toglie solo il pulsante Iscriviti dalla parte alta dei post nel tuo feed. Segui resta.
 Takes the memories, recaps, follow anniversaries and birthday cards Instagram makes out of the row of stories at the top of Home. Stories people post stay.	Toglie dalla riga delle storie in alto nella Home i ricordi, i riepiloghi, gli anniversari dei follower e le schede dei compleanni che Instagram crea. Le storie pubblicate dalle persone restano.
 Hides the rewind cards, which bring back old highlights, from the row of stories at the top of Home.	Nasconde dalla riga delle storie in alto nella Home le schede di riavvolgimento, che riportano vecchi contenuti in evidenza.
+# context: Stories > title and summary of Hide lives in the Stories tray (#886), the switch that takes accounts live right now out of the row of stories at the top of Home; use the word Instagram shows for a live broadcast in this language
+Hide lives in the Stories tray	Nascondi le dirette nella riga delle storie
+Takes accounts that are live right now out of the row of stories at the top of Home. Pull down on Home to refresh after changing it.	Toglie dalla riga delle storie in alto nella Home gli account in diretta in questo momento. Dopo averlo cambiato, trascina in basso la Home per aggiornarla.
 A double tap on a comment doesn't like it. Starts off, so comments keep double tap to like until you turn this on.	Un doppio tocco su un commento non mette Mi piace. Parte off, quindi i commenti mantengono il doppio tocco per il Mi piace finché non lo attivi.
 On messages	Sui messaggi
 A double tap on a message in a chat doesn't react to it. Starts off. A long press still shows the reactions.	Un doppio tocco su un messaggio in una chat non reagisce. Parte off. Una pressione lunga mostra comunque le reazioni.
@@ -1505,6 +1514,10 @@ Words or phrases, with a comma or a new line between them. Capital letters don't
 No words yet	Ancora nessuna parola
 %1$d word	%1$d parola
 %1$d words	%1$d parole
+# context: Reels > Blocked words as regular expressions (#883): the switch right under the Blocked words row that reads each entry of that list as a regular expression, and the line the Blocked words row adds naming the entries it matches as plain words instead (%1$s is those entries as typed, already joined into a list); keep Blocked words as that row's name above
+Blocked words as regular expressions	Parole bloccate come espressioni regolari
+Reads each entry in Blocked words as a regular expression, whatever the case. One that isn't valid, or could take too long to check, is matched as plain words, and Blocked words says which.	Legge ogni voce di Parole bloccate come un'espressione regolare, senza distinguere maiuscole e minuscole. Una voce non valida, o che potrebbe richiedere troppo tempo per il controllo, viene cercata come parole normali, e Parole bloccate indica quale.
+Matched as plain words: %1$s	Cercate come parole normali: %1$s
 # context: Reels > Show a reel's exact time: how long ago a reel was posted (#195). %1$s is a short span like 1d 2h 5m, already in this language.
 Show how long ago a reel was posted	Mostra quanto tempo fa è stato pubblicato un reel
 Shows the days, hours and minutes since it went up on a line under the time, like 1d 2h 5m ago.	Mostra i giorni, le ore e i minuti da quando è stato pubblicato su una riga sotto l'orario, come 1g 2h 5min fa.
@@ -2661,6 +2674,9 @@ Time on each post	Tempo su ogni post
 Hide posts when you block someone	Nascondi i post quando blocchi qualcuno
 # context: Summary of Hide posts when you block someone, a Feed switch (#861)
 When you block someone, their posts in Home go away right away instead of after you refresh it.	Quando blocchi qualcuno, i suoi post nella Home spariscono subito invece che dopo un aggiornamento.
+# context: Feed > title and summary of Skip the message after you block someone (#888), the switch that keeps the confirmation Instagram shows at the bottom of the screen after a block from showing; the block itself still happens
+Skip the message after you block someone	Salta il messaggio dopo aver bloccato qualcuno
+The message Instagram shows at the bottom of the screen once you block someone doesn't show. The block goes through as always.	Il messaggio che Instagram mostra in fondo allo schermo quando blocchi qualcuno non compare. Il blocco avviene come sempre.
 # context: Reels settings: switch that lets a tap on the reel shown above an open comments sheet pause or play it, and a hold play it at 2x, without closing the comments (#665)
 Control the reel above comments	Controlla il reel sopra i commenti
 # context: Summary of Control the reel above comments (#665)
@@ -3007,13 +3023,16 @@ Queued: @%1$s	In coda: @%1$s
 Not saved: %1$d saves are already waiting	Non salvato: %1$d già in attesa
 # context: a waiting save's notification text and its line in Downloads (#792)
 Waiting for the saves before it	In attesa dei salvataggi precedenti
-# context: Feed settings: a switch under Start feed videos with sound that starts them with sound while the phone is on silent or vibrate too (#762)
+# context: Feed and Stories settings: a switch under Start feed videos with sound (#762) and under Start stories with sound (#907) that starts them with sound while the phone is on silent or vibrate too
 Even on silent	Anche in silenzioso
 # context: Summary of Even on silent, a switch under Start feed videos with sound (#762)
 Feed videos start with sound with the phone on silent or vibrate too. Only the media volume counts.	I video del feed partono con l'audio anche con il telefono in silenzioso o in vibrazione. Conta solo il volume multimediale.
 Also in search	Anche nella ricerca
 Takes rows of the Explore grid and of search results out when a post in them holds a word or phrase from the list, or comes from an account the list names with @.	Toglie le righe della griglia Esplora e dei risultati di ricerca quando un post al loro interno contiene una parola o una frase dell'elenco, o viene da un account che l'elenco indica con @.
 Holding a post's Share button shows a row of people to send it to. Instagram shows four, and this shows as many as fit across the screen.	Tenendo premuto il pulsante Condividi di un post compare una fila di persone a cui inviarlo. Instagram ne mostra quattro, e così ne vedi quante ne entrano nella larghezza dello schermo.
+# context: Sharing > title and summary of Turn on Hold Share to send (#889), the switch that turns on Instagram's row of people a long press on a post's Share button opens, for accounts Instagram hasn't given it to
+Turn on Hold Share to send	Attiva l'invio tenendo premuto Condividi
+Holding a post's Share button opens a row of people to send it to, on accounts Instagram hasn't given it to yet. Experimental.	Tenendo premuto il pulsante Condividi di un post si apre una fila di persone a cui inviarlo, sugli account a cui Instagram non l'ha ancora dato. Sperimentale.
 More people when you hold Share	Più persone tenendo premuto Condividi
 Copy hashtags	Copia gli hashtag
 Hashtags	Hashtag
@@ -3141,6 +3160,20 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	Seleziona tutto in La tua attività
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	Aggiunge Seleziona tutto accanto a Seleziona nelle griglie di foto e video di La tua attività, come i tuoi post, reel e Mi piace. Compare appena ne spunti uno. Si limita a spuntarli. Non sparisce nulla finché non premi tu Elimina o Non mi piace più.
+# context: Explore > title of the switch that leaves out the tall reels of the Explore grid, the ones one tile wide and two rows high, below Hide You may also like in search; Explore as in the Explore category's name (#880)
+Hide tall reels in Explore	Nascondi i reel alti in Esplora
+# context: Explore > summary of Hide tall reels in Explore; the few posts are the small tiles sharing the tall reel's block of the grid; pull down means the swipe down that refreshes the Explore grid (#880)
+Leaves the reels that take up two rows out of the Explore grid, with the few posts beside each one. Pull down on Explore to refresh it.	Toglie dalla griglia di Esplora i reel che occupano due righe, insieme ai pochi post accanto a ciascuno. Trascina verso il basso in Esplora per aggiornarla.
+# context: Stories > title of the switch that stops a tap on the left or right side of a story from moving to the previous or next story, below Stop swipe up to reply (#887)
+Stop story side taps	Disattiva i tocchi laterali sulle storie
+# context: Stories > summary of Stop story side taps; the one before or after means the previous or next story; swipe means the sideways swipe that moves to the next person's stories (#887)
+A tap on the left or right of a story no longer moves to the one before or after, and the story keeps playing. Swipe to go to the next person's stories.	Un tocco a sinistra o a destra di una storia non passa più a quella precedente o successiva, e la storia continua. Scorri per passare alle storie della persona successiva.
+# context: Summary of Even on silent, a switch under Start stories with sound (#907)
+Stories open with sound with the phone on silent or vibrate too. Only the media volume counts.	Le storie si aprono con l'audio anche con il telefono in silenzioso o in vibrazione. Conta solo il volume multimediale.
+# context: Stories > title of a switch under Keep story buttons below the story that moves the story's header and its reply box off the picture into the black space around it (#902)
+Move story controls off the story	Sposta i controlli fuori dalla storia
+# context: Stories > summary of Move story controls off the story; the name is the account name row at the top of a story, the progress bar the segments over it, the reply box the Send message box (#902)
+Where a story leaves black space above and below it, the name and progress bar move up into it and the reply box moves down to the bottom.	Se una storia lascia spazio nero sopra e sotto, il nome e la barra di avanzamento salgono in quello spazio e la casella di risposta scende in fondo.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.
@@ -3266,3 +3299,4 @@ Galaxy S26 Ultra	Galaxy S26 Ultra
 Instagram sees a Google Pixel 11 Pro XL with HDR developer options enabled. Restart Instagram to see a change.	Instagram rileva un Google Pixel 11 Pro XL con le opzioni sviluppatore HDR attive. Riavvia Instagram per vedere la modifica.
 Instagram sees a Samsung Galaxy S26 Ultra with HDR developer options enabled. Restart Instagram to see a change.	Instagram rileva un Samsung Galaxy S26 Ultra con le opzioni sviluppatore HDR attive. Riavvia Instagram per vedere la modifica.
 Turn on Spoof device to use this choice.	Attiva Simula dispositivo per usare questa scelta.
+Couldn't import overrides: 	Couldn't import overrides: 

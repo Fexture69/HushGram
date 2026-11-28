@@ -446,6 +446,9 @@ Hide group buttons	ซ่อนปุ่มกลุ่ม
 Leaves New group out of the share sheet, and the button that sends to the people you picked as a group. Send separately stays, and you can still start a group from your messages.	ไม่แสดง "กลุ่มใหม่" ในหน้าต่างการแชร์ รวมถึงปุ่มสำหรับส่งไปยังบุคคลที่คุณเลือกไว้เป็นกลุ่ม โดยตัวเลือก "ส่งแยก" จะยังคงอยู่ และคุณยังสามารถสร้างกลุ่มได้จากหน้ารายการข้อความของคุณ
 Hide the search bar	ซ่อนแถบค้นหา
 Takes the search bar off the top of the share sheet. The people you can send to still show.	นำแถบค้นหาออกจากด้านบนของเมนูแชร์ โดยบุคคลที่คุณสามารถส่งถึงจะยังคงแสดงอยู่
+# context: Sharing > title and summary of Hide people until you search (#899), the switch that keeps the people on the share sheet hidden while its search bar is empty, so a tap on Copy link (Instagram's button under them) can't land on a person
+Hide people until you search	ซ่อนบุคคลจนกว่าคุณจะค้นหา
+The people on the share sheet stay hidden until you type in its search bar, so a tap meant for Copy link can't land on someone.	บุคคลในเมนูแชร์จะซ่อนอยู่จนกว่าคุณจะพิมพ์ในแถบค้นหา การแตะเพื่อคัดลอกลิงก์จึงไม่ไปโดนใครโดยไม่ตั้งใจ
 Story ring size	ขนาดวงแหวนสตอรี่
 Hide rings outside the stories row	ซ่อนวงแหวนนอกแถวสตอรี่
 Takes the story and live rings off profile pictures on posts, comments, reels and profiles. The pictures stay, and so do the rings in the stories row.	เอาวงแหวนสตอรี่และวงแหวนไลฟ์ออกจากรูปโปรไฟล์ในโพสต์ ความคิดเห็น รีลส์ และโปรไฟล์ รูปยังอยู่ และวงแหวนในแถวสตอรี่ก็ยังอยู่
@@ -494,6 +497,9 @@ Hide Featured in notifications	ซ่อน "แนะนำ" ในการแ
 Takes the Featured section off the top of your notifications, the posts and threads Instagram picks to show you there. Everything under it stays.	นำส่วน "แนะนำ" ออกจากด้านบนของการแจ้งเตือนของคุณ ซึ่งเป็นโพสต์และเธรดที่ Instagram เลือกมาแสดงให้คุณเห็นที่นั่น ทุกอย่างที่อยู่ด้านล่างจะยังคงอยู่
 Keep Featured off the heart's dot	ไม่ให้รายการแนะนำแสดงจุดบนรูปหัวใจ
 Stops the red dot on the heart from showing up for Featured alone. Likes, comments and new followers still light it.	ป้องกันไม่ให้จุดสีแดงบนรูปหัวใจแสดงขึ้นมาสำหรับรายการแนะนำเพียงอย่างเดียว ทั้งนี้การกดถูกใจ ความคิดเห็น และผู้ติดตามใหม่จะยังคงทำให้จุดแสดงอยู่
+# context: Notifications > title and summary of Hide the heart's badge (#908), the switch that keeps the red dot and the popup with counts off the heart (Activity) icon at the top of Home; the messages badge is a different one and stays
+Hide the heart's badge	ซ่อนป้ายบนรูปหัวใจ
+The red dot and the popup with numbers on the heart don't show, so likes, comments and replies wait until you open it. Messages keep their badge.	จุดสีแดงและป๊อปอัปที่มีตัวเลขบนรูปหัวใจจะไม่แสดง การกดถูกใจ ความคิดเห็น และการตอบกลับจะรอจนกว่าคุณจะเปิดดู ส่วนข้อความยังคงมีป้ายของตัวเอง
 Hide highlights	ซ่อนไฮไลท์
 Takes the row of story highlights off profiles, yours included. Bios, counts and posts stay, and so does Add to highlight on your stories.	นำแถวไฮไลท์สตอรี่ออกจากโปรไฟล์ รวมถึงโปรไฟล์ของคุณด้วย ทั้งนี้ประวัติย่อ จำนวนต่างๆ และโพสต์จะยังคงอยู่ รวมถึง "เพิ่มลงในไฮไลท์" บนสตอรี่ของคุณด้วย
 # context: "Followers" and "Following" are the two buttons under a profile's name, beside the post count; use the words Instagram shows there in this language (#771)
@@ -841,6 +847,9 @@ Hide Subscribe on posts	ซ่อนปุ่มติดตามการเ�
 Takes only the Subscribe button off the top of posts in your feed. Follow stays.	นำเฉพาะปุ่ม "ติดตามการเป็นสมาชิก" ออกจากด้านบนของโพสต์ในฟีดของคุณ ส่วนปุ่ม "ติดตาม" ยังคงอยู่
 Takes the memories, recaps, follow anniversaries and birthday cards Instagram makes out of the row of stories at the top of Home. Stories people post stay.	นำความทรงจำ สรุปผลย้อนหลัง วันครบรอบการติดตาม และการ์ดวันเกิดที่ Instagram สร้างขึ้นออกจากแถวสตอรี่ที่ด้านบนของหน้าหลัก ทั้งนี้สตอรี่ที่ผู้คนโพสต์จะยังคงอยู่
 Hides the rewind cards, which bring back old highlights, from the row of stories at the top of Home.	ซ่อนการ์ดย้อนความหลังที่นำไฮไลท์เก่าย้อนกลับมา ออกจากแถวสตอรี่ที่ด้านบนของหน้าหลัก
+# context: Stories > title and summary of Hide lives in the Stories tray (#886), the switch that takes accounts live right now out of the row of stories at the top of Home; use the word Instagram shows for a live broadcast in this language
+Hide lives in the Stories tray	ซ่อนไลฟ์ในแถวสตอรี่
+Takes accounts that are live right now out of the row of stories at the top of Home. Pull down on Home to refresh after changing it.	นำบัญชีที่กำลังไลฟ์อยู่ออกจากแถวสตอรี่ที่ด้านบนของหน้าหลัก ดึงหน้าหลักลงเพื่อรีเฟรชหลังเปลี่ยนการตั้งค่านี้
 A double tap on a comment doesn't like it. Starts off, so comments keep double tap to like until you turn this on.	การแตะสองครั้งที่ความคิดเห็นจะไม่เป็นการกดถูกใจ เริ่มต้นปิดใช้งานอยู่ ดังนั้นความคิดเห็นจะยังคงแตะสองครั้งเพื่อกดถูกใจได้จนกว่าคุณจะเปิดใช้ตัวเลือกนี้
 On messages	บนข้อความ
 A double tap on a message in a chat doesn't react to it. Starts off. A long press still shows the reactions.	การแตะสองครั้งที่ข้อความในแชทจะไม่เป็นการแสดงความรู้สึก เริ่มต้นปิดใช้งานอยู่ ทั้งนี้การกดค้างจะยังคงแสดงความรู้สึกตามปกติ
@@ -1494,6 +1503,10 @@ Words or phrases, with a comma or a new line between them. Capital letters don't
 No words yet	ยังไม่มีคำที่บล็อก
 %1$d word	%1$d คำ
 %1$d words	%1$d คำ
+# context: Reels > Blocked words as regular expressions (#883): the switch right under the Blocked words row that reads each entry of that list as a regular expression, and the line the Blocked words row adds naming the entries it matches as plain words instead (%1$s is those entries as typed, already joined into a list); keep Blocked words as that row's name above
+Blocked words as regular expressions	คำที่บล็อกแบบนิพจน์ทั่วไป
+Reads each entry in Blocked words as a regular expression, whatever the case. One that isn't valid, or could take too long to check, is matched as plain words, and Blocked words says which.	อ่านแต่ละรายการในคำที่บล็อกเป็นนิพจน์ทั่วไป โดยไม่สนตัวพิมพ์เล็กหรือใหญ่ รายการที่ไม่ถูกต้องหรืออาจใช้เวลาตรวจนานเกินไปจะจับคู่เป็นคำธรรมดา และคำที่บล็อกจะบอกว่าเป็นรายการไหน
+Matched as plain words: %1$s	จับคู่เป็นคำธรรมดา: %1$s
 # context: Reels > Show a reel's exact time: how long ago a reel was posted (#195). %1$s is a short span like 1d 2h 5m, already in this language.
 Show how long ago a reel was posted	แสดงระยะเวลาตั้งแต่โพสต์รีลส์
 Shows the days, hours and minutes since it went up on a line under the time, like 1d 2h 5m ago.	แสดงจำนวนวัน ชั่วโมง และนาทีตั้งแต่โพสต์คลิปในบรรทัดใต้เวลา เช่น 1d 2h 5m ago
@@ -2658,6 +2671,9 @@ Time on each post	เวลาในแต่ละโพสต์
 Hide posts when you block someone	ซ่อนโพสต์เมื่อคุณบล็อกใครสักคน
 # context: Summary of Hide posts when you block someone, a Feed switch (#861)
 When you block someone, their posts in Home go away right away instead of after you refresh it.	เมื่อคุณบล็อกใครสักคน โพสต์ของเขาในหน้าหลักจะหายไปทันทีโดยไม่ต้องรีเฟรชก่อน
+# context: Feed > title and summary of Skip the message after you block someone (#888), the switch that keeps the confirmation Instagram shows at the bottom of the screen after a block from showing; the block itself still happens
+Skip the message after you block someone	ข้ามข้อความหลังจากบล็อกใครสักคน
+The message Instagram shows at the bottom of the screen once you block someone doesn't show. The block goes through as always.	ข้อความที่ Instagram แสดงที่ด้านล่างของหน้าจอเมื่อคุณบล็อกใครสักคนจะไม่ปรากฏ การบล็อกยังคงทำงานตามปกติ
 # context: Reels settings: switch that lets a tap on the reel shown above an open comments sheet pause or play it, and a hold play it at 2x, without closing the comments (#665)
 Control the reel above comments	ควบคุมรีลส์เหนือความคิดเห็น
 # context: Summary of Control the reel above comments (#665)
@@ -3004,13 +3020,16 @@ Queued: @%1$s	เข้าคิวแล้ว: @%1$s
 Not saved: %1$d saves are already waiting	ไม่ได้บันทึก: มี %1$d รายการรออยู่แล้ว
 # context: a waiting save's notification text and its line in Downloads (#792)
 Waiting for the saves before it	กำลังรอรายการก่อนหน้า
-# context: Feed settings: a switch under Start feed videos with sound that starts them with sound while the phone is on silent or vibrate too (#762)
+# context: Feed and Stories settings: a switch under Start feed videos with sound (#762) and under Start stories with sound (#907) that starts them with sound while the phone is on silent or vibrate too
 Even on silent	แม้อยู่ในโหมดเงียบ
 # context: Summary of Even on silent, a switch under Start feed videos with sound (#762)
 Feed videos start with sound with the phone on silent or vibrate too. Only the media volume counts.	วิดีโอในฟีดจะเริ่มพร้อมเสียงแม้โทรศัพท์อยู่ในโหมดเงียบหรือสั่น นับเฉพาะระดับเสียงสื่อ
 Also in search	ในการค้นหาด้วย
 Takes rows of the Explore grid and of search results out when a post in them holds a word or phrase from the list, or comes from an account the list names with @.	นำแถวในตาราง Explore และในผลการค้นหาออก เมื่อมีโพสต์ในแถวนั้นที่มีคำหรือวลีจากรายการ หรือมาจากบัญชีที่รายการระบุด้วย @
 Holding a post's Share button shows a row of people to send it to. Instagram shows four, and this shows as many as fit across the screen.	การกดปุ่มแชร์ของโพสต์ค้างไว้จะแสดงแถวของคนที่คุณส่งให้ได้ Instagram แสดงสี่คน แต่ตัวเลือกนี้จะแสดงเท่าที่พอดีกับความกว้างของหน้าจอ
+# context: Sharing > title and summary of Turn on Hold Share to send (#889), the switch that turns on Instagram's row of people a long press on a post's Share button opens, for accounts Instagram hasn't given it to
+Turn on Hold Share to send	เปิดการส่งด้วยการกดค้างที่แชร์
+Holding a post's Share button opens a row of people to send it to, on accounts Instagram hasn't given it to yet. Experimental.	การกดปุ่มแชร์ของโพสต์ค้างไว้จะเปิดแถวของคนที่คุณส่งให้ได้ ในบัญชีที่ Instagram ยังไม่ได้เปิดให้ ทดลองใช้
 More people when you hold Share	แสดงคนมากขึ้นเมื่อกดค้างที่แชร์
 Copy hashtags	คัดลอกแฮชแท็ก
 Hashtags	แฮชแท็ก
@@ -3138,6 +3157,20 @@ Gives each saved photo and video the time its post went up, so your gallery sort
 Select all in Your activity	เลือกทั้งหมดในกิจกรรมของคุณ
 # context: Profiles > summary of Select all in Your activity (#762). Select, Delete and Unlike are Instagram's own buttons on those grids; use the words Instagram shows there in this language
 Adds Select all beside Select on the photo and video grids in Your activity, like your posts, reels and likes. Tick one first and it shows. It only ticks them. Nothing goes until you press Delete or Unlike yourself.	เพิ่มปุ่มเลือกทั้งหมดข้างปุ่มเลือกในตารางรูปภาพและวิดีโอของกิจกรรมของคุณ เช่น โพสต์ รีลส์ และการถูกใจของคุณ ปุ่มนี้จะแสดงเมื่อคุณติ๊กเลือกไว้หนึ่งรายการ ปุ่มนี้แค่ติ๊กเลือกเท่านั้น จะไม่มีอะไรหายไปจนกว่าคุณจะกดลบหรือเลิกถูกใจเอง
+# context: Explore > title of the switch that leaves out the tall reels of the Explore grid, the ones one tile wide and two rows high, below Hide You may also like in search; Explore as in the Explore category's name (#880)
+Hide tall reels in Explore	ซ่อนรีลส์ทรงสูงในหน้าสำรวจ
+# context: Explore > summary of Hide tall reels in Explore; the few posts are the small tiles sharing the tall reel's block of the grid; pull down means the swipe down that refreshes the Explore grid (#880)
+Leaves the reels that take up two rows out of the Explore grid, with the few posts beside each one. Pull down on Explore to refresh it.	เอารีลส์ที่กินพื้นที่สองแถวออกจากตารางหน้าสำรวจ พร้อมโพสต์ไม่กี่รายการที่อยู่ข้างๆ ดึงหน้าสำรวจลงเพื่อรีเฟรช
+# context: Stories > title of the switch that stops a tap on the left or right side of a story from moving to the previous or next story, below Stop swipe up to reply (#887)
+Stop story side taps	ปิดการแตะด้านข้างสตอรี่
+# context: Stories > summary of Stop story side taps; the one before or after means the previous or next story; swipe means the sideways swipe that moves to the next person's stories (#887)
+A tap on the left or right of a story no longer moves to the one before or after, and the story keeps playing. Swipe to go to the next person's stories.	การแตะด้านซ้ายหรือขวาของสตอรี่จะไม่เปลี่ยนไปสตอรี่ก่อนหน้าหรือถัดไปอีกต่อไป และสตอรี่จะเล่นต่อ ปัดเพื่อไปที่สตอรี่ของคนถัดไป
+# context: Summary of Even on silent, a switch under Start stories with sound (#907)
+Stories open with sound with the phone on silent or vibrate too. Only the media volume counts.	สตอรี่จะเปิดพร้อมเสียงแม้โทรศัพท์อยู่ในโหมดเงียบหรือสั่น นับเฉพาะระดับเสียงสื่อ
+# context: Stories > title of a switch under Keep story buttons below the story that moves the story's header and its reply box off the picture into the black space around it (#902)
+Move story controls off the story	ย้ายปุ่มควบคุมออกจากสตอรี่
+# context: Stories > summary of Move story controls off the story; the name is the account name row at the top of a story, the progress bar the segments over it, the reply box the Send message box (#902)
+Where a story leaves black space above and below it, the name and progress bar move up into it and the reply box moves down to the bottom.	เมื่อสตอรี่มีพื้นที่สีดำด้านบนและด้านล่าง ชื่อและแถบความคืบหน้าจะย้ายขึ้นไปในพื้นที่นั้น และช่องตอบกลับจะย้ายลงไปด้านล่างสุด
 %1$d entries left out because they repeat or don't fit.	%1$d entries left out because they repeat or don't fit.
 %1$d overrides from a different Instagram version don't fit this one and were left out.	%1$d overrides from a different Instagram version don't fit this one and were left out.
 2x speed for videos in the feed	2x speed for videos in the feed
@@ -3263,3 +3296,4 @@ Galaxy S26 Ultra	Galaxy S26 Ultra
 Instagram sees a Google Pixel 11 Pro XL with HDR developer options enabled. Restart Instagram to see a change.	Instagram จะเห็นเป็น Google Pixel 11 Pro XL พร้อมเปิดใช้งานตัวเลือกนักพัฒนา HDR รีสตาร์ต Instagram เพื่อดูการเปลี่ยนแปลง
 Instagram sees a Samsung Galaxy S26 Ultra with HDR developer options enabled. Restart Instagram to see a change.	Instagram จะเห็นเป็น Samsung Galaxy S26 Ultra พร้อมเปิดใช้งานตัวเลือกนักพัฒนา HDR รีสตาร์ต Instagram เพื่อดูการเปลี่ยนแปลง
 Turn on Spoof device to use this choice.	เปิดใช้ ปลอมแปลงอุปกรณ์ เพื่อใช้ตัวเลือกนี้
+Couldn't import overrides: 	Couldn't import overrides: 
