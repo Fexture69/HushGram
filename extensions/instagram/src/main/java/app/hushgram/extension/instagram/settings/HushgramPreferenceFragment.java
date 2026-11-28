@@ -3072,13 +3072,6 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     }
                     try {
                         showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
-                    } catch (OverrideImport.RestoreFirst blocked) {
-                        try {
-                            OverrideImport.discard(activity);
-                            showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
-                        } catch (Throwable fallback) {
-                            throw blocked;
-                        }
                     }
                 } else if (request == EXPORT_OVERRIDES) {
                     OverrideExchange.Snapshot snapshot = OverrideExchange.capture(activity);
