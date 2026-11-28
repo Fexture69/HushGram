@@ -414,6 +414,15 @@ public final class SettingsDialog extends DialogFragment {
     }
 
     @Override
+    public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        Fragment page = getChildFragmentManager().findFragmentById(CONTAINER_ID);
+        if (page != null) {
+            page.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    @Override
     public void onStart() {
         ScreenColors.followNight(getActivity());
         countOpen(true);

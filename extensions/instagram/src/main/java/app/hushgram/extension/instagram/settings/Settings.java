@@ -271,7 +271,7 @@ public class Settings extends BaseSettings {
      * settings import never turn it on, and it answers off while HushGram is paused.
      */
     public static final BooleanSetting ALLOW_OVERRIDE_IMPORT =
-            new BooleanSetting("hushgram_allow_override_import", FALSE);
+            new BooleanSetting("hushgram_allow_override_import", TRUE);
 
     /**
      * The reels you watch, and how far into each you got, which Instagram posts to

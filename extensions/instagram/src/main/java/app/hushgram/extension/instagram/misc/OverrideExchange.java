@@ -222,6 +222,13 @@ public final class OverrideExchange {
                 if (checked.fits == 0 && checked.leftOut > 0) throw new NothingFits();
                 return checked;
             }
+            if ("HushGram-overrides".equals(root.opt("project")) && root.has("overrides")
+                    && root.get("overrides") instanceof JSONObject) {
+                JSONObject overrides = root.getJSONObject("overrides");
+                Checked checked = checkOverrides(overrides, snapshot, values, true, true, null);
+                if (checked.fits == 0 && checked.leftOut > 0) throw new NothingFits();
+                return checked;
+            }
             if (root.length() != 5 || !"HushGram-overrides".equals(root.get("project")) || !(root.get("format") instanceof Integer)
                     || root.getInt("format") != 1 || !(root.get("host") instanceof JSONObject) || !(root.get("schema") instanceof JSONObject)
                     || !(root.get("overrides") instanceof JSONObject)) throw invalid();

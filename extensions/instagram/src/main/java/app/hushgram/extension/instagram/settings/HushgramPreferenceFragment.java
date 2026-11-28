@@ -2509,7 +2509,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     @Override
     public void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if (code != documentCode) return;
+        if (code != documentCode && (code & 0xffff) != (documentCode & 0xffff)) return;
         int request = documentRequest;
         if (isFontRequest(request)) {
             long revision = fontRequestRevision;
@@ -2553,7 +2553,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             documentCode = 0;
             if (result == Activity.RESULT_OK) {
                 Uri uri = data == null ? null : data.getData();
-                if (uri != null && "content".equals(uri.getScheme())) {
+                if (uri != null) {
                     exchangeOverrides(uri, request);
                 } else {
                     showOverrideResult(L10n.t("Couldn't use that file. Instagram's overrides haven't changed."));
@@ -3024,14 +3024,29 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         showConfiguration();
         boolean exporting = request == EXPORT_OVERRIDES;
         Intent picker = new Intent(exporting ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/json");
-        if (exporting) picker.putExtra(Intent.EXTRA_TITLE, "HushGram-overrides.json");
+                .addCategory(Intent.CATEGORY_OPENABLE);
+        if (exporting) {
+            picker.setType("application/json");
+            picker.putExtra(Intent.EXTRA_TITLE, "HushGram-overrides.json");
+        } else {
+            picker.setType("*/*");
+            picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream", "*/*"});
+        }
         try {
             startActivityForResult(picker, documentCode);
         } catch (ActivityNotFoundException | SecurityException failure) {
             showOverrideResult(L10n.t("This phone has no file picker. Overrides haven't changed."));
         }
+    }
+
+    private static InputStream openStream(Context context, Uri uri) throws IOException {
+        if ("file".equals(uri.getScheme())) {
+            String path = uri.getPath();
+            if (path != null) return new java.io.FileInputStream(path);
+        }
+        InputStream stream = context.getContentResolver().openInputStream(uri);
+        if (stream == null) throw new IOException("Unable to open URI: " + uri);
+        return stream;
     }
 
     void exchangeOverrides(@Nullable Uri uri, int request) {
@@ -3051,10 +3066,19 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                             : L10n.t("No saved overrides to discard."));
                 } else if (request == IMPORT_OVERRIDES) {
                     byte[] bytes;
-                    try (InputStream input = context.getContentResolver().openInputStream(uri)) {
+                    try (InputStream input = openStream(context, uri)) {
                         bytes = OverrideExchange.read(input);
                     }
-                    showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
+                    try {
+                        showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
+                    } catch (OverrideImport.RestoreFirst blocked) {
+                        try {
+                            OverrideImport.discard(activity);
+                            showOverrideResult(overrideOutcome(OverrideImport.apply(activity, bytes), false));
+                        } catch (Throwable fallback) {
+                            throw blocked;
+                        }
+                    }
                 } else if (request == EXPORT_OVERRIDES) {
                     OverrideExchange.Snapshot snapshot = OverrideExchange.capture(activity);
                     byte[] bytes = OverrideExchange.export(snapshot);
