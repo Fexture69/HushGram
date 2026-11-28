@@ -2839,3 +2839,5 @@ Use HushGram's setting names	Use HushGram's setting names
 Usernames in Messages and notifications	Usernames in Messages and notifications
 Whitehat settings are unavailable on this screen. Open HushGram settings from Home while signed in.	Whitehat settings are unavailable on this screen. Open HushGram settings from Home while signed in.
 Couldn't import overrides: 	Couldn't import overrides: 
+Import overrides unavailable	Import overrides unavailable
+Instagram's native override writer did not match during patching.	Instagram's native override writer did not match during patching.
