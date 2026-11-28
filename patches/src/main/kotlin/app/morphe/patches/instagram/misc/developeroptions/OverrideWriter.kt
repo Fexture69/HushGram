@@ -448,7 +448,7 @@ private fun BytecodePatchContext.storeFactory(store: String, model: String, base
     factory.requireStraight(code, delegateIndex + 1, tableIndex, delegateResult)
     val tableResult = (code.getOrNull(tableIndex + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT } as? OneRegisterInstruction)
         ?.registerA ?: writerRefuse("store factory doesn't keep the table")
-    val kept = findStoredTableField(code, tableIndex + 2, tableResult, store, table)
+    val kept = findStoredTableField(code, tableIndex + 2, tableResult, store, tableGetter.substringAfter(')'))
         ?: writerRefuse("store factory doesn't keep the table")
     if (putCode.none { it.opcode == Opcode.IGET_OBJECT && (it as ReferenceInstruction).reference.toString() == kept.toString() }) {
         writerRefuse("typed put reads another table")
