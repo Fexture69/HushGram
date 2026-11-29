@@ -117,7 +117,7 @@ jobs:
             echo "Merging upstream/main into $CURRENT_BRANCH branch..."
             if ! git merge upstream/main --no-edit -m "chore(sync): sync with upstream/main [skip ci]"; then
               echo "Merge encountered conflicts. Invoking automated conflict resolver..."
-              if python3 scripts/resolve-sync-conflicts.py; then
+              if python3 -u scripts/resolve-sync-conflicts.py; then
                 git commit -m "chore(sync): sync with upstream/main and auto-resolve sync conflicts [skip ci]"
                 echo "All conflicts resolved and committed successfully."
                 echo "Pushing merged changes to origin/$CURRENT_BRANCH..."
@@ -125,8 +125,16 @@ jobs:
                 echo "Successfully synced with upstream!"
               else
                 REMAINING=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
-                echo "::warning::Merge conflict with upstream could not be fully auto-resolved (remaining: $REMAINING). Aborting merge and continuing with existing branch."
                 git merge --abort
+                echo "::error::Merge conflict with upstream could not be fully auto-resolved (remaining: $REMAINING). Aborted the merge and kept $CURRENT_BRANCH at its current commit."
+                {
+                  echo "### Upstream sync could not be auto-resolved"
+                  echo ""
+                  echo "Unresolved paths: \`$REMAINING\`"
+                  echo ""
+                  echo "Extend \`scripts/resolve-sync-conflicts.py\` for these paths, or resolve them in a manual merge."
+                } >> "$GITHUB_STEP_SUMMARY"
+                exit 1
               fi
             else
               ./gradlew :patches:generatePatchesList --no-daemon --dependency-verification=lenient || true

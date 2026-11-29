@@ -8,6 +8,12 @@ import re
 import subprocess
 import sys
 
+# Matches one conflict hunk; either side may be empty (a delete/modify conflict).
+CONFLICT_BLOCK = re.compile(
+    r'<<<<<<< [^\n]*\n(?P<ours>.*?)\n?^=======\r?\n(?P<theirs>.*?)\n?^>>>>>>> [^\n]*\n',
+    re.DOTALL | re.MULTILINE,
+)
+
 def get_unmerged_files():
     res = subprocess.run(["git", "diff", "--name-only", "--diff-filter=U"], capture_output=True, text=True)
     return [line.strip() for line in res.stdout.splitlines() if line.strip()]
@@ -35,10 +41,9 @@ def resolve_tsv_conflicts():
         with open(tsv, "r", encoding="utf-8") as f:
             content = f.read()
         if "<<<<<<<" in content:
-            pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n?=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
             def repl(m):
-                head_lines = m.group(1).splitlines()
-                up_lines = m.group(2).splitlines()
+                head_lines = m.group("ours").splitlines()
+                up_lines = m.group("theirs").splitlines()
                 seen_keys = set()
                 result = []
                 for line in up_lines + head_lines:
@@ -51,7 +56,7 @@ def resolve_tsv_conflicts():
                         result.append(line)
                 return '\n'.join(result) + '\n'
 
-            new_content = pattern.sub(repl, content)
+            new_content = CONFLICT_BLOCK.sub(repl, content)
             with open(tsv, "w", encoding="utf-8", newline="\n") as f:
                 f.write(new_content)
             subprocess.run(["git", "add", tsv], check=True)
@@ -97,7 +102,7 @@ def sync_missing_translation_keys():
                     f.writelines(lines)
                 subprocess.run(["git", "add", tsv], check=True)
                 print(f"Synchronized translation keys in {tsv} (added {len(missing)}, removed {len(unknown)})")
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         print(f"Notice: sync_missing_translation_keys encountered an error: {e}")
 
 def resolve_gen_l10n_conflicts():
@@ -142,10 +147,9 @@ def resolve_readme_conflicts():
     with open(readme_path, "r", encoding="utf-8") as f:
         content = f.read()
     if "<<<<<<<" in content:
-        pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n?=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
         def repl(m):
-            head_part = m.group(1)
-            up_part = m.group(2)
+            head_part = m.group("ours")
+            up_part = m.group("theirs")
             if "Fexture69" in head_part and "SysAdminDoc/HushGram" in up_part:
                 return head_part + "\n"
             fork_markers = ("| `Open developer options`", "| `Spoof device`")
@@ -171,7 +175,7 @@ def resolve_readme_conflicts():
                 return up_updated + "\n"
             return up_part + "\n"
 
-        content = pattern.sub(repl, content)
+        content = CONFLICT_BLOCK.sub(repl, content)
 
     # Deduplicate patch rows in README table if any
     lines = content.splitlines(keepends=True)
@@ -200,10 +204,9 @@ def resolve_catalog_test_conflicts():
     with open(catalog_path, "r", encoding="utf-8") as f:
         content = f.read()
     if "<<<<<<<" in content:
-        pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
         def repl(m):
-            head_part = m.group(1)
-            up_part = m.group(2)
+            head_part = m.group("ours")
+            up_part = m.group("theirs")
             if "neutral.size" in up_part:
                 def inc_val(match):
                     val = int(match.group(1)) + 2
@@ -220,7 +223,7 @@ def resolve_catalog_test_conflicts():
                     combined.append(line)
             return "\n".join(combined) + "\n"
 
-        new_content = pattern.sub(repl, content)
+        new_content = CONFLICT_BLOCK.sub(repl, content)
         with open(catalog_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(new_content)
 
@@ -416,6 +419,20 @@ def resolve_neutral_defaults_settings_test_conflicts():
         subprocess.run(["git", "add", path], check=True)
         print(f"Resolved conflicts in {path} by taking upstream implementation")
 
+def merge_union(match):
+    """Keep both sides of a conflict hunk unless one side already contains the other."""
+    ours = match.group("ours")
+    theirs = match.group("theirs")
+    if ours.strip() and not theirs.strip():
+        return ours + "\n"
+    if theirs.strip() and not ours.strip():
+        return theirs + "\n"
+    if ours.strip() in theirs:
+        return theirs + "\n"
+    if theirs.strip() in ours:
+        return ours + "\n"
+    return ours + "\n" + theirs + "\n"
+
 def resolve_patch_family_and_status_conflicts():
     for path in [
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/PatchFamily.java",
@@ -426,55 +443,26 @@ def resolve_patch_family_and_status_conflicts():
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
         if "<<<<<<<" in content:
-            pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
-            def repl(m):
-                head_part = m.group(1)
-                up_part = m.group(2)
-                if head_part.strip() in up_part:
-                    return up_part + "\n"
-                if up_part.strip() in head_part:
-                    return head_part + "\n"
-                return head_part + "\n" + up_part + "\n"
-            new_content = pattern.sub(repl, content)
-            with open(path, "w", encoding="utf-8") as f:
+            new_content = CONFLICT_BLOCK.sub(merge_union, content)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(new_content)
             subprocess.run(["git", "add", path], check=True)
             print(f"Resolved conflicts in {path}")
 
 def resolve_configuration_backup_conflicts():
+    """Keep the fork's settings lines when upstream drops them from ConfigurationBackup.java."""
     path = "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/ConfigurationBackup.java"
     if not os.path.exists(path):
         return
     with open(path, "r", encoding="utf-8") as f:
         content = f.read()
-
-    pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
-    expected_ours = (
-        "if (PatchFamily.SPOOF_DEVICE.inBuild()) "
-        "settings.put(Settings.SPOOF_DEVICE_PROFILE.key, Settings.SPOOF_DEVICE_PROFILE);"
-    )
-    expected_theirs = "\n".join((
-        "if (PatchFamily.EXPLORE_GRID.inBuild()) {",
-        "    settings.put(Settings.SEARCH_DATE_FROM.key, Settings.SEARCH_DATE_FROM);",
-        "    settings.put(Settings.SEARCH_DATE_TO.key, Settings.SEARCH_DATE_TO);",
-        "}",
-    ))
-
-    def normalized(block):
-        return "\n".join(line.strip() for line in block.strip().splitlines())
-
-    def merge_known_settings(match):
-        if normalized(match.group(1)) != expected_ours or normalized(match.group(2)) != normalized(expected_theirs):
-            return match.group(0)
-        return match.group(1) + "\n" + match.group(2) + "\n"
-
-    resolved = pattern.sub(merge_known_settings, content)
-    if resolved == content:
+    if "<<<<<<<" not in content:
         return
+    resolved = CONFLICT_BLOCK.sub(merge_union, content)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(resolved)
     subprocess.run(["git", "add", path], check=True)
-    print("Resolved ConfigurationBackup.java by preserving both device and Explore grid settings")
+    print("Resolved ConfigurationBackup.java by preserving fork settings alongside upstream")
 
 def resolve_generic_conflicts():
     unmerged = get_unmerged_files()
@@ -490,8 +478,6 @@ def resolve_generic_conflicts():
         if "<<<<<<<" not in content:
             continue
 
-        pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n?=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
-
         if path == "provenance.json":
             subprocess.run(["git", "checkout", "--theirs", path], check=False)
             subprocess.run(["git", "add", path], check=False)
@@ -500,14 +486,14 @@ def resolve_generic_conflicts():
 
         if path == "NOTICE" or path.endswith((".md", ".txt", ".json", ".properties")):
             def repl_doc(m):
-                head_part = m.group(1)
-                up_part = m.group(2)
+                head_part = m.group("ours")
+                up_part = m.group("theirs")
                 if head_part.strip() in up_part:
                     return up_part + "\n"
                 if up_part.strip() in head_part:
                     return head_part + "\n"
                 return up_part + "\n"
-            new_content = pattern.sub(repl_doc, content)
+            new_content = CONFLICT_BLOCK.sub(repl_doc, content)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(new_content)
             subprocess.run(["git", "add", path], check=True)
