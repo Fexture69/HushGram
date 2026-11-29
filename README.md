@@ -24,7 +24,7 @@ HushGram is a set of [Morphe](https://morphe.software) patches for Instagram on 
 
 Most switches start off, so a freshly patched Instagram looks like Instagram until you turn something on. It's the Instagram member of a small family. [Hushfacebook](https://github.com/SysAdminDoc/Hushfacebook) does the same job for Facebook, and HushGram is built on its foundation.
 
-The latest release is on the [releases page](https://github.com/Fexture69/HushGram/releases/latest), with 212 patches. Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram). That's every patch from [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus two added here, and [What this fork adds to upstream](#what-this-fork-adds-to-upstream) lists exactly what differs.
+The latest release is [v0.0.22.169](https://github.com/Fexture69/HushGram/releases/tag/v0.0.22.169-build169), with 212 patches. Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram). That's every patch from [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus two added here, and [What this fork adds to upstream](#what-this-fork-adds-to-upstream) lists exactly what differs.
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 
@@ -32,7 +32,7 @@ This project has no connection to Meta or to the Morphe project. Neither endorse
 
 ## Install
 
-1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.5.0 or newer.
+1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.8.0 or newer.
 2. Add this fork as a patch source by opening [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram) on your phone. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/Fexture69/HushGram` (or `github.com/Fexture69/HushGram/tree/Hi` for a specific branch). Use HushGram as your only Instagram source (disable or remove upstream `SysAdminDoc/HushGram` if installed), since mixing two Instagram sources can stop patching.
 3. Get Instagram 457.0.0.55.73 from APKMirror. Take [the bundle labelled (arm64-v8a) (480-640dpi) (Android 9.0+), build 386314341](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/). APKMirror lists multiple arm64 bundles for this version, so check the build number. The version's other builds work too (see [Supported Instagram builds](#supported-instagram-builds)).
 4. Uninstall the Instagram you got from the Play Store. The patched app is signed with your own key, so Android won't install it over Meta's. Uninstalling signs you out, so have your password and two-factor codes ready. On a rooted phone, Manager's Root Mount can lay HushGram over the Play Store app instead, and you stay signed in.

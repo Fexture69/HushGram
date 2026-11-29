@@ -328,10 +328,15 @@ if ($indexLagsSource) {
     if (-not $AllowPublishedIndexLag) {
         throw "patches-bundle.json version does not match $sourceVersion."
     }
-    if ($bundleVersion -notmatch '^\d+\.\d+\.\d+$') {
+    # A release appends its build number to the source version (0.0.22.169 from source 0.0.22), so
+    # the published index lags the source while its base version is the source's own. Comparing the
+    # whole version read that index as newer than the source it was built from, and refused every
+    # push that reads the sources until the next release.
+    if ($bundleVersion -notmatch '^\d+\.\d+\.\d+(?:\.\d+)?$') {
         throw "patches-bundle.json has an invalid published version: $bundleVersion"
     }
-    if ($bundleVersion -ne $releaseVersion -and [version]$releaseVersion -le [version]$bundleVersion) {
+    $baseVersion = { param([string]$v) [version](($v -split '\.')[0..2] -join '.') }
+    if ($bundleVersion -ne $releaseVersion -and (& $baseVersion $releaseVersion) -lt (& $baseVersion $bundleVersion)) {
         throw ("patches-bundle.json may lag only while a newer release is being prepared. " +
             "Source is $releaseVersion and the published index is $bundleVersion.")
     }
@@ -346,7 +351,7 @@ if ($indexLagsSource) {
     }
 }
 $publishedVersion = if ($indexLagsSource) { $bundleVersion } else { $releaseVersion }
-Require-Match -Text ([string]$bundle.download_url) -Pattern "/v$([regex]::Escape($publishedVersion))/patches-$([regex]::Escape($publishedVersion))\.mpp$" -Description 'patches-bundle.json download URL'
+Require-Match -Text ([string]$bundle.download_url) -Pattern "/v$([regex]::Escape($publishedVersion))(?:-build\d+)?/patches-$([regex]::Escape($publishedVersion))\.mpp$" -Description 'patches-bundle.json download URL'
 
 # Morphe Manager 2.3 pins the first key a source signs with, and reads it from the index's
 # public_key. Once morphe-signing.pub is committed, the index of the release it signs carries
@@ -490,7 +495,7 @@ foreach ($said in $latestSaid) {
     if ($readmeVersions -notcontains $saidVersion) {
         throw "README says the latest release is v$saidVersion, but $readmeExpected."
     }
-    if ($said.Groups['link'].Success -and $said.Groups['link'].Value -notmatch "/releases/tag/v$([regex]::Escape($saidVersion))$") {
+    if ($said.Groups['link'].Success -and $said.Groups['link'].Value -notmatch "/releases/tag/v$([regex]::Escape($saidVersion))(?:-build\d+)?$") {
         throw "README says the latest release is v$saidVersion and links it to $($said.Groups['link'].Value)."
     }
     if ($said.Groups['count'].Success -and $readmeCounts -notcontains [int]$said.Groups['count'].Value) {
@@ -1096,9 +1101,22 @@ function Test-ChangelogHere {
     $described = @(Get-ChangelogVersions -Text $current)
     $unreleased = $releaseVersion -ne $publishedVersion -or -not $hasIndex
     $inUnreleased = [regex]::IsMatch($current, "(?ms)^##\s+Unreleased\b(?:(?!^##\s).)*?^###\s+HushGram\s+v$([regex]::Escape($releaseVersion))\s*$")
-    # The version being built, and the one the index publishes when that's another.
-    $versions = @(@($releaseVersion, $(if ($hasIndex) { $publishedVersion })) | Where-Object { $_ } | Select-Object -Unique)
-    foreach ($version in $versions) {
+    # The version being built, and the one the index publishes when that's another. The release
+    # workflow appends its run number to the version (0.0.22 -> 0.0.22.169) and the CHANGELOG
+    # carries one heading per release version, so a published version that is this checkout's
+    # version plus a build number describes that version's entry rather than one of its own.
+    $releaseBase = (@($releaseVersion -split '\.') | Select-Object -First 3) -join '.'
+    $versions = @(foreach ($version in @($releaseVersion, $(if ($hasIndex) { $publishedVersion })) | Where-Object { $_ } | Select-Object -Unique) {
+        $entry = $version
+        if ($version -ne $releaseVersion -and $version.StartsWith("$releaseBase.")) {
+            $suffix = $version.Substring($releaseBase.Length + 1)
+            if ($suffix -match '^\d+$') { $entry = $releaseBase }
+        }
+        [pscustomobject]@{ Version = $version; Entry = $entry }
+    })
+    $versions = @($versions | Group-Object -Property Entry | ForEach-Object { $_.Group[0] })
+    foreach ($pair in $versions) {
+        $version = $pair.Entry
         if ($version -eq $releaseVersion -and $unreleased -and $described -notcontains $version) {
             if (-not $inUnreleased) {
                 throw ("The CHANGELOG does not describe $releaseVersion, the version this checkout builds: " +
