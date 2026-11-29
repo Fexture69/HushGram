@@ -59,13 +59,27 @@ class OverrideWriterTest {
 
     /** 450 decodes the type in the put itself; the type stub repeats the same shift and mask. */
     @Test fun anInlineDecoderIsRepeatedInTheTypeStub() {
-        for (variant in listOf("inlineDecoder", "inlineHoistedConsts", "inlineAndIntLit", "inlinePreMask")) {
+        for (variant in listOf(
+            "inlineDecoder", "inlineHoistedConsts", "inlineAndIntLit", "inlinePreMask",
+            "inlineLowBits", "inlineLowIntBits", "inlineZeroShift",
+        )) {
             val patch = PatchContexts.of(classes("", setOf(variant)))
-            val writer = patch.findOverrideWriter(model())
+            val writer = runCatching { patch.findOverrideWriter(model()) }
+                .getOrElse { throw AssertionError("$variant: ${it.message}", it) }
             patch.fillOverrideWriter(writer)
-            assertEquals(variant, TypeDecoder.Bits(48, 0x3f), writer.decoder)
+            val shift = if (variant in setOf("inlineLowBits", "inlineLowIntBits", "inlineZeroShift")) 0 else 48
+            assertEquals(variant, TypeDecoder.Bits(shift, 0x3f), writer.decoder)
             assertWriter(patch, writer, model())
         }
+    }
+
+    @Test fun aParameterizedDecoderReceivesTheIDShiftInTheNativeStub() {
+        val prefix = ""
+        val patch = PatchContexts.of(classes(prefix, setOf("parameterizedDecoder")))
+        val writer = patch.findOverrideWriter(model(prefix))
+        patch.fillOverrideWriter(writer)
+        assertEquals(TypeDecoder.Call("${type("Ids", prefix)}->type(JI)I", 48), writer.decoder)
+        assertWriter(patch, writer, model(prefix))
     }
 
     @Test fun missingRenamedAndAmbiguousBoundariesRefuseBeforeAnyStubChanges() {
@@ -266,9 +280,20 @@ class OverrideWriterTest {
             4 to if (on("swappedArms")) "string" else "double")
         val leave = if (on("unusedDecoder")) "nop" else "goto :done"
         val inline = on("inlineDecoder") || on("inlineOtherId") || on("inlineOtherMask") ||
-            on("inlineHoistedConsts") || on("inlineAndIntLit") || on("inlinePreMask")
+            on("inlineHoistedConsts") || on("inlineAndIntLit") || on("inlinePreMask") ||
+            on("inlineLowBits") || on("inlineLowIntBits") || on("inlineZeroShift")
         // 450's put shifts and masks the ID itself, then zeroes the long the writers pass.
         val decode = when {
+            on("inlineLowBits") -> listOf(
+                "const-wide/16 v3, 0x3f", "and-long v1, p1, v3", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
+            on("inlineLowIntBits") -> listOf(
+                "long-to-int v5, p1", "const/16 v0, 0x3f", "and-int/2addr v5, v0", "const-wide/16 v3, 0x0",
+            )
+            on("inlineZeroShift") -> listOf(
+                "const/4 v0, 0x0", "ushr-long v1, p1, v0", "const-wide/16 v3, 0x3f",
+                "and-long/2addr v1, v3", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
             on("inlineHoistedConsts") -> listOf(
                 "const-wide/16 v3, 0x3f", "const/16 v0, 0x30", "nop",
                 "move-wide v1, p1", "ushr-long/2addr v1, v0", "and-long/2addr v1, v3", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
@@ -283,6 +308,9 @@ class OverrideWriterTest {
             inline -> listOf(
                 "const/16 v0, 0x30", "ushr-long v1, ${if (on("inlineOtherId")) "v3" else "p1"}, v0", "const-wide/16 v3, 0x3f",
                 "and-long/2addr v1, ${if (on("inlineOtherMask")) "v1" else "v3"}", "long-to-int v5, v1", "const-wide/16 v3, 0x0",
+            )
+            on("parameterizedDecoder") -> listOf(
+                "const/16 v0, 0x30", "invoke-static { p1, p2, v0 }, $ids->type(JI)I", "move-result v5",
             )
             else -> listOfNotNull(
                 if (on("noDecoder")) null else "invoke-static { ${if (on("otherId")) "v3, v4" else "p1, p2"} }, $ids->type(J)I",
@@ -341,7 +369,7 @@ class OverrideWriterTest {
         return listOfNotNull(
             clazz(table, flags = public or AccessFlags.INTERFACE.value or AccessFlags.ABSTRACT.value, methods = tableMethods),
             clazz(store, fields = listOf(field(store, "table", table), field(store, "otherTable", table)), methods = storeMethods),
-            clazz(ids, methods = listOf(method(ids, "type", listOf("J"), "I", 3,
+            clazz(ids, methods = listOf(method(ids, "type", if (on("parameterizedDecoder")) listOf("J", "I") else listOf("J"), "I", 3,
                 if (on("privateDecoder")) AccessFlags.PRIVATE.value or AccessFlags.STATIC.value else static, "const/4 v0, 0x0\nreturn v0")) +
                 if (on("twoDecoders")) listOf(method(ids, "other", listOf("J"), "I", 3, static, "const/4 v0, 0x0\nreturn v0")) else emptyList()),
             clazz(TABLE_IMPL, interfaces = if (on("detachedNative")) emptyList() else listOf(table), methods = nativeMethods),

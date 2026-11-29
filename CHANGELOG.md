@@ -80,6 +80,7 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* Import overrides stays available in Instagram 457, which passes the parameter-ID shift to a two-argument decoder and stores its override table through a holder object. Low-bit type codes are supported too; every code must still reach only its matching typed writer.
 * On feed videos someone you follow reposted, the seek bar's button and the time under the tags button now sit past the reposter's picture and note in the bottom corner instead of on them. Reported in #891.
 * With `Hide the Like button` on, the buttons under a feed post now move over to fill the heart's spot, so the comment button sits at the left edge instead of next to an empty gap. Reported in #877.
 * With `Full-size Reels icon` or a bigger `Tab icon size`, the tab bar's icons are now sharp. They were drawn small and then stretched, which left them soft. Reported in #826.
