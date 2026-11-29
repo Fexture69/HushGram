@@ -415,6 +415,12 @@ if (@($changed | Where-Object {
     $suites += , @('scripts/test-translations.ps1', 'translation catalog or tooling changed, checking its tests')
 }
 if (@($changed | Where-Object {
+    $_ -in @('scripts/resolve-sync-conflicts.py', 'scripts/test-sync-conflicts.py',
+        'scripts/test-sync-conflicts.ps1', 'scripts/pre-push.ps1', 'scripts/script-wiring.ps1')
+}).Count -gt 0) {
+    $suites += , @('scripts/test-sync-conflicts.ps1', 'the upstream sync conflict resolver changed, checking its conflict fixtures')
+}
+if (@($changed | Where-Object {
     $_ -in @('scripts/build-jobs.ps1', 'scripts/test-build-jobs.ps1', 'scripts/audit-dependencies.ps1',
         'scripts/build-release-receipt.ps1', 'scripts/verify-all-patches.ps1', 'scripts/pre-push.ps1', 'scripts/script-wiring.ps1',
         'scripts/release/patch-all-builds.ps1', 'scripts/release/preflight.ps1')
