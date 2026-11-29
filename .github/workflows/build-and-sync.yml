@@ -268,7 +268,7 @@ jobs:
             patches/build/release/bundle.sha256
           if-no-files-found: error
 
-      - name: Update patches-bundle.json for Morphe Manager
+      - name: Record the release in the index, README and bug form
         if: (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
         run: |
           git checkout -- gradle.properties patches-list.json
@@ -285,13 +285,17 @@ jobs:
             --repo "${{ github.repository }}" \
             --tag "$TAG" \
             --version "${{ steps.version.outputs.VERSION }}"
+          python3 scripts/update-release-facts.py \
+            --repo "${{ github.repository }}" \
+            --tag "$TAG" \
+            --version "${{ steps.version.outputs.VERSION }}"
 
-          if ! git diff --quiet patches-bundle.json; then
-            git add patches-bundle.json
-            git commit -m "chore(release): update patches-bundle.json for ${TAG} [skip ci]"
+          if ! git diff --quiet patches-bundle.json README.md .github/ISSUE_TEMPLATE/bug_report.yml; then
+            git add patches-bundle.json README.md .github/ISSUE_TEMPLATE/bug_report.yml
+            git commit -m "chore(release): record ${TAG} in the index, README and bug form [skip ci]"
             if ! git push origin "HEAD:${BRANCH}"; then
               git fetch origin "$BRANCH"
-              git merge --no-edit "origin/${BRANCH}" || (git reset --hard "origin/${BRANCH}" && python3 scripts/update-bundle-manifest.py --repo "${{ github.repository }}" --tag "$TAG" --version "${{ steps.version.outputs.VERSION }}" && git add patches-bundle.json && git commit -m "chore(release): update patches-bundle.json for ${TAG} [skip ci]")
+              git merge --no-edit "origin/${BRANCH}" || (git reset --hard "origin/${BRANCH}" && python3 scripts/update-bundle-manifest.py --repo "${{ github.repository }}" --tag "$TAG" --version "${{ steps.version.outputs.VERSION }}" && python3 scripts/update-release-facts.py --repo "${{ github.repository }}" --tag "$TAG" --version "${{ steps.version.outputs.VERSION }}" && git add patches-bundle.json README.md .github/ISSUE_TEMPLATE/bug_report.yml && git commit -m "chore(release): record ${TAG} in the index, README and bug form [skip ci]")
               git push origin "HEAD:${BRANCH}"
             fi
           fi

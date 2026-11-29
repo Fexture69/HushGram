@@ -534,7 +534,11 @@ if (-not $hasIndex) {
     # Its count and build are read the way the index description's are, all of them at once.
     $githubFacts = Get-DescriptionFacts -Text $description -Source "The GitHub description of $slug"
     $missing = @()
-    if ($description -notmatch "\b$([regex]::Escape($descriptionVersion))\b") { $missing += $descriptionVersion }
+    # A release appends its run number to the version (0.0.22.170 from source 0.0.22), and the
+    # description is written by hand, so naming the release without that number still names it.
+    $descriptionVersions = @($descriptionVersion)
+    if ($descriptionVersion -match '^(v\d+\.\d+\.\d+)\.\d+$') { $descriptionVersions += $Matches[1] }
+    if (-not @($descriptionVersions | Where-Object { $description -match "\b$([regex]::Escape($_))\b" })) { $missing += $descriptionVersion }
     # Held at the published version, it may still count that release's patches, as the README may.
     $describedCounts = @(@($descriptionPatchCount, $heldPatchCount) | Where-Object { $null -ne $_ })
     if ($describedCounts -notcontains $githubFacts.PatchCount) { $missing += "$descriptionPatchCount patches" }
