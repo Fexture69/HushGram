@@ -23,6 +23,7 @@ import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragme
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.minLikesRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.minViewsRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.oldestReelRow;
+import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.onFlip;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.shortestReelRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.burnInGuardRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.burnInWaitRow;
@@ -46,6 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import app.hushgram.extension.instagram.feed.HideCaptions;
 import app.hushgram.extension.shared.L10n;
 
 /** Builds the Reels category of HushGram settings. */
@@ -160,6 +162,16 @@ final class ReelsCategory {
                     L10n.t("Leaves reels you've already watched out of the Reels tab when Instagram shows them again. "
                             + "Reels you open from a profile or a chat still play. The last 3000 are kept on this phone.")));
         }
+        if (build.contains(PatchFamily.HIDE_CAPTIONS)) {
+            // Rides on Hide captions' patch, which already asks before a reel's caption is drawn (#893).
+            reels.add(onFlip(toggle(context, Settings.HIDE_REEL_CAPTIONS, L10n.t("Hide captions on reels"),
+                    L10n.t("Takes the caption off reels and leaves the caption on posts in your feed.")),
+                    HideCaptions::switchChanged));
+            if (PatchFamily.reelCaptionInCommentsInBuild()) {
+                reels.add(toggle(context, Settings.REEL_CAPTION_IN_COMMENTS, L10n.t("Caption at the top of reel comments"),
+                        L10n.t("A reel's comments open with its caption at the top, the way a post's comments do.")));
+            }
+        }
         if (build.contains(PatchFamily.EXPAND_CAPTIONS)) {
             reels.add(toggle(context, Settings.EXPAND_REEL_CAPTIONS, L10n.t("Expand captions on reels"),
                     L10n.t("Reels show their whole caption, with no \"more\" to tap. A long caption covers more of the video.")));
@@ -253,6 +265,9 @@ final class ReelsCategory {
             reels.add(toggle(context, Settings.HIDE_REEL_PAUSE_ICON, L10n.t("Hide the pause icon on reels"),
                     L10n.t("A paused reel shows just its frame, without the big pause icon and the sound button over "
                             + "it. Tap the reel to play it again.")));
+            reels.add(toggle(context, Settings.REEL_BUTTONS_IN_A_ROW, L10n.t("Reel buttons in a row"),
+                    L10n.t("Moves the column of buttons beside a reel into a row next to the author's name, so they're "
+                            + "off the video. They still fade in clear mode and with Burn-in guard.")));
             reels.add(burnInGuardRow(context));
             reels.add(burnInWaitRow(context));
             reels.add(toggle(context, Settings.BURN_IN_STAY_DIM, L10n.t("Stay dim when I tap"),
@@ -341,6 +356,9 @@ final class ReelsCategory {
             reels.add(toggle(context, Settings.FIT_REEL_SCREEN, L10n.t("Show the whole reel"),
                     L10n.t("Every reel fits inside the screen, with black bars where its shape differs, so nothing is "
                             + "cut off at the sides. Works without Full screen Reels and wins over Fill the screen.")));
+            reels.add(toggle(context, Settings.HIDE_REEL_COVER, L10n.t("Hide the cover before a reel plays"),
+                    L10n.t("A reel stays black until its video starts, instead of showing its cover picture first. "
+                            + "Works without Full screen Reels.")));
         }
         if (build.contains(PatchFamily.KEEP_REEL_SPEED)) {
             reels.add(toggle(context, Settings.KEEP_REEL_SPEED, L10n.t("Keep the reel speed"),
@@ -384,9 +402,16 @@ final class ReelsCategory {
                     L10n.t("Gives reels the seek bar of a video in a chat, a thin gray line that turns white as it plays, "
                             + "with a big round white handle. The time shows above it. Drag it to seek. When Bigger seek "
                             + "bar on reels is on too, this look wins. It also keeps the bar on short reels.")));
+            reels.add(toggle(context, Settings.REEL_SEEK_LINE_UP, L10n.t("Line up the seek bar"),
+                    L10n.t("Gives the seek bar on reels rounded ends and the same gap on each side, so it starts where "
+                            + "the name and caption start and ends at the edge of the buttons. The time sits at its right end.")));
             reels.add(toggle(context, Settings.PHOTO_REEL_SEEK_BAR, L10n.t("Seek bar on photos with music"),
                     L10n.t("Reels that are a photo with a song get the same seek bar and time as a video reel, "
                             + "following the song. Drag it to seek.")));
+            reels.add(toggle(context, Settings.REEL_SEEK_ON_GESTURE_LINE, L10n.t("Seek bar right above the gesture line"),
+                    L10n.t("On reels that run to the bottom of the screen with gesture navigation, the seek bar sits just "
+                            + "above the gesture line instead of a little higher, clear of where a swipe up goes home. "
+                            + "A drag that starts on the bar's lower edge can then take you home.")));
             reels.add(toggle(context, Settings.HIDE_REEL_SEEK_BAR, L10n.t("Hide the seek bar on reels"),
                     L10n.t("Takes the seek bar off the bottom of every reel, long ones too. Drag sideways along "
                             + "the bottom edge of a reel to bring it back and seek. Keep a seek bar and the seek bar looks above win over it. "

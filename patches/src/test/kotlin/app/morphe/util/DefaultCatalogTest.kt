@@ -57,6 +57,10 @@ import app.morphe.patches.instagram.explore.recent.showAllRecentSearchesPatch
 import app.morphe.patches.instagram.feed.back.backLeavesHomePatch
 import app.morphe.patches.instagram.feed.place.keepHomePlacePatch
 import app.morphe.patches.instagram.feed.commentkeyboard.commentKeyboardPatch
+import app.morphe.patches.instagram.feed.commentphotoback.commentPhotoBackPatch
+import app.morphe.patches.instagram.feed.commenttap.commentGifFullScreenPatch
+import app.morphe.patches.instagram.feed.commenttap.commentTapReplyPatch
+import app.morphe.patches.instagram.feed.commenttranslate.autoTranslateCommentsPatch
 import app.morphe.patches.instagram.feed.audioicon.feedAudioIconPatch
 import app.morphe.patches.instagram.feed.autoscroll.feedAutoScrollPatch
 import app.morphe.patches.instagram.feed.blocked.blockedPostsPatch
@@ -244,6 +248,10 @@ class DefaultCatalogTest {
         cleanUpReelsPatch,
         clearMediaCachePatch,
         commentKeyboardPatch,
+        commentPhotoBackPatch,
+        commentTapReplyPatch,
+        commentGifFullScreenPatch,
+        autoTranslateCommentsPatch,
         reelTapAndVolumePatch,
         copyCommentPatch,
         dataSaverPatch,
@@ -449,7 +457,7 @@ class DefaultCatalogTest {
     }
 
     @Test fun initiallyNeutralControlsAreAvailableInSimpleMode() {
-        assertEquals(186, neutral.size)
+        assertEquals(190, neutral.size)
         neutral.forEach { assertEquals(it.name, true, it.default) }
     }
 
@@ -461,7 +469,7 @@ class DefaultCatalogTest {
     @Test fun generatedCatalogMatchesAllReviewedDeclarations() {
         val all = prior + neutral + optIn
         val declarations = all.associate { it.name!! to it.default }
-        assertEquals("every named patch needs one reviewed decision", 208, all.size)
+        assertEquals("every named patch needs one reviewed decision", 212, all.size)
         assertEquals("the review must not name a patch twice", all.size, declarations.size)
         val file = File("patches-list.json").takeIf(File::isFile) ?: File("../patches-list.json")
         val rows = JsonParser.parseString(file.readText()).asJsonObject.getAsJsonArray("patches")

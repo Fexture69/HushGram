@@ -451,12 +451,10 @@ public final class DeviceSpoof {
 
     @Nullable
     private static String processName() {
-        if (Build.VERSION.SDK_INT >= 28) {
-            try {
-                String name = Application.getProcessName();
-                if (name != null && !name.isEmpty()) return name;
-            } catch (Throwable ignored) {
-            }
+        try {
+            String name = Application.getProcessName();
+            if (name != null && !name.isEmpty()) return name;
+        } catch (Throwable ignored) {
         }
         StringBuilder name = new StringBuilder();
         try (FileInputStream input = new FileInputStream("/proc/" + Process.myPid() + "/cmdline")) {

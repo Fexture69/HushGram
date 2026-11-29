@@ -6,7 +6,6 @@ package app.hushgram.extension.instagram.misc;
 
 import android.app.Activity;
 import android.content.pm.PackageInfo;
-import android.os.Build;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -137,9 +136,7 @@ public final class OverrideExchange {
             if (resolved == null || !resolved.isAbsolute()) throw invalid();
             File file = resolved.getCanonicalFile();
             File filesDir = activity.getFilesDir();
-            File dataDir = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                    ? activity.getDataDir()
-                    : (filesDir != null ? filesDir.getParentFile() : null);
+            File dataDir = activity.getDataDir();
             String privateFiles = filesDir != null ? filesDir.getCanonicalPath() + File.separator : null;
             String privateRoot = dataDir != null ? dataDir.getCanonicalPath() + File.separator : null;
             boolean validLocation = (privateFiles != null && file.getPath().startsWith(privateFiles))
