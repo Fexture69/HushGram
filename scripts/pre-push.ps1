@@ -359,6 +359,8 @@ $releaseToolingPaths = @(
     'scripts/release-receipt.ps1',
     'scripts/script-wiring.ps1',
     'scripts/test-release-tooling.ps1',
+    'scripts/test-release-facts.ps1',
+    'scripts/update-release-facts.py',
     'scripts/test-carried-licenses.ps1',
     'scripts/PatchCoverage.java',
     'scripts/patch-coverage-expectations.json',
@@ -389,6 +391,7 @@ if ($touchesInjectedRegisterDevice) {
 }
 if ($touchesReleaseTooling) {
     $suites += , @('scripts/test-release-tooling.ps1', 'the release tooling or a file it reads changed, running its contract tests')
+    $suites += , @('scripts/test-release-facts.ps1', 'checking the release fact writer names a release')
     $suites += , @('scripts/test-carried-licenses.ps1', 'checking reviewed carried-library license evidence')
 }
 if (@($changed | Where-Object {
