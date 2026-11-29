@@ -198,7 +198,7 @@ Adds Block to the menu of someone else's feed post. It opens Instagram's own blo
 Adds Choose pages to a carousel's menu, after Save all, and to the download icon. Tick the pages you want and only those save, in order.	يضيف اختيار الصفحات إلى قائمة المنشور الدائري بعد حفظ الكل، وإلى أيقونة التنزيل. حدد الصفحات التي تريدها فيُحفظ فقط ما حددته وبالترتيب.
 Adds Copy text to the menu a story's three dots open. It copies the words Instagram found in the picture, and when it found none, Google Lens opens on the story so you can copy them there.	يضيف نسخ النص إلى القائمة التي تفتحها النقاط الثلاث في القصة. ينسخ الكلمات التي وجدها Instagram في الصورة، وإن لم يجد شيئًا تفتح Google Lens على القصة لتنسخها من هناك.
 Adds Copy to a selected comment's menu. Copies the original text, including line breaks.	يضيف نسخًا إلى قائمة التعليق المحدد. ينسخ النص الأصلي بما في ذلك فواصل الأسطر.
-Adds Copy username and Copy bio to the menu on someone's profile. Each copies the text exactly as the account has it.	يضيف نسخ اسم المستخدم ونسخ النبذة إلى القائمة في ملف شخص ما. كل واحد ينسخ النص كما هو في الحساب تمامًا.
+Adds Copy username, Copy full name and Copy bio to the menu on someone's profile. Each copies the text exactly as the account has it.	يضيف نسخ اسم المستخدم ونسخ الاسم الكامل ونسخ النبذة إلى القائمة في ملف شخص ما. كل واحد ينسخ النص كما هو في الحساب تمامًا.
 Adds Copy username to a selected comment's menu, for the account that wrote it.	يضيف نسخ اسم المستخدم إلى قائمة التعليق المحدد، للحساب الذي كتبه.
 Adds Details to a feed post's or reel's menu. It shows when it went up, who posted it, its media ID and the size Download saves, with buttons to copy the file link, username and caption, open the photo or video in another app, and read its text with Google Lens. A story's menu gets Copy username.	يضيف التفاصيل إلى قائمة منشور في الخلاصة أو مقطع Reels. يعرض وقت النشر ومن نشره ومعرف الوسائط وحجم التنزيل، مع أزرار لنسخ رابط الملف واسم المستخدم والتعليق، وفتح الصورة أو الفيديو في تطبيق آخر، وقراءة نصه باستخدام Google Lens. وتحصل قائمة القصة على نسخ اسم المستخدم.
 Adds Download audio under Download. It saves the sound of the reel as an audio file.	يضيف تنزيل الصوت ضمن التنزيل. يحفظ صوت مقطع Reels كملف صوتي.
@@ -434,6 +434,24 @@ Comment	تعليق
 Comment copied	تم نسخ التعليق
 Comments	التعليقات
 Comments open with the keyboard down. A tap in the comment box, or on Reply, still brings it up.	تُفتح التعليقات ولوحة المفاتيح للأسفل. النقر داخل حقل التعليق أو على رد يُظهرها.
+# context: Comments: the switch that makes Back close a photo opened from a comment before the comments sheet under it (#916). Back is the system Back button or gesture
+Back closes the comment photo	زر الرجوع يغلق صورة التعليق
+Back on a photo you opened from a comment closes the photo and leaves the comments open, instead of closing the comments under it.	الضغط على رجوع في صورة فتحتها من تعليق يغلق الصورة ويُبقي التعليقات مفتوحة، بدلًا من إغلاق التعليقات تحتها.
+# context: Comments: the switch that stops a tap on a comment's text from opening the reply bar and the keyboard (#917). The Reply link under each comment still replies
+Don't reply on comment tap	عدم الرد عند النقر على تعليق
+Tapping a comment no longer opens the reply bar and the keyboard. Reply under the comment still does.	النقر على تعليق لم يعد يفتح شريط الرد ولوحة المفاتيح. زر الرد تحت التعليق ما زال يفعل ذلك.
+# context: Comments: the switch that makes a tap on a GIF or sticker inside a comment open it full screen, zoomable, instead of starting a reply (#918)
+Open comment GIFs full screen	فتح صور GIF في التعليقات بملء الشاشة
+Tapping a GIF in a comment opens it full screen instead of starting a reply.	النقر على صورة GIF في تعليق يفتحها بملء الشاشة بدلًا من بدء رد.
+# context: Comments: the switch that translates comments as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment, use Instagram's label for it in your language
+Translate comments automatically	ترجمة التعليقات تلقائيًا
+Comments Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	تُترجم التعليقات التي يعرض Instagram ترجمتها عند ظهورها، كأنك نقرت على عرض الترجمة، تعليقًا واحدًا كل ثانية.
+# context: Comments > Translate comments automatically: the row listing languages whose comments stay as written, its dialog and its summary; %1$s is a list of language names, %2$s the pieces typed that aren't a language (#920)
+Languages to leave alone	لغات تُترك كما هي
+Language codes or names, with a comma or a new line between them, like en, Hindi or Español. Comments in these stay as written. Leave it empty to translate every language.	رموز اللغات أو أسماؤها، مع فاصلة أو سطر جديد بينها، مثل en أو Hindi أو Español. تبقى التعليقات بهذه اللغات كما كُتبت. اتركه فارغًا لترجمة كل اللغات.
+Translates every language	يترجم كل اللغات
+Leaves %1$s alone	يترك %1$s كما هي
+Leaves %1$s alone. Didn't recognize: %2$s	يترك %1$s كما هي. لم يتم التعرف على: %2$s
 Comments per 1,000 views	التعليقات لكل 1000 مشاهدة
 Compact	مضغوط
 Confirm PIN	تأكيد رمز PIN
@@ -1051,6 +1069,7 @@ Instagram hasn't set up its notification types on this phone yet. Open Instagram
 Instagram hides the tab bar when Favorites opens from the top of Home. This keeps it, so Search and Messages stay a tap away.	تُخفي Instagram شريط التبويبات عندما تُفتح المفضلة من أعلى الرئيسية. هذا الخيار يُبقيه ظاهرًا، فيبقى البحث والرسائل على بُعد نقرة.
 Instagram in black on white	Instagram بالأسود على خلفية بيضاء
 Instagram in pink	Instagram باللون الوردي
+Instagram in glass	Instagram بمظهر زجاجي
 Instagram is locked	Instagram مقفل
 Instagram isn't told which stories you watch, so you stay off their viewer lists. Replying or reacting still shows you, and stories you've watched keep showing as new.	لا يُبلَّغ Instagram بالقصص التي تشاهدها، لذا تبقى خارج قوائم المشاهدين. الرد أو التفاعل لا يزال يُظهر اسمك، والقصص التي شاهدتها تستمر في الظهور كأنها جديدة.
 Instagram keeps the screen on while Reels is open. With this on, a paused reel lets your phone's screen timeout run, and a playing one keeps it on.	تُبقي Instagram الشاشة مضاءة أثناء فتح Reels. عند تفعيل هذا الخيار، يترك الريل المتوقف مهلة إطفاء شاشة هاتفك تعمل، أما الذي يُشغَّل فيُبقي الشاشة مضاءة.
@@ -1189,6 +1208,9 @@ Instagram's small window for reels gets its own buttons to go back a reel or on 
 Photos and carousels in the reels window	الصور والعروض الدوّارة في نافذة المقاطع
 Photo and carousel reels go in Instagram's small window for reels too. A carousel shows a dot for each page, and Previous and Next go through its pages first.	تدخل مقاطع الصور والعروض الدوّارة أيضًا نافذة Instagram الصغيرة للمقاطع. يعرض العرض الدوّار نقطة لكل صفحة، ويتنقّل السابق والتالي بين صفحاته أولًا.
 Leaving Instagram while a story plays shrinks it into a small window over your other apps, where it keeps going through the stories.	عند مغادرة Instagram أثناء تشغيل قصة، تتقلص إلى نافذة صغيرة فوق تطبيقاتك الأخرى، حيث تستمر في عرض القصص.
+# context: Playback settings switch under Picture in picture for stories (#497)
+Keep the window playing with the screen off	إبقاء النافذة تعمل مع إطفاء الشاشة
+A reel or story playing in its small window keeps going when you turn the screen off. A notification lets you pause or stop it.	يستمر الريل أو القصة في النافذة الصغيرة عند إطفاء الشاشة. إشعار يتيح لك إيقافه مؤقتًا أو إيقافه.
 Left off other profiles: %1$s. The grid of posts stays.	يزيل من الملفات الشخصية الأخرى: %1$s. تبقى شبكة المنشورات.
 Left off the message box: %1$s. Gallery and Voice message are in the plus menu while Gallery and microphone in the plus menu is on. The text box and Send stay.	يزيل من مربع الرسائل: %1$s. تظهر الصور والرسالة الصوتية في قائمة الإضافة بينما يكون معرض الصور والميكروفون في قائمة الإضافة مفعّلًا. يبقى مربع النص وزر إرسال.
 Left off the message box: %1$s. The text box and Send stay.	يزيل من مربع الرسائل: %1$s. يبقى مربع النص وزر إرسال.
@@ -1523,6 +1545,8 @@ People on your list don't ring your phone. Everyone else still does.	الأشخ�
 People you're chatting with don't see the typing dots while you write, and you still see theirs.	لا يرى من تراسلهم نقاط الكتابة أثناء كتابتك، وترى أنت نقاطهم.
 Phone layout on big screens	تخطيط الهاتف على الشاشات الكبيرة
 Phone lock	قفل الهاتف
+See-through status bar	شريط حالة شفاف
+Home's posts scroll up behind the clock instead of stopping under a strip. Home's top bar stays below the clock, and other pages look as they always do.	تمرّ منشورات الصفحة الرئيسية خلف الساعة عند التمرير بدلًا من أن تتوقف تحت شريط. يبقى الشريط العلوي للصفحة الرئيسية أسفل الساعة، وتظهر الصفحات الأخرى كما هي دائمًا.
 Photo or video	صورة أو فيديو
 Photo quality	جودة الصورة
 Photo size	حجم الصورة
@@ -1567,7 +1591,7 @@ Posts from your hidden accounts still show in Favorites. For you and Following l
 Preparing diagnostic report...	جارٍ إعداد تقرير التشخيص...
 Press and hold a comment that has its own photo, GIF or sticker, and its menu gets Save. Saves the largest size Instagram sent.	اضغط مطوّلًا على تعليق فيه صورة أو GIF أو ملصق، وسيظهر حفظ في قائمة خياراته. يحفظ أكبر حجم أرسله Instagram.
 Press and hold a photo in a feed to see it twice as big around your finger, and slide to look around. Let go to close it. While this is on, it takes the place of Instagram's own long press on a photo.	اضغط مطوّلًا على صورة في الخلاصة لتظهر بضعف حجمها حول إصبعك، واسحب للتنقل. أفلت للإغلاق. عندما يكون مفعّلًا يحل محل الضغط المطوّل في Instagram على الصورة.
-Press and hold a post in a feed to open it full screen. Pinch a photo to zoom and tap it to close. A video plays with a slider and a Close button. While this is on, it goes before the zoom and Instagram's own long press.	اضغط مطوّلًا على منشور في الخلاصة لفتحه بملء الشاشة. قرّص الصورة للتكبير وانقر عليها للإغلاق. يُشغَّل الفيديو مع شريط تمرير وزر إغلاق. عندما يكون مفعّلًا يسبق التكبير والضغط المطوّل في Instagram.
+Press and hold a post in a feed to open it full screen. Pinch a photo to zoom and tap it to close. A video plays with a slider and a Close button. While this is on, it goes before the zoom and Instagram's own long press. With Hold for 2x on feed videos on, holding a video's left or right third plays it at 2x.	اضغط مطوّلًا على منشور في الخلاصة لفتحه بملء الشاشة. قرّص الصورة للتكبير وانقر عليها للإغلاق. يُشغَّل الفيديو مع شريط تمرير وزر إغلاق. عندما يكون مفعّلًا يسبق التكبير والضغط المطوّل في Instagram. مع تفعيل «اضغط مطوّلًا للسرعة 2x على فيديوهات الموجز»، يؤدي الضغط المطوّل على الثلث الأيسر أو الأيمن من الفيديو إلى تشغيله بسرعة 2x.
 Press and hold a video in a feed to play it at 2x, and let go to go back to normal speed.	اضغط مطوّلًا على فيديو في الخلاصة لتشغيله بسرعة 2x، وأفلت للعودة إلى السرعة الطبيعية.
 Preview	معاينة
 Preview chats	معاينة المحادثات
@@ -1822,6 +1846,8 @@ Seek bar	شريط التقدم
 Seek bar button on feed videos	زر شريط التقدم في فيديوهات الخلاصة
 Seek bar like DM videos	شريط تقدم مثل فيديوهات الرسائل المباشرة
 Seek bar look	مظهر شريط التقدم
+Line up the seek bar	محاذاة شريط التمرير
+Gives the seek bar on reels rounded ends and the same gap on each side, so it starts where the name and caption start and ends at the edge of the buttons. The time sits at its right end.	يمنح شريط التمرير في المقاطع أطرافًا مستديرة ومسافة متساوية على كل جانب، فيبدأ من حيث يبدأ الاسم والشرح وينتهي عند حافة الأزرار. ويظهر الوقت عند نهايته.
 Seek bar on feed videos	شريط التقدم في فيديوهات الخلاصة
 Seek bar on photos with music	شريط التقدم في الصور مع الموسيقى
 Seek bar on stories	شريط التقدم في القصص
@@ -2133,6 +2159,9 @@ Takes the gift button off the right end of the comment box. The box itself stays
 # context: Comments: a Hide comments switch (#869) that hides the round (i) info button some comment sheets draw at the top right, just above the first comment. Write (i) as is.
 Hide the (i) button in comments	إخفاء زر (i) في التعليقات
 Takes the (i) button off the top right of a post's or reel's comments, and the row with an (i) that can sit above a reel's first comment. Not every post has them.	يزيل زر (i) من أعلى يمين تعليقات منشور أو Reel، والصف الذي فيه (i) وقد يظهر فوق أول تعليق في Reel. ليس لكل منشور هذان العنصران.
+# context: Comments: a Hide comments switch (#869) that hides the row "18 comments from Facebook" at the end of a post's comments, which opens the comments people left on Facebook. Keep Facebook as is.
+Hide comments from Facebook	إخفاء التعليقات من Facebook
+Takes the row that opens a post's comments from Facebook, like 18 comments from Facebook, out of its comments. Not every post has one.	يزيل من تعليقات المنشور الصف الذي يفتح تعليقاته على Facebook، مثل 18 تعليقًا من Facebook. ليس لكل منشور هذا الصف.
 Takes the heart and the like count off each comment in a post's or reel's comments.	يزيل القلب وعدد الإعجابات من كل تعليق في تعليقات منشور أو Reel.
 # context: Comments: a Hide comments switch that takes AI labels like AI-generated profile off the line with a commenter's name and time in a comment sheet (#787). AI-generated profile is a label Instagram shows there, use this language's Instagram words for it if you know them.
 Hide AI labels on comments	إخفاء تصنيفات الذكاء الاصطناعي في التعليقات
@@ -2193,7 +2222,7 @@ Tapping a call button in a chat asks first, so a stray tap doesn't ring anyone. 
 Tapping the video, double-tapping it to like, and Save and Download don't count as a touch, so the buttons stay faded.	النقر على الفيديو، والنقر المزدوج للإعجاب، والحفظ والتنزيل لا تُحسب كتفاعل، فتبقى الأزرار باهتة.
 Taps on feed videos stay in the feed	النقر على فيديوهات الخلاصة يبقى داخل الخلاصة
 Teal	أزرق مخضر
-Tells Instagram your phone has no AV1 decoder, which takes a restart. A post or reel that still comes as AV1 is saved as VP9 from Instagram's website when it offers one. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	يخبر Instagram أن هاتفك لا يحتوي على فك ترميز AV1، ويستلزم ذلك إعادة تشغيل. المنشور أو الـ reel الذي لا يزال يصل بصيغة AV1 يُحفظ بصيغة VP9 من موقع Instagram عند توفر نسخة به. قد تظل القصص بصيغة AV1، وخيار Convert للحفاظ على الحجم الكامل يحولها إلى H.264.
+Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	يخبر Instagram أن هاتفك لا يحتوي على فك ترميز AV1، ويستلزم ذلك إعادة تشغيل. يُحفظ المنشور أو الـ reel العام من موقع Instagram عندما تكون نسخته VP9 بدل AV1 في التطبيق، أو أوضح أو أكثر سلاسة، حتى 1440p بمعدل 60 إطارًا في الثانية. قد تظل القصص بصيغة AV1، وخيار Convert للحفاظ على الحجم الكامل يحولها إلى H.264.
 Tells Instagram your phone is at %1$s.	يخبر Instagram أن هاتفك موجود في %1$s.
 Tells Instagram your phone is at the place set below, for the location sticker, nearby places and maps. Photos keep their own places.	يخبر Instagram أن هاتفك في المكان المحدد أدناه، لأغراض ملصق الموقع والأماكن القريبة والخرائط. وتحتفظ الصور بأماكنها.
 Text size	حجم النص
@@ -2703,6 +2732,16 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 Hide tall reels in Explore	إخفاء مقاطع Reels الطويلة في الاستكشاف
 # context: Explore > summary of Hide tall reels in Explore; the few posts are the small tiles sharing the tall reel's block of the grid; pull down means the swipe down that refreshes the Explore grid (#880)
 Leaves the reels that take up two rows out of the Explore grid, with the few posts beside each one. Pull down on Explore to refresh it.	يستبعد مقاطع Reels التي تشغل صفين من شبكة الاستكشاف، مع المنشورات القليلة بجانب كل منها. اسحب للأسفل في الاستكشاف لتحديثه.
+# context: Explore > title of the switch that keeps only the search results posted between two days, below Hide tall reels in Explore; search results are the posts Instagram shows for a search (#898)
+Filter search results by date	تصفية نتائج البحث حسب التاريخ
+# context: Explore > summary of Filter search results by date; From and To are the two rows right below it, so use the same words as their titles in this language (#898)
+Keeps only the search results posted from the From day through the To day, both today to start. It filters what Instagram sent back, so a search can show few posts or none.	يبقي فقط نتائج البحث المنشورة من يوم «من» حتى يوم «إلى»، وكلاهما اليوم في البداية. يصفّي ما أرسله Instagram، لذا قد يعرض البحث منشورات قليلة أو لا شيء.
+# context: Explore > title of the row below Filter search results by date that picks the first day of posts to keep; a short label like a date range's start (#898)
+From	من
+# context: Explore > title of the row below From that picks the last day of posts to keep; a short label like a date range's end (#898)
+To	إلى
+# context: Explore > what the From and To rows show when no day is picked, and the date picker's button that sets the row back to today (#898)
+Today	اليوم
 # context: Stories > title of the switch that stops a tap on the left or right side of a story from moving to the previous or next story, below Stop swipe up to reply (#887)
 Stop story side taps	إيقاف النقر على جانبي القصة
 # context: Stories > summary of Stop story side taps; the one before or after means the previous or next story; swipe means the sideways swipe that moves to the next person's stories (#887)
@@ -2713,6 +2752,70 @@ Stories open with sound with the phone on silent or vibrate too. Only the media 
 Move story controls off the story	نقل عناصر التحكم بعيدًا عن القصة
 # context: Stories > summary of Move story controls off the story; the name is the account name row at the top of a story, the progress bar the segments over it, the reply box the Send message box (#902)
 Where a story leaves black space above and below it, the name and progress bar move up into it and the reply box moves down to the bottom.	عندما تترك القصة مساحة سوداء فوقها وتحتها، ينتقل الاسم وشريط التقدم إلى الأعلى فيها، وينتقل مربع الرد إلى الأسفل.
+# context: Stories > title of a switch under Move story controls off the story that keeps the progress bar (the segments) on top of the account name row once both move up (#902)
+Progress bar above the name	شريط التقدم فوق الاسم
+# context: Stories > summary of Progress bar above the name; without it the name row goes on top and the progress bar under it (#902)
+When the name and progress bar move up, the progress bar stays on top with the name under it.	عندما ينتقل الاسم وشريط التقدم إلى الأعلى، يبقى شريط التقدم في الأعلى والاسم تحته.
+# context: Reels > title of the switch that hides the caption text on reels only, right before Expand captions on reels (#893)
+Hide captions on reels	إخفاء الأوصاف في مقاطع Reels
+# context: Reels > summary of Hide captions on reels; posts in your feed are the photo and video posts on Home, whose captions stay (#893)
+Takes the caption off reels and leaves the caption on posts in your feed.	يزيل الوصف من مقاطع Reels ويُبقي الوصف على المنشورات في موجزك.
+# context: Row in the menu on someone's profile that copies the account's full name, the name the profile shows over the bio (#912)
+Copy full name	نسخ الاسم الكامل
+# context: Label of the clipboard entry that Copy full name puts on the clipboard, the account's full name (#912)
+Full name	الاسم الكامل
+# context: Toast after Copy full name put the account's full name on the clipboard (#912)
+Full name copied	تم نسخ الاسم الكامل
+# context: Toast when Copy full name couldn't put the account's full name on the clipboard (#912)
+Couldn't copy the full name	لم يتم نسخ الاسم الكامل
+# context: Feed settings, under Seek bar button on feed videos; photo posts that play a song, a carousel of photos included, get no seek bar (#912)
+No seek bar on photos with music	بدون شريط تقدم في الصور التي فيها موسيقى
+# context: Feed settings > summary of No seek bar on photos with music; the button is Seek bar button on feed videos and the time is Time on the seek bar (#912)
+Photo posts that play a song don't get the seek bar, its button or the time. Videos keep theirs.	منشورات الصور التي تشغّل أغنية لا يظهر فيها شريط التقدم ولا زرّه ولا الوقت. تحتفظ الفيديوهات بها.
+# context: Reels settings, under Hide captions on reels; a reel's comments sheet starts with the reel's caption (#893)
+Caption at the top of reel comments	الوصف في أعلى تعليقات مقاطع Reels
+# context: Reels settings > summary of Caption at the top of reel comments; a post's comments already start with its caption (#893)
+A reel's comments open with its caption at the top, the way a post's comments do.	تُفتح تعليقات مقطع Reels ووصفه في أعلاها، كما في تعليقات المنشور.
+# context: Comments settings, under Search comments; reopening the same post's or reel's comments scrolls back to where you were (#895)
+Keep your place in comments	احتفظ بموضعك في التعليقات
+# context: Comments settings > summary of Keep your place in comments (#895)
+Opening the same post's or reel's comments again takes you back to where you left off in them.	عند فتح تعليقات المنشور أو مقطع Reels نفسه مرة أخرى، تعود إلى حيث توقفت فيها.
+# context: Stories settings, under Hide Follow on stories; hides the line under a story's name that names the camera tool (Layout, Boomerang) or effect it was made with (#866)
+Hide camera credits on stories	إخفاء إشارات الكاميرا على القصص
+# context: Stories settings > summary of Hide camera credits on stories; Layout and Boomerang are Instagram's camera tool names, keep Instagram's own label for them in your language (#866)
+Takes the line naming the camera tool or effect a story was made with, like Layout or Boomerang, out from under the name. The story stays.	يزيل السطر الذي يذكر أداة الكاميرا أو التأثير المستخدم في القصة، مثل Layout أو Boomerang، من أسفل الاسم. تبقى القصة.
+# context: Stories settings, under Hide camera credits on stories; See translation is Instagram's own link under a story's name, use Instagram's label for it in your language (#866)
+Hide See translation on stories	إخفاء عرض الترجمة على القصص
+# context: Stories settings > summary of Hide See translation on stories; See translation is Instagram's own link, use Instagram's label for it in your language (#866)
+Takes the See translation line out from under a story's name. The story stays as it was posted.	يزيل سطر عرض الترجمة من أسفل اسم القصة. تبقى القصة كما نُشرت.
+# context: Stories settings, under Stop story side taps; a tap in the middle of a story pauses it, another plays it on (#887)
+Tap the middle to pause	انقر في المنتصف للإيقاف المؤقت
+# context: Stories settings > summary of Tap the middle to pause (#887)
+A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	النقر في منتصف القصة يوقفها مؤقتًا وتظهر علامة إيقاف هناك. نقرة أخرى في المنتصف تكمل تشغيلها.
+# context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
+Double tap to skip on stories	نقر مزدوج للتخطي في القصص
+# context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
+A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	النقر المزدوج على يسار قصة فيديو يرجع بها وعلى يمينها يقدّمها، بقدر ما تحدده مدة التخطي. النقرة الواحدة هناك تنتظر لحظة قبل الانتقال إلى قصة أخرى.
+# context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
+Previous and next story buttons	زرّا القصة السابقة والتالية
+# context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
+Puts a button on the left and right edges of a story that moves to the story before or after. They work with Stop story side taps on too.	يضع زرًا على الحافتين اليسرى واليمنى للقصة ينقلك إلى القصة السابقة أو التالية. يعملان أيضًا مع تشغيل إيقاف النقر على جانبي القصة.
+# context: Screen reader label of the button on a story's left edge that moves to the story before (#887)
+Previous story	القصة السابقة
+# context: Screen reader label of the button on a story's right edge that moves to the story after (#887)
+Next story	القصة التالية
+# context: Reels settings (Clean up Reels), under Hide the pause icon on reels; moves the column of buttons beside a reel into a row by the author's name (#904)
+Reel buttons in a row	أزرار Reels في صف
+# context: Reels settings > summary of Reel buttons in a row; Burn-in guard and Keep clear mode on are switches on the same page (#904)
+Moves the column of buttons beside a reel into a row next to the author's name, so they're off the video. They still fade in clear mode and with Burn-in guard.	ينقل عمود الأزرار بجانب الـ reel إلى صف بجوار اسم صاحبه، فلا تغطي الفيديو. وتظل تتلاشى في الوضع الصافي ومع الحماية من الاحتراق.
+# context: Reels settings, after Seek bar on photos with music; the gesture line is the system's gesture navigation handle at the foot of the screen (#903)
+Seek bar right above the gesture line	شريط التقدم فوق شريط الإيماءات مباشرة
+# context: Reels settings > summary of Seek bar right above the gesture line; a swipe up from the gesture area goes to the phone's home screen (#903)
+On reels that run to the bottom of the screen with gesture navigation, the seek bar sits just above the gesture line instead of a little higher, clear of where a swipe up goes home. A drag that starts on the bar's lower edge can then take you home.	في مقاطع Reels التي تمتد إلى أسفل الشاشة مع التنقل بالإيماءات، يكون شريط التقدم فوق شريط الإيماءات مباشرة بدلًا من أعلى قليلًا بعيدًا عن المنطقة التي يعيدك فيها السحب لأعلى إلى الشاشة الرئيسية. قد يعيدك السحب الذي يبدأ من الحافة السفلية للشريط إلى الشاشة الرئيسية.
+# context: Reels settings, after Show the whole reel; the cover is the still picture Instagram shows for a reel before its video plays, as in Full size covers (#740)
+Hide the cover before a reel plays	إخفاء الغلاف قبل تشغيل مقطع Reel
+# context: Reels settings > summary of Hide the cover before a reel plays; Full screen Reels is the switch of that name, said as each language says it in Show the whole reel's summary (#740)
+A reel stays black until its video starts, instead of showing its cover picture first. Works without Full screen Reels.	يبقى مقطع Reel أسود حتى يبدأ الفيديو، بدلًا من إظهار صورة غلافه أولًا. يعمل بدون Full screen Reels.
 %1$d entries left out because they repeat or don't fit.	%1$d entries left out because they repeat or don't fit.
 %1$d overrides from a different Instagram version don't fit this one and were left out.	%1$d overrides from a different Instagram version don't fit this one and were left out.
 2x speed for videos in the feed	2x speed for videos in the feed

@@ -441,6 +441,41 @@ def resolve_patch_family_and_status_conflicts():
             subprocess.run(["git", "add", path], check=True)
             print(f"Resolved conflicts in {path}")
 
+def resolve_configuration_backup_conflicts():
+    path = "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/ConfigurationBackup.java"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    pattern = re.compile(r'<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n', re.DOTALL)
+    expected_ours = (
+        "if (PatchFamily.SPOOF_DEVICE.inBuild()) "
+        "settings.put(Settings.SPOOF_DEVICE_PROFILE.key, Settings.SPOOF_DEVICE_PROFILE);"
+    )
+    expected_theirs = "\n".join((
+        "if (PatchFamily.EXPLORE_GRID.inBuild()) {",
+        "    settings.put(Settings.SEARCH_DATE_FROM.key, Settings.SEARCH_DATE_FROM);",
+        "    settings.put(Settings.SEARCH_DATE_TO.key, Settings.SEARCH_DATE_TO);",
+        "}",
+    ))
+
+    def normalized(block):
+        return "\n".join(line.strip() for line in block.strip().splitlines())
+
+    def merge_known_settings(match):
+        if normalized(match.group(1)) != expected_ours or normalized(match.group(2)) != normalized(expected_theirs):
+            return match.group(0)
+        return match.group(1) + "\n" + match.group(2) + "\n"
+
+    resolved = pattern.sub(merge_known_settings, content)
+    if resolved == content:
+        return
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(resolved)
+    subprocess.run(["git", "add", path], check=True)
+    print("Resolved ConfigurationBackup.java by preserving both device and Explore grid settings")
+
 def resolve_generic_conflicts():
     unmerged = get_unmerged_files()
     marker_files = get_conflict_marker_files()
@@ -505,6 +540,7 @@ def main():
     resolve_settings_dialog_boundary_test_conflicts()
     resolve_neutral_defaults_settings_test_conflicts()
     resolve_patch_family_and_status_conflicts()
+    resolve_configuration_backup_conflicts()
     resolve_generic_conflicts()
 
     try:

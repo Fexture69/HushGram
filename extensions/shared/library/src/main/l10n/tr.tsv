@@ -629,6 +629,8 @@ Bigger seek bar on reels	Reel'lerde daha büyük ilerleme çubuğu
 Makes the seek bar thicker, with a round white handle and the time above it, over a soft dark fade so it shows on any video. Drag it to seek. It also keeps the bar on short reels.	İlerleme çubuğunu daha kalın yapar. Yuvarlak beyaz tutamaç ve üstünde süre gösterir, her videoda görünsün diye yumuşak koyu bir geçişin üzerinde durur. Sürükleyerek ilerle. Kısa Reel'lerde de çubuğu tutar.
 Seek bar like DM videos	Mesajlardaki videolar gibi ilerleme çubuğu
 Gives reels the seek bar of a video in a chat, a thin gray line that turns white as it plays, with a big round white handle. The time shows above it. Drag it to seek. When Bigger seek bar on reels is on too, this look wins. It also keeps the bar on short reels.	Reel'lere sohbetteki bir videonun ilerleme çubuğunu verir. Oynadıkça beyaza dönen ince gri bir çizgi ve büyük, yuvarlak beyaz bir tutamaç. Süre üstünde görünür. Sürükleyerek ilerle. Reel'lerde daha büyük ilerleme çubuğu da açıksa bu görünüm kullanılır. Kısa Reel'lerde de çubuğu tutar.
+Line up the seek bar	İlerleme çubuğunu hizala
+Gives the seek bar on reels rounded ends and the same gap on each side, so it starts where the name and caption start and ends at the edge of the buttons. The time sits at its right end.	Reel'lerdeki ilerleme çubuğuna yuvarlak uçlar ve iki yanda eşit boşluk verir. Çubuk, ad ve açıklamanın başladığı yerden başlar ve düğmelerin kenarında biter. Süre çubuğun sağ ucunda durur.
 Seek bar on photos with music	Müzikli fotoğraflarda ilerleme çubuğu
 Reels that are a photo with a song get the same seek bar and time as a video reel, following the song. Drag it to seek.	Şarkılı bir fotoğraftan oluşan Reel'ler, video Reel'leriyle aynı ilerleme çubuğunu ve süreyi şarkıya göre gösterir. Sarmak için sürükleyin.
 Hide the seek bar on reels	Reel'lerde ilerleme çubuğunu gizle
@@ -831,6 +833,9 @@ Takes the gift button off the right end of the comment box. The box itself stays
 # context: Comments: a Hide comments switch (#869) that hides the round (i) info button some comment sheets draw at the top right, just above the first comment. Write (i) as is.
 Hide the (i) button in comments	Yorumlardaki (i) düğmesini gizle
 Takes the (i) button off the top right of a post's or reel's comments, and the row with an (i) that can sit above a reel's first comment. Not every post has them.	Bir gönderinin ya da reels videosunun yorumlarında sağ üstteki (i) düğmesini ve bir reels videosunun ilk yorumunun üstünde çıkabilen (i) işaretli satırı kaldırır. Her gönderide olmaz.
+# context: Comments: a Hide comments switch (#869) that hides the row "18 comments from Facebook" at the end of a post's comments, which opens the comments people left on Facebook. Keep Facebook as is.
+Hide comments from Facebook	Facebook'taki yorumları gizle
+Takes the row that opens a post's comments from Facebook, like 18 comments from Facebook, out of its comments. Not every post has one.	Bir gönderinin yorumlarından, Facebook'taki yorumlarını açan satırı (ör. Facebook'tan 18 yorum) kaldırır. Her gönderide olmaz.
 # context: Comments: the switch that hides the row of quick emoji above the comment box (#248). Comment box is the field where you type a comment.
 Hide the emoji row	Emoji satırını gizle
 Takes the row of quick emoji off above the comment box. The box itself stays.	Yorum kutusunun üstündeki hızlı emoji satırını kaldırır. Kutunun kendisi kalır.
@@ -846,6 +851,24 @@ Searching...	Aranıyor...
 No more matches	Başka eşleşme yok
 Open comments without the keyboard	Yorumları klavyesiz aç
 Comments open with the keyboard down. A tap in the comment box, or on Reply, still brings it up.	Yorumlar klavye kapalıyken açılır. Yorum kutusuna ya da Yanıtla'ya dokunmak klavyeyi yine açar.
+# context: Comments: the switch that makes Back close a photo opened from a comment before the comments sheet under it (#916). Back is the system Back button or gesture
+Back closes the comment photo	Geri, yorum fotoğrafını kapatır
+Back on a photo you opened from a comment closes the photo and leaves the comments open, instead of closing the comments under it.	Bir yorumdan açtığın fotoğrafta Geri, altındaki yorumları kapatmak yerine fotoğrafı kapatır ve yorumları açık bırakır.
+# context: Comments: the switch that stops a tap on a comment's text from opening the reply bar and the keyboard (#917). The Reply link under each comment still replies
+Don't reply on comment tap	Yoruma dokununca yanıtlama
+Tapping a comment no longer opens the reply bar and the keyboard. Reply under the comment still does.	Bir yoruma dokunmak artık yanıt çubuğunu ve klavyeyi açmaz. Yorumun altındaki Yanıtla hâlâ açar.
+# context: Comments: the switch that makes a tap on a GIF or sticker inside a comment open it full screen, zoomable, instead of starting a reply (#918)
+Open comment GIFs full screen	Yorum GIF'lerini tam ekran aç
+Tapping a GIF in a comment opens it full screen instead of starting a reply.	Bir yorumdaki GIF'e dokunmak, yanıt başlatmak yerine onu tam ekranda açar.
+# context: Comments: the switch that translates comments as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment, use Instagram's label for it in your language
+Translate comments automatically	Yorumları otomatik çevir
+Comments Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	Instagram'ın çevirmeyi önerdiği yorumlar göründükçe, Çeviriyi gör'e dokunmuşsun gibi, saniyede bir çevrilir.
+# context: Comments > Translate comments automatically: the row listing languages whose comments stay as written, its dialog and its summary; %1$s is a list of language names, %2$s the pieces typed that aren't a language (#920)
+Languages to leave alone	Çevrilmeyecek diller
+Language codes or names, with a comma or a new line between them, like en, Hindi or Español. Comments in these stay as written. Leave it empty to translate every language.	Virgül veya yeni satırla ayrılmış dil kodları ya da adları, örneğin en, Hindi veya Español. Bu dillerdeki yorumlar yazıldığı gibi kalır. Her dili çevirmek için boş bırak.
+Translates every language	Her dili çevirir
+Leaves %1$s alone	%1$s çevrilmiyor
+Leaves %1$s alone. Didn't recognize: %2$s	%1$s çevrilmiyor. Tanınmadı: %2$s
 # context: Feed: the switch that hides the Follow and Subscribe buttons beside the author's name on a post (#248). Follow and Subscribe are the labels Instagram uses on those buttons.
 Hide Follow on posts	Gönderilerde Takip Et'i gizle
 Takes the Follow and Subscribe buttons off the top of posts in your feed. The name, time and menu stay.	Akışındaki gönderilerin üstünden Takip Et ve Abone Ol düğmelerini kaldırır. Ad, saat ve menü kalır.
@@ -964,7 +987,7 @@ Hide the comment bar on all reels	Tüm reels'te yorum çubuğunu gizle
 The Add a comment bar under every reel, including the ones in the Reels tab. The comment button still opens the comments.	Reels sekmesindekiler dahil her reels'in altındaki Yorum ekle çubuğu. Yorum düğmesi yorumları açmaya devam eder.
 Keep the comment bar's space	Yorum çubuğunun yerini koru
 Leaves an empty black band where a hidden comment bar was on reels outside the Reels tab, like the ones you open from Explore or a profile, so the reel, its buttons and the seek bar don't move down.	Reels sekmesi dışındaki reels'lerde, örneğin Keşfet'ten veya bir profilden açtıklarında, gizlenen yorum çubuğunun yerinde boş siyah bir şerit bırakır, böylece reels, düğmeleri ve ilerleme çubuğu aşağı kaymaz.
-Adds Copy username and Copy bio to the menu on someone's profile. Each copies the text exactly as the account has it.	Birinin profilindeki menüye Kullanıcı adını kopyala ve Biyografiyi kopyala seçeneklerini ekler. Her biri metni hesapta olduğu gibi kopyalar.
+Adds Copy username, Copy full name and Copy bio to the menu on someone's profile. Each copies the text exactly as the account has it.	Birinin profilindeki menüye Kullanıcı adını kopyala, Tam adı kopyala ve Biyografiyi kopyala seçeneklerini ekler. Her biri metni hesapta olduğu gibi kopyalar.
 Adds View profile picture to the menu on someone's profile. Opens their picture full screen at the largest size Instagram has, with pinch zoom and a Save button.	Birinin profilindeki menüye Profil fotoğrafını görüntüle seçeneğini ekler. Fotoğrafı Instagram'daki en büyük boyutta tam ekran açar, iki parmakla yakınlaştırılabilir ve bir Kaydet düğmesi vardır.
 Bio	Biyografi
 Bio copied	Biyografi kopyalandı
@@ -1294,7 +1317,7 @@ Keep the zoom open	Yakınlaştırmayı açık tut
 The zoom stays up after you let go. Drag to look around, pinch to zoom from 1x to 4x, and tap or press Back to close it.	Parmağını kaldırdığında yakınlaştırma açık kalır. Etrafa bakmak için sürükle, 1x ile 4x arasında yakınlaştırmak için iki parmakla sıkıştır, kapatmak için dokun ya da Geri'ye bas.
 # context: Feed settings, right under Keep the zoom open, and the toast when a post's video can't be opened in the full screen viewer. Close matches the viewer's Close button.
 Long press a post for full screen	Tam ekran için gönderiye uzun bas
-Press and hold a post in a feed to open it full screen. Pinch a photo to zoom and tap it to close. A video plays with a slider and a Close button. While this is on, it goes before the zoom and Instagram's own long press.	Akıştaki bir gönderiye basılı tutarak onu tam ekranda aç. Fotoğrafı iki parmakla yakınlaştır, kapatmak için dokun. Video bir kaydırıcı ve Kapat düğmesiyle oynatılır. Bu açıkken yakınlaştırmadan ve Instagram'ın kendi uzun basmasından önce gelir.
+Press and hold a post in a feed to open it full screen. Pinch a photo to zoom and tap it to close. A video plays with a slider and a Close button. While this is on, it goes before the zoom and Instagram's own long press. With Hold for 2x on feed videos on, holding a video's left or right third plays it at 2x.	Akıştaki bir gönderiye basılı tutarak onu tam ekranda aç. Fotoğrafı iki parmakla yakınlaştır, kapatmak için dokun. Video bir kaydırıcı ve Kapat düğmesiyle oynatılır. Bu açıkken yakınlaştırmadan ve Instagram'ın kendi uzun basmasından önce gelir. Akış videolarında 2x için basılı tut açıkken bir videonun sol veya sağ üçte birini basılı tutmak onu 2x oynatır.
 Couldn't play this video	Bu video oynatılamadı
 # context: what TalkBack reads for the zoomed photo left open over the feed
 Zoomed photo	Yakınlaştırılmış fotoğraf
@@ -2141,6 +2164,7 @@ Pause a reel and Burn-in guard brings the buttons back to full brightness until 
 Grow the heart	Kalbi büyüt
 Double tap the same post again within a second and a half and the heart pops up bigger, up to nearly twice its size. A pause and it starts small again.	Aynı gönderiye bir buçuk saniye içinde tekrar çift dokunursanız kalp daha büyük çıkar, boyutunun neredeyse iki katına kadar. Ara verirseniz yine küçük başlar.
 Instagram in pink	Pembe Instagram
+Instagram in glass	Cam Instagram
 # context: Stories settings: a speed button in a video story's header, cycling 1x, 1.5x and 2x (#469)
 Speed button on stories	Hikayelerde hız düğmesi
 Puts a speed button at the top of a video story, beside the three dots. Tap it for 1.5x, again for 2x and once more for 1x. Later video stories keep the speed until you change it or restart Instagram. Ads play at normal speed.	Bir video hikayesinin üstüne, üç noktanın yanına bir hız düğmesi koyar. 1,5x için dokun, 2x için tekrar dokun, 1x için bir kez daha dokun. Sonraki video hikayeleri, sen değiştirene veya Instagram'ı yeniden başlatana kadar bu hızı korur. Reklamlar normal hızda oynatılır.
@@ -2191,6 +2215,8 @@ Takes the little round pictures off posts and reels that show a friend liked, co
 # context: a switch for foldable phones and tablets. Instagram normally moves its tab bar to a rail down the side on a wide screen; this keeps the narrow phone layout instead.
 Phone layout on big screens	Büyük ekranlarda telefon düzeni
 On a foldable or tablet, Instagram keeps its phone layout across the whole screen, with the tab bar at the bottom instead of down the side. Restart Instagram to see the change.	Katlanabilir telefonda veya tablette Instagram tüm ekranda telefon düzenini korur, sekme çubuğu yanda değil altta durur. Değişikliği görmek için Instagram'ı yeniden başlat.
+See-through status bar	Saydam durum çubuğu
+Home's posts scroll up behind the clock instead of stopping under a strip. Home's top bar stays below the clock, and other pages look as they always do.	Ana sayfadaki gönderiler bir şeridin altında durmak yerine saatin arkasına kadar kayar. Ana sayfanın üst çubuğu saatin altında kalır, diğer sayfalar her zamanki gibi görünür.
 # context: a switch on the Messages page. It adds a Preview row to the menu a long press on a chat in the inbox opens; Preview shows the chat's newest messages in a box without opening the chat, so no seen receipt goes out. "Seen" is Instagram's own read receipt label in a chat.
 Preview chats	Sohbet önizleme
 Long press a chat in your messages and tap Preview to read its newest messages without opening it, so nobody sees Seen. You can reply from there too.	Mesajlarında bir sohbete uzun bas ve Önizle'ye dokun, sohbeti açmadan en yeni mesajlarını oku. Böylece kimse Görüldü'yü görmez. Oradan yanıt da verebilirsin.
@@ -2395,6 +2421,9 @@ Photo and carousel reels go in Instagram's small window for reels too. A carouse
 # context: a switch on the Playback page under Picture in picture for reels; Android's own name for picture in picture, and it keeps moving on to the next stories inside the small window
 Picture in picture for stories	Hikayeler için pencere içinde pencere
 Leaving Instagram while a story plays shrinks it into a small window over your other apps, where it keeps going through the stories.	Bir hikaye oynarken Instagram'dan çıkınca, diğer uygulamalarının üstünde küçük bir pencereye dönüşür ve orada hikayeler devam eder.
+# context: Playback settings switch under Picture in picture for stories (#497)
+Keep the window playing with the screen off	Ekran kapalıyken pencere oynamaya devam etsin
+A reel or story playing in its small window keeps going when you turn the screen off. A notification lets you pause or stop it.	Küçük penceresinde oynayan bir reels veya hikaye, ekranı kapattığında devam eder. Bir bildirimle duraklatabilir veya durdurabilirsin.
 # context: a switch on the Profiles page under Mark who doesn't follow you back; it means the mark goes on each profile picture of your own Following list
 Show it on the profile picture	Profil fotoğrafında göster
 Puts a green check on the picture of each account that follows you back and a red cross on each one that doesn't, instead of the words.	Seni geri takip eden her hesabın fotoğrafına yeşil bir onay işareti, etmeyenlerinkine kırmızı bir çarpı koyar, yazının yerine.
@@ -2691,7 +2720,7 @@ Remove hidden data from saved photos	Kayıtlı fotoğraflardaki gizli verileri k
 Takes Meta's FBMD tracking tag out of each photo you save, along with any camera, place and time details. The picture and its colors stay the same. With Add the source on, the source still goes in afterward. JPEG photos only.	Kaydettiğin her fotoğraftan Meta'nın FBMD izleme etiketini, varsa kamera, yer ve zaman bilgileriyle birlikte çıkarır. Resim ve renkleri aynı kalır. Kayıtlı fotoğraf ve videolara kaynağı ekle açıkken kaynak yine sonrasında yazılır. Yalnızca JPEG fotoğraflar.
 Ask for VP9 instead of AV1	AV1 yerine VP9 iste
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
-Tells Instagram your phone has no AV1 decoder, which takes a restart. A post or reel that still comes as AV1 is saved as VP9 from Instagram's website when it offers one. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Instagram'a telefonunda AV1 kod çözücü olmadığını söyler, bunun için yeniden başlatma gerekir. Yine de AV1 olarak gelen bir gönderi veya reels, Instagram'ın web sitesi sunuyorsa oradan VP9 olarak kaydedilir. Hikayeler yine AV1 olabilir, Tam boyutu korumak için dönüştür onları H.264'e çevirir.
+Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Instagram'a telefonunda AV1 kod çözücü olmadığını söyler, bunun için yeniden başlatma gerekir. Herkese açık bir gönderi veya reels, uygulamada AV1 varken web sitesindeki kopya VP9 ise ya da daha net veya daha akıcıysa, 60 fps'de 1440p'ye kadar Instagram'ın web sitesinden kaydedilir. Hikayeler yine AV1 olabilir, Tam boyutu korumak için dönüştür onları H.264'e çevirir.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
 Two arrows flash on the side you double tapped, with the seconds skipped under them.	Çift dokunduğun tarafta iki ok kısa bir süre görünür, altında atlanan saniyeler yazar.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
@@ -3166,6 +3195,16 @@ Adds Select all beside Select on the photo and video grids in Your activity, lik
 Hide tall reels in Explore	Keşfet'teki uzun Reels'leri gizle
 # context: Explore > summary of Hide tall reels in Explore; the few posts are the small tiles sharing the tall reel's block of the grid; pull down means the swipe down that refreshes the Explore grid (#880)
 Leaves the reels that take up two rows out of the Explore grid, with the few posts beside each one. Pull down on Explore to refresh it.	İki satır kaplayan Reels'leri, yanlarındaki birkaç gönderiyle birlikte Keşfet ızgarasından çıkarır. Yenilemek için Keşfet'te aşağı çek.
+# context: Explore > title of the switch that keeps only the search results posted between two days, below Hide tall reels in Explore; search results are the posts Instagram shows for a search (#898)
+Filter search results by date	Arama sonuçlarını tarihe göre filtrele
+# context: Explore > summary of Filter search results by date; From and To are the two rows right below it, so use the same words as their titles in this language (#898)
+Keeps only the search results posted from the From day through the To day, both today to start. It filters what Instagram sent back, so a search can show few posts or none.	Yalnızca Başlangıç gününden Bitiş gününe kadar paylaşılan arama sonuçlarını tutar, ikisi de başta bugündür. Instagram'ın gönderdiklerini süzer, bu yüzden bir arama az gönderi gösterebilir ya da hiç göstermeyebilir.
+# context: Explore > title of the row below Filter search results by date that picks the first day of posts to keep; a short label like a date range's start (#898)
+From	Başlangıç
+# context: Explore > title of the row below From that picks the last day of posts to keep; a short label like a date range's end (#898)
+To	Bitiş
+# context: Explore > what the From and To rows show when no day is picked, and the date picker's button that sets the row back to today (#898)
+Today	Bugün
 # context: Stories > title of the switch that stops a tap on the left or right side of a story from moving to the previous or next story, below Stop swipe up to reply (#887)
 Stop story side taps	Hikaye kenarına dokunmayı durdur
 # context: Stories > summary of Stop story side taps; the one before or after means the previous or next story; swipe means the sideways swipe that moves to the next person's stories (#887)
@@ -3176,6 +3215,70 @@ Stories open with sound with the phone on silent or vibrate too. Only the media 
 Move story controls off the story	Hikaye kontrollerini hikayenin dışına taşı
 # context: Stories > summary of Move story controls off the story; the name is the account name row at the top of a story, the progress bar the segments over it, the reply box the Send message box (#902)
 Where a story leaves black space above and below it, the name and progress bar move up into it and the reply box moves down to the bottom.	Hikayenin üstünde ve altında siyah boşluk kaldığında ad ve ilerleme çubuğu yukarıdaki boşluğa, yanıt kutusu en alta taşınır.
+# context: Stories > title of a switch under Move story controls off the story that keeps the progress bar (the segments) on top of the account name row once both move up (#902)
+Progress bar above the name	İlerleme çubuğu adın üstünde
+# context: Stories > summary of Progress bar above the name; without it the name row goes on top and the progress bar under it (#902)
+When the name and progress bar move up, the progress bar stays on top with the name under it.	Ad ve ilerleme çubuğu yukarı taşındığında ilerleme çubuğu üstte, ad altında kalır.
+# context: Reels > title of the switch that hides the caption text on reels only, right before Expand captions on reels (#893)
+Hide captions on reels	Reels'te açıklamaları gizle
+# context: Reels > summary of Hide captions on reels; posts in your feed are the photo and video posts on Home, whose captions stay (#893)
+Takes the caption off reels and leaves the caption on posts in your feed.	Reels videolarından açıklamayı kaldırır, akışındaki gönderilerde açıklamayı bırakır.
+# context: Row in the menu on someone's profile that copies the account's full name, the name the profile shows over the bio (#912)
+Copy full name	Tam adı kopyala
+# context: Label of the clipboard entry that Copy full name puts on the clipboard, the account's full name (#912)
+Full name	Tam ad
+# context: Toast after Copy full name put the account's full name on the clipboard (#912)
+Full name copied	Tam ad kopyalandı
+# context: Toast when Copy full name couldn't put the account's full name on the clipboard (#912)
+Couldn't copy the full name	Tam ad kopyalanamadı
+# context: Feed settings, under Seek bar button on feed videos; photo posts that play a song, a carousel of photos included, get no seek bar (#912)
+No seek bar on photos with music	Müzikli fotoğraflarda ilerleme çubuğu yok
+# context: Feed settings > summary of No seek bar on photos with music; the button is Seek bar button on feed videos and the time is Time on the seek bar (#912)
+Photo posts that play a song don't get the seek bar, its button or the time. Videos keep theirs.	Şarkı çalan fotoğraf gönderilerinde ilerleme çubuğu, düğmesi ve süre gösterilmez. Videolarda kalır.
+# context: Reels settings, under Hide captions on reels; a reel's comments sheet starts with the reel's caption (#893)
+Caption at the top of reel comments	Reels yorumlarının başında açıklama
+# context: Reels settings > summary of Caption at the top of reel comments; a post's comments already start with its caption (#893)
+A reel's comments open with its caption at the top, the way a post's comments do.	Bir reels videosunun yorumları, gönderilerdeki gibi en üstte açıklamasıyla açılır.
+# context: Comments settings, under Search comments; reopening the same post's or reel's comments scrolls back to where you were (#895)
+Keep your place in comments	Yorumlarda kaldığın yeri koru
+# context: Comments settings > summary of Keep your place in comments (#895)
+Opening the same post's or reel's comments again takes you back to where you left off in them.	Aynı gönderinin veya reels videosunun yorumlarını yeniden açınca kaldığın yere dönersin.
+# context: Stories settings, under Hide Follow on stories; hides the line under a story's name that names the camera tool (Layout, Boomerang) or effect it was made with (#866)
+Hide camera credits on stories	Hikayelerde kamera etiketlerini gizle
+# context: Stories settings > summary of Hide camera credits on stories; Layout and Boomerang are Instagram's camera tool names, keep Instagram's own label for them in your language (#866)
+Takes the line naming the camera tool or effect a story was made with, like Layout or Boomerang, out from under the name. The story stays.	Bir hikayenin hangi kamera aracıyla ya da efektle yapıldığını gösteren satırı, örneğin Layout veya Boomerang, adın altından kaldırır. Hikaye kalır.
+# context: Stories settings, under Hide camera credits on stories; See translation is Instagram's own link under a story's name, use Instagram's label for it in your language (#866)
+Hide See translation on stories	Hikayelerde Çeviriyi gör'ü gizle
+# context: Stories settings > summary of Hide See translation on stories; See translation is Instagram's own link, use Instagram's label for it in your language (#866)
+Takes the See translation line out from under a story's name. The story stays as it was posted.	Bir hikayenin adının altındaki Çeviriyi gör satırını kaldırır. Hikaye paylaşıldığı gibi kalır.
+# context: Stories settings, under Stop story side taps; a tap in the middle of a story pauses it, another plays it on (#887)
+Tap the middle to pause	Duraklatmak için ortaya dokun
+# context: Stories settings > summary of Tap the middle to pause (#887)
+A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	Hikayenin ortasına dokunmak onu duraklatır ve orada bir duraklatma işareti görünür. Ortaya tekrar dokunmak oynatmaya devam eder.
+# context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
+Double tap to skip on stories	Hikayelerde atlamak için iki kez dokun
+# context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
+A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Video hikayenin soluna iki kez dokunmak geri, sağına dokunmak ileri atlar, Atlama süresi kadar. Oraya tek dokunuş başka bir hikayeye geçmeden önce kısa bir süre bekler.
+# context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
+Previous and next story buttons	Önceki ve sonraki hikaye düğmeleri
+# context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
+Puts a button on the left and right edges of a story that moves to the story before or after. They work with Stop story side taps on too.	Bir hikayenin sol ve sağ kenarına, önceki ya da sonraki hikayeye geçen bir düğme koyar. Hikaye kenarına dokunmayı durdur açıkken de çalışırlar.
+# context: Screen reader label of the button on a story's left edge that moves to the story before (#887)
+Previous story	Önceki hikaye
+# context: Screen reader label of the button on a story's right edge that moves to the story after (#887)
+Next story	Sonraki hikaye
+# context: Reels settings (Clean up Reels), under Hide the pause icon on reels; moves the column of buttons beside a reel into a row by the author's name (#904)
+Reel buttons in a row	Reels düğmeleri tek sırada
+# context: Reels settings > summary of Reel buttons in a row; Burn-in guard and Keep clear mode on are switches on the same page (#904)
+Moves the column of buttons beside a reel into a row next to the author's name, so they're off the video. They still fade in clear mode and with Burn-in guard.	Bir reelin yanındaki düğme sütununu sahibinin adının yanında tek bir sıraya taşır, böylece videonun üstünde durmazlar. Temiz modda ve Ekran yanığı korumasıyla yine solarlar.
+# context: Reels settings, after Seek bar on photos with music; the gesture line is the system's gesture navigation handle at the foot of the screen (#903)
+Seek bar right above the gesture line	İlerleme çubuğu hareket çubuğunun hemen üstünde
+# context: Reels settings > summary of Seek bar right above the gesture line; a swipe up from the gesture area goes to the phone's home screen (#903)
+On reels that run to the bottom of the screen with gesture navigation, the seek bar sits just above the gesture line instead of a little higher, clear of where a swipe up goes home. A drag that starts on the bar's lower edge can then take you home.	Hareketle gezinme açıkken ekranın altına kadar uzanan reel'lerde ilerleme çubuğu, yukarı kaydırmanın ana ekrana götürdüğü alanın dışında biraz daha yukarıda değil, hareket çubuğunun hemen üstünde durur. Çubuğun alt kenarından başlayan bir sürükleme seni ana ekrana götürebilir.
+# context: Reels settings, after Show the whole reel; the cover is the still picture Instagram shows for a reel before its video plays, as in Full size covers (#740)
+Hide the cover before a reel plays	Reels videosu başlamadan kapağı gizle
+# context: Reels settings > summary of Hide the cover before a reel plays; Full screen Reels is the switch of that name, said as each language says it in Show the whole reel's summary (#740)
+A reel stays black until its video starts, instead of showing its cover picture first. Works without Full screen Reels.	Reels videosu, önce kapak resmini göstermek yerine videosu başlayana kadar siyah kalır. Tam ekran Reels olmadan da çalışır.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

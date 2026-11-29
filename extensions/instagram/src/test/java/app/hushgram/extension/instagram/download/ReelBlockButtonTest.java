@@ -55,6 +55,8 @@ public class ReelBlockButtonTest {
     private final Supplier<String> originalAccounts = DownloadHistory.accounts;
     private final FakeBridge bridge = new FakeBridge();
     private final FakeBlock block = new FakeBlock();
+    /** Held here, since the button remembers it only weakly. */
+    private final Delegate delegate = new Delegate();
 
     private enum Kind { ORGANIC, AD }
 
@@ -192,7 +194,7 @@ public class ReelBlockButtonTest {
     /** Someone else's reel in a viewer whose delegate is known. */
     private Column theirs() {
         Object config = new Object();
-        ReelNotInterestedButton.remember(config, new Delegate());
+        ReelNotInterestedButton.remember(config, delegate);
         return new Column(new Item(Kind.ORGANIC, "2"), config);
     }
 

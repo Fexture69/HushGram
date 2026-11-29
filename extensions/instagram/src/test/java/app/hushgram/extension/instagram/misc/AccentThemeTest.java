@@ -836,6 +836,115 @@ public class AccentThemeTest {
         }
     }
 
+    /**
+     * Instagram's dark Compose scheme is built once from the palettes, and after a light start they hold
+     * Instagram's black, since a light screen writes its text in those grays. A live switch to dark then
+     * kept the Messages rows black under the accent's page (#683). The scheme's own reads take the dark
+     * style's shades whichever screen shows, without keeping them for the palettes or Pure black.
+     */
+    @Test
+    public void theDarkSchemeTakesTheAccentsDarkBackgroundsWhicheverScreenShows() {
+        Settings.ACCENT_COLOR.save(true);
+        Settings.ACCENT_HUE.save(AccentHue.TEAL);
+        Settings.ACCENT_BACKGROUNDS.save(true);
+        AccentTheme.darkSurfacesForTests(null);
+        AccentTheme.lightSurfacesForTests(null);
+        AccentTheme.schemeSurfacesForTests();
+        String pkg = THEMED + ".accent.dark.scheme";
+        SharedPreferences prefs = RuntimeEnvironment.getApplication().getSharedPreferences(pkg + "_preferences", Context.MODE_PRIVATE);
+        try {
+            Context app = themed(pkg, (name, type) -> {
+                if (type.equals("style") && name.equals("HushGramAccentBackgrounds_TEAL_dark")) return android.R.style.Theme_Material;
+                return type.equals("attr") && name.startsWith("igds_color_") ? android.R.attr.colorBackground : 0;
+            });
+            long black = (long) 0xff000000 << 32;
+            long white = (long) 0xffffffff << 32;
+            long darkPage = (long) (0xff000000 | page(app, android.R.style.Theme_Material)) << 32;
+            assertTrue("a page color unlike Compose's own", darkPage != black);
+
+            prefs.edit().putInt(AccentTheme.DARK_MODE_KEY, AccentTheme.DARK_MODE_OFF).commit();
+            assertEquals("the palette keeps a light screen's text", black, AccentTheme.composeSurface(black, app));
+            assertEquals("Dark mode off", darkPage, AccentTheme.schemeSurface(black, true, app));
+            assertEquals("a see-through black keeps its alpha", darkPage & 0x00ffffff00000000L | (long) 0x80000000 << 32,
+                    AccentTheme.schemeSurface((long) 0x80000000 << 32, true, app));
+            assertEquals("V2's darkest gray", darkPage, AccentTheme.schemeSurface((long) 0xff0c1014 << 32, true, app));
+            assertEquals("not a dark gray", white, AccentTheme.schemeSurface(white, true, app));
+            assertFalse("nothing kept for Pure black", AccentTheme.paintsSurfaces());
+
+            prefs.edit().putInt(AccentTheme.DARK_MODE_KEY, AccentTheme.DARK_MODE_ON).commit();
+            assertEquals("Dark mode on", darkPage, AccentTheme.schemeSurface(black, true, app));
+
+            AccentTheme.darkSurfacesForTests(new int[]{0xff101820, 0xff182030, 0xff203040});
+            assertEquals("a styled dark theme's page", (long) 0xff101820 << 32, AccentTheme.schemeSurface(black, true, app));
+            assertEquals("a styled dark theme's raised shade", (long) 0xff182030 << 32,
+                    AccentTheme.schemeSurface((long) 0xff191c1f << 32, true, app));
+            assertEquals("already the accent's", (long) 0xff101820 << 32, AccentTheme.schemeSurface((long) 0xff101820 << 32, true, app));
+            AccentTheme.darkSurfacesForTests(null);
+
+            Settings.ACCENT_BACKGROUNDS.save(false);
+            assertEquals("backgrounds off", black, AccentTheme.schemeSurface(black, true, app));
+        } finally {
+            prefs.edit().clear().commit();
+            AccentTheme.darkSurfacesForTests(null);
+            AccentTheme.lightSurfacesForTests(null);
+            AccentTheme.schemeSurfacesForTests();
+        }
+    }
+
+    /**
+     * The other way round: after a dark start the palettes hold Instagram's white, and the light Compose
+     * scheme built from them kept the Messages rows white on the accent's light page after a live switch
+     * to light. Its reads of the white page and the search gray take the light style's shades whichever
+     * screen shows.
+     */
+    @Test
+    public void theLightSchemeTakesTheAccentsLightBackgroundsWhicheverScreenShows() {
+        Settings.ACCENT_COLOR.save(true);
+        Settings.ACCENT_HUE.save(AccentHue.TEAL);
+        Settings.ACCENT_BACKGROUNDS.save(true);
+        AccentTheme.darkSurfacesForTests(null);
+        AccentTheme.lightSurfacesForTests(null);
+        AccentTheme.schemeSurfacesForTests();
+        String pkg = THEMED + ".accent.light.scheme";
+        SharedPreferences prefs = RuntimeEnvironment.getApplication().getSharedPreferences(pkg + "_preferences", Context.MODE_PRIVATE);
+        try {
+            Context app = themed(pkg, (name, type) -> {
+                if (type.equals("style") && name.equals("HushGramAccentBackgrounds_TEAL_light")) return android.R.style.Theme_Material_Light;
+                return type.equals("attr") && name.startsWith("igds_color_") ? android.R.attr.colorBackground : 0;
+            });
+            long black = (long) 0xff000000 << 32;
+            long white = (long) 0xffffffff << 32;
+            long lightPage = (long) (0xff000000 | page(app, android.R.style.Theme_Material_Light)) << 32;
+            assertTrue("a page color unlike Compose's own", lightPage != white);
+
+            prefs.edit().putInt(AccentTheme.DARK_MODE_KEY, AccentTheme.DARK_MODE_ON).commit();
+            assertEquals("the palette keeps a dark screen's white", white, AccentTheme.composeSurface(white, app));
+            assertEquals("Dark mode on", lightPage, AccentTheme.schemeSurface(white, false, app));
+            assertEquals("a see-through white keeps its alpha", lightPage & 0x00ffffff00000000L | (long) 0x80000000 << 32,
+                    AccentTheme.schemeSurface((long) 0x80ffffff << 32, false, app));
+            assertEquals("V2's search gray", lightPage, AccentTheme.schemeSurface((long) 0xfff3f5f7 << 32, false, app));
+            assertEquals("not a light fill", black, AccentTheme.schemeSurface(black, false, app));
+            assertEquals("nothing kept for the palettes", white, AccentTheme.composeSurface(white, app));
+
+            prefs.edit().putInt(AccentTheme.DARK_MODE_KEY, AccentTheme.DARK_MODE_OFF).commit();
+            assertEquals("Dark mode off", lightPage, AccentTheme.schemeSurface(white, false, app));
+
+            AccentTheme.lightSurfacesForTests(new int[]{0xfff0f8f8, 0xffe8f0f0, 0xffe0e8e8});
+            assertEquals("a styled light theme's page", (long) 0xfff0f8f8 << 32, AccentTheme.schemeSurface(white, false, app));
+            assertEquals("a styled light theme's search gray", (long) 0xffe0e8e8 << 32,
+                    AccentTheme.schemeSurface((long) 0xfff0f2f5 << 32, false, app));
+            AccentTheme.lightSurfacesForTests(null);
+
+            Settings.ACCENT_BACKGROUNDS.save(false);
+            assertEquals("backgrounds off", white, AccentTheme.schemeSurface(white, false, app));
+        } finally {
+            prefs.edit().clear().commit();
+            AccentTheme.darkSurfacesForTests(null);
+            AccentTheme.lightSurfacesForTests(null);
+            AccentTheme.schemeSurfacesForTests();
+        }
+    }
+
     /** The RGB of the window background [style] gives a theme of [context]'s resources. */
     private static int page(Context context, int style) {
         Resources.Theme theme = context.getResources().newTheme();

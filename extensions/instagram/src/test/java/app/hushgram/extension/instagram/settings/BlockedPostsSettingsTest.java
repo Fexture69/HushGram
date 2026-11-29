@@ -14,7 +14,7 @@ import android.app.Activity;
 import android.preference.PreferenceGroup;
 import android.preference.SwitchPreference;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.EnumSet;
 
 import org.junit.After;
@@ -80,10 +80,13 @@ public class BlockedPostsSettingsTest {
                 row.getSummary().toString());
         PreferenceGroup section = StoryTimeSettingsTest.sectionOf(page.getPreferenceScreen(), row);
         assertEquals("Feed", String.valueOf(section.getTitle()));
-        assertEquals(section.getPreferenceCount() - 1, indexIn(section, row));
+        int rowIndex = indexIn(section, row);
+        assertEquals(section.getPreferenceCount() - 2, rowIndex);
+        assertEquals(Settings.SKIP_BLOCK_MESSAGE.key, section.getPreference(rowIndex + 1).getKey());
         assertFalse(row.isChecked());
         assertFalse(Settings.HIDE_BLOCKED_POSTS.get());
-        assertEquals(Collections.singletonList(Settings.HIDE_BLOCKED_POSTS), PatchFamily.BLOCKED_POSTS.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_POSTS, Settings.SKIP_BLOCK_MESSAGE),
+                PatchFamily.BLOCKED_POSTS.switches);
         assertEquals("Hide posts when you block someone", PatchFamily.BLOCKED_POSTS.patchName);
         assertTrue(ConfigurationBackup.eligible().containsKey(Settings.HIDE_BLOCKED_POSTS.key));
 

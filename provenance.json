@@ -3,6 +3,36 @@
   "rules": [
     {
       "paths": [
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/DeviceSpoof.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/ReSo7200/InstaEclipse",
+      "commit": "3298e7edadc8bf33b11239cc3d4437ab555cdd7f",
+      "license": "GPL-3.0",
+      "changes": "InstaEclipse's device-spoofing profiles and HDR MobileConfig overrides, rewritten here as an extension the patch calls. It spoofs the Build fields, SystemProperties and Pixel system-feature checks for a Google Pixel 11 Pro XL or Samsung Galaxy S26 Ultra, merges their mc_overrides.json, and removes the added overrides at startup when spoofing is off."
+    },
+    {
+      "paths": [
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/FlagNameData.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/crimera/piko",
+      "commit": "ea752648f5688a50a96df21430020e98bf9ece00",
+      "license": "GPL-3.0",
+      "changes": "Data, not code: piko's docs/mappings/447.0.0.55.81.json (5,774 configs and 41,075 parameter names, SHA-256 3bc238c717001737c925c2f31d4fae42644943e47d165490c1836f40dc2da441), packed into a Java string table by scripts/gen-flag-names.py. Words are numbered, config numbers and parameter indexes are stored as differences, and the text is deflated and written as base64. FlagNames unpacks it and shows the names in MetaConfig's list in place of numbers. The names are shown only and never written into Instagram's schema. piko's NOTICE is carried in HushGram's NOTICE."
+    },
+    {
+      "paths": [
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/RecommendedFlags.java"
+      ],
+      "origin": "ported",
+      "upstream": "https://github.com/crimera/piko",
+      "commit": "ea752648f5688a50a96df21430020e98bf9ece00",
+      "license": "GPL-3.0",
+      "changes": "Data, not code: the config numbers, parameter indexes and which value means on from piko's docs/mappings/piko_recommended_flags_v3.json, written as a Java switch list with HushGram's own titles, descriptions and code. The Instagram Plus fonts flag is left out, and the story upload quality and newer like animation rows have no piko counterpart. piko's NOTICE is carried in HushGram's NOTICE."
+    },
+    {
+      "paths": [
         "extensions/shared/library/src/main/l10n/th.tsv"
       ],
       "origin": "ported",
@@ -345,6 +375,8 @@
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/ads/**",
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/misc/**",
         "patches/src/main/kotlin/app/morphe/patches/instagram/misc/phonelayout/**",
+        "patches/src/main/kotlin/app/morphe/patches/instagram/misc/developeroptions/**",
+        "patches/src/main/kotlin/app/morphe/patches/instagram/misc/device/**",
         "patches/src/main/kotlin/app/morphe/patches/instagram/misc/settings/SettingsRow.kt",
         "patches/src/main/kotlin/app/morphe/patches/instagram/misc/settings/SettingsState.kt",
         "patches/src/test/kotlin/app/morphe/patches/instagram/misc/settings/SettingsStateTest.kt",
@@ -366,6 +398,8 @@
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/download/CommentPhotoDownload.java",
         "extensions/instagram/src/test/java/app/hushgram/extension/instagram/download/CommentPhotoDownloadTest.java",
         "extensions/instagram/src/test/java/app/hushgram/extension/instagram/download/CommentPhotoSaveTest.java",
+        "extensions/instagram/src/main/java/app/hushgram/extension/instagram/download/CommentGifViewer.java",
+        "extensions/instagram/src/test/java/app/hushgram/extension/instagram/download/CommentGifViewerTest.java",
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/download/ProfilePicture.java",
         "extensions/instagram/src/test/java/app/hushgram/extension/instagram/download/ProfilePictureTest.java",
         "extensions/instagram/src/test/java/app/hushgram/extension/instagram/download/ProfilePictureSaveTest.java",
