@@ -147,6 +147,12 @@ jobs:
         run: |
           python3 scripts/resolve-sync-conflicts.py --l10n
 
+      - name: Cache Robolectric SDK artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'extensions/instagram/build.gradle.kts', 'extensions/instagram/src/test/**') }}
+
       - name: Verify Patches, Settings & Category Tests
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk

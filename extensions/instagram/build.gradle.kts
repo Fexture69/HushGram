@@ -174,6 +174,11 @@ tasks.withType<Test>().configureEach {
     dependsOn(verifyBouncyCastleTestGraph)
     // Robolectric otherwise omits the highest SDK from names. A bare name cannot prove API 37.
     systemProperty("robolectric.alwaysIncludeVariantMarkersInTestName", "true")
+    systemProperty(
+        "robolectric.dependency.repo.url",
+        "https://maven-central.storage-download.googleapis.com/maven2",
+    )
+    systemProperty("robolectric.dependency.repo.id", "google-maven-central")
 }
 
 // A filtered run or robolectric.enabledSdks can silently omit a platform. The matrix's actual
