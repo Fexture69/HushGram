@@ -8,6 +8,7 @@ Every HushGram release, newest first.
 
 * `Settings page follows dark mode` is new under Settings entry, below `Light settings page`. The HushGram settings go white while Instagram is light and dark while it's dark, so they follow your phone's dark mode. Starts off. Asked for in #930.
 * `Put the sound button on the reel` is new under Reels, below `Control the reel above comments`. With comments open, the sound button sits in the reel's bottom right corner instead of on top of the comments. Starts off. Asked for in #928.
+* `Move comments up to the reel` is new under Reels, below `Put the sound button on the reel`. With a landscape reel's comments open, they move up to meet the video instead of leaving a gap. Starts off. Asked for in #928.
 * `Hide the author's photo on reels` is new under Reels. The name moves into its place and still opens the profile. With both post time switches on, the time and how long ago share a line. Starts off. Asked for in #927.
 * `Material 3 switches` is new under Settings entry, below `Instagram settings page`. HushGram's switches turn into Android's Material 3 style, an outlined track while off and a filled one while on, in the colors of the page's look. Starts off. Asked for in #923.
 * `Hide the cover before a reel plays` is new under Reels. A reel stays black until its video starts instead of flashing its cover first. Starts off. Asked for in #740.
@@ -15,6 +16,9 @@ Every HushGram release, newest first.
 * `Don't reply on comment tap` is new under Comments, below `Back closes the comment photo`. Tapping a comment no longer opens the reply bar and the keyboard. Reply under the comment still does. Starts off. Asked for in #917.
 * `Translate comments automatically` is new under Comments. Comments Instagram offers to translate are translated as they show, one a second, as if you'd tapped See translation. `Languages to leave alone` keeps the ones you list as written. Starts off. Asked for in #920.
 * `Open comment GIFs full screen` is new under Comments. Tapping a GIF in a comment opens it full screen instead of starting a reply. Starts off. Asked for in #918.
+* `Favorite comment GIFs` is new under Comments. A comment GIF's menu can add it to your favorites, which stay on your phone. Starts off. Asked for in #931.
+* `Name on full screen GIFs` is new under Comments, below `Open comment GIFs full screen`. The GIF's name shows under it with a Copy name button. With `Favorite comment GIFs` on, there's a Favorite button too. Starts off. Asked for in #931.
+* `Zoom comment photos` is new under Comments. Tapping a photo in a comment opens it full screen, where you can pinch and double tap to zoom. Starts off. Asked for in #932.
 * `Reel buttons in a row` is new under Reels. The buttons beside a reel line up next to the author's name, counts under them, and still fade in clear mode. Starts off. Asked for in #904.
 * `Tap the middle to pause`, `Double tap to skip on stories` and `Previous and next story buttons` are new under Stories, below `Stop story side taps`. They need `Seek bar on stories`, and all start off. Asked for in #887.
 * `Keep the window playing with the screen off` is new under Playback. A reel or story in its small window keeps going when you turn the screen off, and the notification can pause or stop it. Starts off. Asked for in #497.
@@ -105,10 +109,12 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* With `Drop quality to keep playing` on, a video stuck loading before it ever plays now drops a quality after six seconds, and the next videos start at that lower quality for a while. Reported in #934.
 * A video paused by `Tap a feed video to pause it` or `Control the reel above comments` now shows a play icon in the middle, like the Reels tab's, until it plays again. Reported in #926.
 * HushGram no longer mistakes Instagram moving a reel's seek bar for its own move, one way the seek bar and its time could end up behind the tab bar after closing a reel's comments. Reported in #892.
 * With `Hide reels with few views` on, reels Instagram slips into the Reels tab one at a time, and the first reels the tab loads, are judged by your numbers too. Only the reel the tab opens on always stays. Reported in #921.
 * `Hide AI-labeled reels`, `Hide reels by caption words` and `Hide reels by sound` now catch the first reels the Reels tab loads and reels Instagram slips in one at a time. Only the reel the tab opens on stays.
+* When `Hide reels with few views` or another Reels filter empties what Instagram loaded, the Reels tab loads more instead of sitting on its loading screen. If nothing passes for a while, it lets a couple of those reels through. Reported in #921 and #934.
 * With `Hold the Friends tab to pick friends` on, the first reels the Friends tab loads are filtered too. Only the reel the tab opens on stays.
 * Back on a photo you opened from a comment now closes the photo and leaves the comments open, where it closed the comments under it. It's `Back closes the comment photo` under Comments. Starts on. Reported in #916.
 * With `Drop quality to keep playing` on, a video that dropped a quality now climbs back once your connection catches up, and new videos start at your quality again instead of staying low for two minutes. Reported in #761.

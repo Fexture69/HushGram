@@ -2548,6 +2548,10 @@ With a reel's comments open, tap the reel above them to pause or play it, or hol
 Put the sound button on the reel	وضع زر الصوت على Reel
 # context: Reels settings > summary of Put the sound button on the reel; feed videos are the videos in the home feed, which show the sound button in their bottom right corner (#928)
 With a reel's comments open, the sound button sits in the reel's bottom right corner, like on feed videos, instead of on top of the comments.	مع فتح تعليقات Reel، يكون زر الصوت في الزاوية اليمنى السفلية من Reel، كما في فيديوهات الموجز، بدلاً من أن يكون فوق التعليقات.
+# context: Reels settings, under Put the sound button on the reel; with a wide (landscape) reel's comments open, moves the comments sheet up so it starts right at the bottom of the video (#928)
+Move comments up to the reel	رفع التعليقات إلى Reel
+# context: Reels settings > summary of Move comments up to the reel; a landscape reel is a wide video, which leaves empty space between it and the comments (#928)
+With comments open on a landscape reel, the comments move up to meet the video, leaving no gap between them.	مع فتح التعليقات على Reel أفقي، ترتفع التعليقات لتلتقي بالفيديو دون أي فراغ بينهما.
 Words of your own at the top of Home, in place of Instagram's logo. Up to %1$d characters. Leave it blank to keep the logo.	كلماتك الخاصة في أعلى الصفحة الرئيسية، بدلاً من شعار Instagram. حتى %1$d حرفاً. اتركه فارغاً للإبقاء على الشعار.
 Words or phrases, with a comma or a new line between them. Capital letters don't matter, a hashtag works too, and an @name hides that account's posts.	كلمات أو عبارات، مفصولة بفاصلة أو سطر جديد. لا يهم حجم الأحرف، والهاشتاغ يعمل أيضاً، و@name يخفي منشورات ذلك الحساب.
 Write a message	اكتب رسالة
@@ -2831,6 +2835,32 @@ A reel stays black until its video starts, instead of showing its cover picture 
 # context: Settings entry > Material 3 switches, the row under Instagram settings page, and its summary; the handle is the round knob that slides (#923)
 Material 3 switches	مفاتيح Material 3
 Android's Material 3 switches on this page. They're outlined with a small handle when off, and filled with a bigger handle when on.	مفاتيح Material 3 من Android في هذه الصفحة. تظهر بإطار ومقبض صغير عند إيقافها، وممتلئة بمقبض أكبر عند تشغيلها.
+# context: Comments settings, after Send saved GIFs as GIFs, and its summary; Reply with a favorite GIF is the menu row this switch adds, said as on that row (#931)
+Favorite comment GIFs	صور GIF المفضلة من التعليقات
+A comment GIF's menu can add it to your favorites, and any comment's menu gets Reply with a favorite GIF.	يمكن لقائمة GIF في التعليق إضافته إلى مفضلتك، وتحصل قائمة أي تعليق على الرد باستخدام GIF مفضل.
+# context: a selected comment's menu rows: a GIF's Add to or Remove from favorite GIFs, and on any comment Reply with a favorite GIF, which opens the list of favorites (#931)
+Add to favorite GIFs	إضافة إلى صور GIF المفضلة
+Remove from favorite GIFs	إزالة من صور GIF المفضلة
+Reply with a favorite GIF	الرد باستخدام GIF مفضل
+# context: short messages after a GIF is added to or removed from the favorites, when 100 are kept already, and when the change failed (#931)
+Added to favorite GIFs	تمت الإضافة إلى صور GIF المفضلة
+Removed from favorite GIFs	تمت الإزالة من صور GIF المفضلة
+No room for more favorite GIFs	لا مكان لمزيد من صور GIF المفضلة
+Couldn't update favorite GIFs	تعذّر تحديث صور GIF المفضلة
+# context: the full screen list of favorite GIFs: its title, each row's Remove button, and the name a GIF with no name of its own shows (#931)
+Favorite GIFs	صور GIF المفضلة
+Remove	إزالة
+GIF	GIF
+# context: Comments settings, after Open comment GIFs full screen, and its summary; Copy name is the button under a full screen GIF that copies its name (#931)
+Name on full screen GIFs	الاسم على صور GIF بملء الشاشة
+A GIF you open full screen shows its name under it, with Copy name.	يظهر اسم GIF الذي تفتحه بملء الشاشة أسفله، مع نسخ الاسم.
+# context: buttons under a full screen comment GIF: copy its name, add it to the favorite GIFs, take it out of them (#931)
+Copy name	نسخ الاسم
+Favorite	إضافة إلى المفضلة
+Remove favorite	إزالة من المفضلة
+# context: Comments settings, after Name on full screen GIFs, and its summary; a photo someone put in their comment, opened full screen to pinch and zoom (#932)
+Zoom comment photos	تكبير صور التعليقات
+Tapping a photo in a comment opens it full screen, where you can zoom in.	النقر على صورة في تعليق يفتحها بملء الشاشة، حيث يمكنك تكبيرها.
 %1$d entries left out because they repeat or don't fit.	%1$d entries left out because they repeat or don't fit.
 %1$d overrides from a different Instagram version don't fit this one and were left out.	%1$d overrides from a different Instagram version don't fit this one and were left out.
 2x speed for videos in the feed	2x speed for videos in the feed

@@ -2692,9 +2692,10 @@ once-call Lapp/hushgram/extension/instagram/reels/ReelLinks;->sharedCommentOpene
 # first thing in the watch-and-comment manager's onBottomSheetHeightChanged, the one instance (I)V
 # method of the class whose tap answer logs a tap on the audio button (067K.FNO on 456's 386214574).
 # Left out, a tap on the reel above open comments closes them as before; twice or elsewhere, it isn't
-# the hook the patch wrote.
-start-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetMoved(Ljava/lang/Object;)V in instance (I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
-once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetMoved(Ljava/lang/Object;)V in instance (I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
+# the hook the patch wrote. It takes the sheet's top too, which Move comments up to the reel (#928)
+# measures the sheet against.
+start-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetMoved(Ljava/lang/Object;I)V in instance (I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
+once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetMoved(Ljava/lang/Object;I)V in instance (I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
 # Each answer of the manager's onBottomSheetSingleTapConfirmed (067K.FNb), the one method logging that
 # tap, goes through ReelAboveComments.tapped right before it's returned, at both of its returns. Left
 # out at one, a tap there closes the comments as before. ReelAboveCommentsHookTest checks every return
@@ -2707,8 +2708,15 @@ once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->touch(Land
 # Put the sound button on the reel (#928) hands the extension the manager right before the return of
 # its layout of the reel above the sheet, the one static method of the class taking the manager and
 # the sheet's height (0Cwz.A0T on 457), after Instagram has scaled the reel and put its sound button.
-# Left out, the button stays on top of the comments; anywhere but last, Instagram puts it back.
-once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->placeSoundButton(Ljava/lang/Object;)V in static (LX/*;I)V sites returns pooled class-holding partial_modal_sheet_audio_control_button_tapped
+# Left out, the button stays on top of the comments; anywhere but last, Instagram puts it back. Move
+# comments up to the reel waits there for the sheet to settle.
+once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->laidOut(Ljava/lang/Object;)V in static (LX/*;I)V sites returns pooled class-holding partial_modal_sheet_audio_control_button_tapped
+# Move comments up to the reel (#928) hands the extension the comments' bottom sheet first thing in
+# the manager's one static read of where a bottom sheet sits in the window (0Cwz.A0G on 457), which
+# its sheet callbacks call while the sheet opens. Left out, the comments stay where Instagram opens
+# them; twice or elsewhere, it isn't the hook the patch wrote.
+start-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetSeen(Ljava/lang/Object;)V in static (LX/*;)Ljava/lang/Integer; calling instance Landroid/view/View;->getLocationInWindow([I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
+once-call Lapp/hushgram/extension/instagram/reels/ReelAboveComments;->sheetSeen(Ljava/lang/Object;)V in static (LX/*;)Ljava/lang/Integer; calling instance Landroid/view/View;->getLocationInWindow([I)V pooled class-holding partial_modal_sheet_audio_control_button_tapped
 #
 # Open links in external browser asks the extension right after the in-app browser's own super
 # call, in onCreate and in onNewIntent. Both call the one redirect, so each rule is shared-call:
@@ -3335,6 +3343,14 @@ once-call Lapp/hushgram/extension/instagram/comment/CommentGifPick;->picked(Ljav
 once-call Lapp/hushgram/extension/instagram/comment/CommentPhotoBack;->opened(Ljava/lang/Object;Ljava/lang/Object;)V in instance (Landroid/app/Activity;*Lcom/instagram/common/typedurl/ImageUrl;*)V holding const:0x7f0e0730 const:0x7f0b19b5
 start-call Lapp/hushgram/extension/instagram/comment/CommentPhotoBack;->photoOver(Ljava/lang/Object;)Ljava/lang/Object; in instance ()Z holding LX/*;->onBackPressed()Z LX/*;->*(Landroidx/fragment/app/Fragment;LX/*;LX/*;)V LX/*;->*(LX/*;DJ)V
 once-call Lapp/hushgram/extension/instagram/comment/CommentPhotoBack;->photoOver(Ljava/lang/Object;)Ljava/lang/Object; in instance ()Z holding LX/*;->onBackPressed()Z LX/*;->*(Landroidx/fragment/app/Fragment;LX/*;LX/*;)V LX/*;->*(LX/*;DJ)V
+
+# Zoom comment photos (#932) asks CommentPhotoZoom first in the same photo viewer's open method
+# (0Txp.A01 on 457's 386314286), with its activity and the photo's ImageUrl, and returns when the
+# photo opened in HushGram's viewer. Left out, a comment's photo opens in Instagram's overlay with
+# no zoom; twice, elsewhere or later in the method, it isn't the hook the patch wrote.
+# CommentPhotoZoomPatchTest checks where it lands on each 457 build.
+start-call Lapp/hushgram/extension/instagram/comment/CommentPhotoZoom;->opening(Ljava/lang/Object;Ljava/lang/Object;)I in instance (Landroid/app/Activity;*Lcom/instagram/common/typedurl/ImageUrl;*)V holding const:0x7f0e0730 const:0x7f0b19b5
+once-call Lapp/hushgram/extension/instagram/comment/CommentPhotoZoom;->opening(Ljava/lang/Object;Ljava/lang/Object;)I in instance (Landroid/app/Activity;*Lcom/instagram/common/typedurl/ImageUrl;*)V holding const:0x7f0e0730 const:0x7f0b19b5
 
 # Open comment GIFs full screen (#918) and Don't reply on comment tap (#917) go in both comment rows'
 # single taps (0EcE and 0Ecb on 457's 386314341), which share their strings and shape and are told

@@ -258,7 +258,8 @@ public enum PatchFamily {
     COMMENT_COPY(FamilyNames.COMMENT_COPY, "commentCopy", null, Settings.COPY_COMMENTS, Settings.COPY_COMMENT_AUTHORS,
             Settings.COPY_COMMENTS_WITHOUT_MENTIONS, Settings.SELECT_TEXT),
     COMMENT_PHOTO(FamilyNames.COMMENT_PHOTO, "commentPhoto", null, Settings.SAVE_COMMENT_PHOTOS,
-            Settings.REPLY_WITH_COMMENT_GIFS, Settings.SHOW_COMMENT_GIF_NAMES, Settings.SEND_SAVED_GIFS),
+            Settings.REPLY_WITH_COMMENT_GIFS, Settings.SHOW_COMMENT_GIF_NAMES, Settings.SEND_SAVED_GIFS,
+            Settings.FAVORITE_COMMENT_GIFS),
     PROFILE_PICTURE(FamilyNames.PROFILE_PICTURE, "profilePicture", null, Settings.SAVE_PROFILE_PICTURES,
             Settings.VIEW_PROFILE_PICTURES, Settings.COPY_PROFILE_TEXT, Settings.PROFILE_EXTRAS_BUTTON,
             Settings.ABOUT_ACCOUNT_BUTTON, Settings.PROFILE_HISTORY, Settings.PROFILE_HISTORY_SAVE_PICTURES,
@@ -272,7 +273,9 @@ public enum PatchFamily {
     COMMENT_KEYBOARD(FamilyNames.COMMENT_KEYBOARD, "commentKeyboard", null, Settings.COMMENT_KEYBOARD_DOWN),
     COMMENT_PHOTO_BACK(FamilyNames.COMMENT_PHOTO_BACK, "commentPhotoBack", null, Settings.COMMENT_PHOTO_BACK),
     COMMENT_TAP_REPLY(FamilyNames.COMMENT_TAP_REPLY, "commentTapReply", null, Settings.COMMENT_TAP_NO_REPLY),
-    COMMENT_GIF_FULL_SCREEN(FamilyNames.COMMENT_GIF_FULL_SCREEN, "commentGifFullScreen", null, Settings.COMMENT_GIF_FULL_SCREEN),
+    COMMENT_GIF_FULL_SCREEN(FamilyNames.COMMENT_GIF_FULL_SCREEN, "commentGifFullScreen", null, Settings.COMMENT_GIF_FULL_SCREEN,
+            Settings.SHOW_FULL_SCREEN_GIF_NAMES),
+    COMMENT_PHOTO_ZOOM(FamilyNames.COMMENT_PHOTO_ZOOM, "commentPhotoZoom", null, Settings.ZOOM_COMMENT_PHOTOS),
     COMMENT_TRANSLATE(FamilyNames.COMMENT_TRANSLATE, "autoTranslateComments", null, Settings.AUTO_TRANSLATE_COMMENTS),
     COMMENT_GIFS(FamilyNames.COMMENT_GIFS, "commentGifs", null, Settings.HIDE_COMMENT_GIFS),
     COMMENT_SEARCH(FamilyNames.COMMENT_SEARCH, "commentSearch", null, Settings.COMMENT_SEARCH, Settings.COMMENT_KEEP_PLACE),
@@ -341,7 +344,7 @@ public enum PatchFamily {
     SAVED_STORY_RINGS(FamilyNames.SAVED_STORY_RINGS, "savedStoryRings", null, Settings.SAVED_STORY_RINGS),
     KEEP_REEL_SPEED(FamilyNames.KEEP_REEL_SPEED, "keepReelSpeed", null, Settings.KEEP_REEL_SPEED),
     REEL_ABOVE_COMMENTS(FamilyNames.REEL_ABOVE_COMMENTS, "reelAboveComments", null, Settings.REEL_ABOVE_COMMENTS,
-            Settings.SOUND_BUTTON_ON_REEL),
+            Settings.SOUND_BUTTON_ON_REEL, Settings.COMMENTS_UNDER_REEL),
     REEL_LINKS(FamilyNames.REEL_LINKS, "reelLinks", null, Settings.OPEN_REEL_LINKS_FIRST),
     REEL_SCREEN_SLEEP(FamilyNames.REEL_SCREEN_SLEEP, "reelScreenSleep", null, Settings.REEL_SCREEN_SLEEP),
     REEL_POST_TIME(FamilyNames.REEL_POST_TIME, "reelPostTime", null, Settings.SHOW_REEL_POST_TIME),
@@ -549,6 +552,23 @@ public enum PatchFamily {
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(COMMENT_PHOTO) && families.contains(COMMENT_COPY);
         return COMMENT_PHOTO.inBuild() && SettingsStatus.commentGifName() && commentAuthorInBuild();
+    }
+
+    /** Whether a test says this build keeps favorite comment GIFs, instead of asking {@link SettingsStatus}. */
+    @Nullable
+    static volatile Boolean commentGifFavoritesForTests;
+
+    /**
+     * Whether this build keeps favorite comment GIFs (#931). They're sent through the GIF reply's
+     * Reply and send and their rows and labels come from Copy username, so the switch isn't
+     * offered without both.
+     */
+    public static boolean commentGifFavoritesInBuild() {
+        Boolean forced = commentGifFavoritesForTests;
+        if (forced != null) return forced;
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(COMMENT_PHOTO) && families.contains(COMMENT_COPY);
+        return COMMENT_PHOTO.inBuild() && SettingsStatus.commentGifReply() && commentAuthorInBuild();
     }
 
     /** Whether a test says this build puts the caption at the top of reel comments, instead of asking {@link SettingsStatus}. */
@@ -953,6 +973,9 @@ public enum PatchFamily {
                 }
                 if (family == COMMENT_PHOTO && !commentGifPickInBuild()) {
                     lines.add("  Send saved GIFs as GIFs: not in this build (the GIF send or the comment box's gallery pick didn't match)");
+                }
+                if (family == COMMENT_PHOTO && !commentGifFavoritesInBuild()) {
+                    lines.add("  Favorite comment GIFs: not in this build (the comment screen's Reply or GIF send, or Copy username's row, didn't match)");
                 }
                 if (family == PROFILE_BANNERS && !profileLinksInBuild()) {
                     lines.add("  Hide links: not in this build (the profile header's links row didn't match)");

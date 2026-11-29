@@ -583,6 +583,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean commentPhotoZoom() {
+        return false;
+    }
+
     public static boolean autoTranslateComments() {
         return false;
     }

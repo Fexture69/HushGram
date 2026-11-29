@@ -2724,6 +2724,10 @@ With a reel's comments open, tap the reel above them to pause or play it, or hol
 Put the sound button on the reel	Ton-Taste aufs Reel setzen
 # context: Reels settings > summary of Put the sound button on the reel; feed videos are the videos in the home feed, which show the sound button in their bottom right corner (#928)
 With a reel's comments open, the sound button sits in the reel's bottom right corner, like on feed videos, instead of on top of the comments.	Sind die Kommentare eines Reels offen, sitzt die Ton-Taste unten rechts im Reel, wie bei Feed-Videos, statt über den Kommentaren.
+# context: Reels settings, under Put the sound button on the reel; with a wide (landscape) reel's comments open, moves the comments sheet up so it starts right at the bottom of the video (#928)
+Move comments up to the reel	Kommentare bis ans Reel schieben
+# context: Reels settings > summary of Move comments up to the reel; a landscape reel is a wide video, which leaves empty space between it and the comments (#928)
+With comments open on a landscape reel, the comments move up to meet the video, leaving no gap between them.	Sind die Kommentare eines Reels im Querformat offen, rücken die Kommentare bis an das Video heran, ohne Lücke dazwischen.
 # context: Reels settings: switch that keeps Instagram's "Locked at 2x speed" toast, and the one it shows when the lock ends, off a reel; the lock itself still works (#702, #552)
 Hide the speed lock message	Hinweis zur Geschwindigkeitssperre ausblenden
 # context: Summary of Hide the speed lock message (#702)
@@ -3294,6 +3298,32 @@ A reel stays black until its video starts, instead of showing its cover picture 
 # context: Settings entry > Material 3 switches, the row under Instagram settings page, and its summary; the handle is the round knob that slides (#923)
 Material 3 switches	Material-3-Schalter
 Android's Material 3 switches on this page. They're outlined with a small handle when off, and filled with a bigger handle when on.	Die Material-3-Schalter von Android auf dieser Seite. Aus haben sie einen Rahmen und einen kleinen Griff, an sind sie gefüllt und haben einen größeren Griff.
+# context: Comments settings, after Send saved GIFs as GIFs, and its summary; Reply with a favorite GIF is the menu row this switch adds, said as on that row (#931)
+Favorite comment GIFs	Kommentar-GIFs als Favoriten
+A comment GIF's menu can add it to your favorites, and any comment's menu gets Reply with a favorite GIF.	Das Menü eines Kommentar-GIFs kann es zu deinen Favoriten hinzufügen, und das Menü jedes Kommentars bekommt Mit einem Favoriten-GIF antworten.
+# context: a selected comment's menu rows: a GIF's Add to or Remove from favorite GIFs, and on any comment Reply with a favorite GIF, which opens the list of favorites (#931)
+Add to favorite GIFs	Zu den Favoriten-GIFs hinzufügen
+Remove from favorite GIFs	Aus den Favoriten-GIFs entfernen
+Reply with a favorite GIF	Mit einem Favoriten-GIF antworten
+# context: short messages after a GIF is added to or removed from the favorites, when 100 are kept already, and when the change failed (#931)
+Added to favorite GIFs	Zu den Favoriten-GIFs hinzugefügt
+Removed from favorite GIFs	Aus den Favoriten-GIFs entfernt
+No room for more favorite GIFs	Kein Platz für weitere Favoriten-GIFs
+Couldn't update favorite GIFs	Favoriten-GIFs konnten nicht aktualisiert werden
+# context: the full screen list of favorite GIFs: its title, each row's Remove button, and the name a GIF with no name of its own shows (#931)
+Favorite GIFs	Favoriten-GIFs
+Remove	Entfernen
+GIF	GIF
+# context: Comments settings, after Open comment GIFs full screen, and its summary; Copy name is the button under a full screen GIF that copies its name (#931)
+Name on full screen GIFs	Name bei Vollbild-GIFs
+A GIF you open full screen shows its name under it, with Copy name.	Ein GIF, das du im Vollbild öffnest, zeigt darunter seinen Namen, mit Namen kopieren.
+# context: buttons under a full screen comment GIF: copy its name, add it to the favorite GIFs, take it out of them (#931)
+Copy name	Namen kopieren
+Favorite	Favorit
+Remove favorite	Favorit entfernen
+# context: Comments settings, after Name on full screen GIFs, and its summary; a photo someone put in their comment, opened full screen to pinch and zoom (#932)
+Zoom comment photos	Kommentarfotos zoomen
+Tapping a photo in a comment opens it full screen, where you can zoom in.	Ein Tippen auf ein Foto in einem Kommentar öffnet es im Vollbild, wo du hineinzoomen kannst.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.
