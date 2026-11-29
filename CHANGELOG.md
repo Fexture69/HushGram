@@ -102,6 +102,7 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* A video paused by `Tap a feed video to pause it` or `Control the reel above comments` now shows a play icon in the middle, like the Reels tab's, until it plays again. Reported in #926.
 * HushGram no longer mistakes Instagram moving a reel's seek bar for its own move, one way the seek bar and its time could end up behind the tab bar after closing a reel's comments. Reported in #892.
 * With `Hide reels with few views` on, reels Instagram slips into the Reels tab one at a time, and the first reels the tab loads, are judged by your numbers too. Only the reel the tab opens on always stays. Reported in #921.
 * Back on a photo you opened from a comment now closes the photo and leaves the comments open, where it closed the comments under it. It's `Back closes the comment photo` under Comments. Starts on. Reported in #916.
@@ -177,6 +178,7 @@ Every HushGram release, newest first.
 * With `Backgrounds in the accent color` on in light mode, your chat list's rows and the band behind its search bar take your color's light shade instead of white, and so do Meta's menus and a chat's page. Reported in #187.
 * With `Glass in chats` on, the message bar's glass takes the color a chat theme gives the bar, as Instagram's own bar does. It stayed white in light mode and black in dark mode. Reported in #683.
 * With a crowded chat header, the `Mark as read button in chats` check mark stays on the bar beside More while there's a Seen to send. On narrow phones it moves into More, which gets a blue dot. Reported in #924.
+* `Always Home` under `Start tab` now also opens Home when Android closed Instagram in the background and you open it from its icon. It came back on Reels, and some phones close apps like that all the time. Reported in #929.
 
 ### Improvements
 
@@ -192,6 +194,7 @@ Every HushGram release, newest first.
 * In Morphe Manager, `Full resolution photos` now sits under Downloads, so the Feed group stays short. Its switches are still on the Feed settings page.
 * With `Explore without personalization` on, Explore no longer shows Instagram's message saying the suggestions aren't personalized each time it opens. Asked for in #311.
 * `Mark a chat seen when you reply` now counts more than typed text. Sending a GIF, a sticker, a photo or a voice message marks the chat seen too. Reactions still go by `Mark a chat seen when you react`. Asked for in #922.
+* `Start Home on Following` now opens Home on Following every time Instagram starts, even when you picked For you last time. A pick from the top of Home holds until Instagram closes. Asked for in #925.
 
 ## 0.0.22 (2026-11-22)
 
