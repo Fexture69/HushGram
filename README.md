@@ -24,7 +24,7 @@ HushGram is a set of [Morphe](https://morphe.software) patches for Instagram on 
 
 Most switches start off, so a freshly patched Instagram looks like Instagram until you turn something on. It's the Instagram member of a small family. [Hushfacebook](https://github.com/SysAdminDoc/Hushfacebook) does the same job for Facebook, and HushGram is built on its foundation.
 
-The latest release is on the [releases page](https://github.com/Fexture69/HushGram/releases/latest), with 208 patches (synced with [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus fork features). Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram).
+The latest release is on the [releases page](https://github.com/Fexture69/HushGram/releases/latest), with 212 patches. Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram). That's every patch from [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus two added here, and [What this fork adds to upstream](#what-this-fork-adds-to-upstream) lists exactly what differs.
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 
@@ -64,40 +64,31 @@ Morphe Manager signs the patched Instagram with a key it makes on your phone, an
 
 Back it up right after your first patch. In Morphe Manager open **Settings → System → Import & export → Signing key**, tap **Export** and keep the `Morphe.keystore` file somewhere private, since anyone who has it can sign an APK your phone will take as an update. On a new phone, import it before you patch anything. A different key means uninstalling the patched Instagram first, which deletes its data and signs you out. Morphe's own guide is [Backup and keystore](https://github.com/MorpheApp/morphe-manager/blob/main/docs/backup-and-keystore.md).
 
-## Highlights & Restored Features
+## What this fork adds to upstream
 
-This fork extends upstream [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) with restored developer tooling, enhanced privacy protections, and device-tailored performance:
+This fork is [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus the delta below. A daily workflow merges upstream in, so upstream patches arrive unchanged unless a row here says otherwise, and none of them has been dropped. The [patch catalog](#patches) is the full list; these are the entries that differ.
 
-- **Restored Developer Options & MetaConfig Overrides**:
-  - Long-press the Home tab icon to open Instagram's native internal **Developer Options** and MobileConfig panel.
-  - **MetaConfig Overrides Exchange**: Import, export, backup, and restore mobile configuration overrides (.json or pooled strings) via **HushGram settings > Developer > MetaConfig Overrides**.
-  - Restored Whitehat settings, network tracing, and internal diagnostics tools without requiring debug Meta credentials.
-- **Enhanced Ghost Mode Protections**:
-  - Block likes, replies and posts in Ghost mode: Prevents accidental interactions while Ghost mode is active (holds back post likes, reel likes, double-tap likes, comments, story replies, new posts, and link shares) with an on-screen toast.
-  - Mark a story seen when you like or reply: Automatically marks a story as seen only when you intentionally react or reply, keeping other views anonymous.
-- **Direct Messages & Inbox Enhancements**:
-  - Primary and General tabs: Enables Instagram's professional Primary and General inbox tabs on personal accounts.
-  - Chat groups: File conversations into custom groups accessible via a long press on Messages.
-  - Copy links from chat buttons: Copy target links directly from automated account chat action buttons.
-- **Media Quality & Content Preservation**:
-  - Keep HDR on video uploads: Preserves 10-bit HLG HDR dynamic range on Android 13+ video uploads instead of compressing to SDR.
-  - Keep HDR on photo uploads: Keeps Ultra HDR gain maps intact on Android 14+ photo posts.
-  - Select all in Your activity: Batch-select photos and videos across activity grids to quickly manage likes, interactions, and archive items.
-- **Interface & Aesthetic Customization**:
-  - Full glass tab bar styling with custom tint colors (including Material You wallpaper colors and AMOLED black).
-  - Liquid glass look with Search embedded in the animated floating pill.
-  - High-DPI icon rendering so enlarged tab bar icons remain crisp and sharp.
-## Samsung Galaxy S24+ (Exynos 2400) Performance & Lightweight Profile
+### Patches added here
 
-HushGram includes specialized performance, battery, and lightweight enhancements tailored for the **Samsung Galaxy S24+** (Exynos 2400 / AMD Xclipse 940 GPU / 120Hz LTPO Dynamic AMOLED 2X):
+| Patch | Category | What it does |
+|---|---|---|
+| **Open developer options** | Settings | Adds a **Developer** category to HushGram settings and lets a long press on the Home tab open Instagram's own developer options and MetaConfig panel. The category carries the override exchange: **Open MetaConfig overrides**, **Export overrides**, **Allow importing overrides** with **Import overrides** and **Restore previous overrides**, and **Discard saved overrides**. An import takes a HushGram export or Instagram's own overrides file, saves the overrides you had so **Restore previous overrides** can bring them back, and reports the entries that don't fit this Instagram version instead of writing them. It opens Instagram's Whitehat settings, whose switch trusts the certificates installed on your phone for 24 hours so you can read the app's traffic, and it can show HushGram's names in place of MetaConfig's numbers, importing an Instagram `id_name_mapping.json` or a HushGram text list. Starts off. Turn it on in HushGram settings > Developer. |
+| **Spoof device** | Settings | Makes Instagram see a Pixel 11 Pro XL or a Galaxy S26 Ultra, unlocking HDR video downloads and other features Instagram limits to its own phones, and adds their developer options. The choice reaches Phone layout on big screens too, so a spoofed model keeps the hinge and screen shape it claims. Restart Instagram after changing it. Starts off. |
 
-- **120Hz LTPO Smooth Scrolling**: Sets both `preferredDisplayModeId` and `preferredRefreshRate = 120Hz` to prevent Samsung One UI from capping the app at 60Hz during feed navigation.
-- **AMD Xclipse 940 GPU & Surface Optimization**: Prioritizes SurfaceView hardware display composer overlays where possible and stabilizes display timing on AMD Xclipse 940.
-- **Exynos 2400 Battery Protection**: Suppresses 1–2 minute background heartbeat wakeups and 5-minute analytics upload alarms to keep Cortex-X4 prime cores in low-power deep sleep.
-- **Worker Thread Background Priority**: Demotes background worker tasks to Android THREAD_PRIORITY_BACKGROUND to prevent CPU thread contention.
-- **Pure 64-bit ARMv9 APK Slimming**: Use `scripts/optimize-s24-arm64.ps1` to strip redundant 32-bit `armeabi-v7a`, `x86`, and `x86_64` native binaries, shaving 40–50 MB off the APK.
+### Upstream patches changed here
 
-See the [Samsung Galaxy S24+ Exynos Optimization Guide](docs/s24-plus-exynos-optimization.md) for full details.
+| Patch | Change |
+|---|---|
+| **Read messages without the seen receipt** | Also clears the sent and reply seen receipts, so answering or liking a message doesn't hand back the read receipt you were hiding. |
+| **Phone layout on big screens** | The foldable hinge check accepts the spoofed device's `hasSystemFeature`, so a spoofed model keeps the layout it claims. |
+| **Hide live reels** | Its switch sits under **Ads** here instead of **Reels**. |
+
+### Features behind those patches
+
+- **Ghost mode**: Block likes, replies and posts while it's on, so post likes, reel likes, double-tap likes, comments, story replies, new posts and link shares are held back with an on-screen toast. And mark a story seen only when you like or reply, leaving every other view anonymous.
+- **Inbox**: Primary and General tabs on personal accounts, chat groups from a long press on Messages, and copyable links from automated account chat buttons.
+- **Media quality**: 10-bit HLG HDR kept on Android 13+ video uploads, Ultra HDR gain maps kept on Android 14+ photo posts, and Select all across the grids in Your activity.
+- **Interface**: glass tab bar styling with custom tint colours (Material You wallpaper colours and AMOLED black included), the liquid glass look with Search in the floating pill, and high-DPI tab icons that stay crisp when enlarged.
 
 ## Patches
 
@@ -362,6 +353,7 @@ A few rows to know about:
 - **Instagram settings page**, under that, draws the HushGram settings the way Instagram draws its own: plain rows with no cards, gray section names and Instagram's round switch. It goes dark or light along with Instagram and wins over both looks above while it's on. It starts off.
 - **Settings page logo** and **Settings page name**, below those, change the top of this page. Show Instagram's icon or a picture you pick in place of HushGram's logo, and a name of your own (up to 24 characters) in place of HushGram. **Reset the settings page header** puts both back.
 - **Date in backup file names**, under Settings backup, adds the current date and time to the suggested export name. It starts off.
+- **Developer**, in the App group, appears once you picked Open developer options. It holds the switch for Instagram's developer options on a long press of Home, **Open MetaConfig overrides**, the override import and restore rows, **Open Whitehat settings**, and the mapping that shows HushGram's names in place of MetaConfig's numbers.
 - **Pause and diagnostics** copies a quick report or saves the full one to Download/Morphe. Links, IDs, cookies and sign-in tokens are left out, but read it over for other private text before you share it. A source build also shows an `hg1:` build identity under Version in About and in the report.
 
 If Instagram crashes within a minute of starting three times in a row, HushGram pauses itself and the status card says why. Turn it back on once you've patched again or left out the patch at fault. A crash in that first minute is kept, so the full report you save under Pause and diagnostics shows what crashed and which patches were on.
@@ -492,6 +484,8 @@ The tables cover Arabic, German, Spanish, Indonesian, Italian, Korean, Brazilian
 | [SysAdminDoc/hushfeed](https://github.com/SysAdminDoc/hushfeed), [tiktok-patches-for-morphe](https://github.com/icysymmetra/tiktok-patches-for-morphe), [Morphe](https://github.com/MorpheApp) and [ReVanced](https://gitlab.com/ReVanced/revanced-patches) | Where Hushfacebook's foundation came from: the patcher, the patch template and the shared library. |
 
 The patches themselves, and the Instagram side of the ported features, were written here. Every source file says where it came from in its header, and [provenance.json](provenance.json) maps each file to the project and commit it came from, with its licence. [docs/sources.md](docs/sources.md) covers the other Instagram patch sources and what each one does, and its ledger, [sources/instagram-sources.json](sources/instagram-sources.json), pins each source's licence.
+
+Upstream [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) is merged in by the daily workflow, and `scripts/resolve-sync-conflicts.py` settles the files that always collide there. `Open developer options` and `Spoof device` are the two patches written for this fork, and the rows under [What this fork adds to upstream](#what-this-fork-adds-to-upstream) are the only places its patches differ.
 
 The emoji packs in `Emoji pack` aren't part of HushGram. Each one downloads from its maker when you pick it, and HushGram checks it against the exact file before using it. [Twemoji](https://github.com/mozilla/twemoji-colr) is Twitter's art under CC BY 4.0, made into a font by Mozilla. [OpenMoji](https://github.com/hfg-gmuend/openmoji) is CC BY-SA 4.0 and [Blobmoji](https://github.com/C1710/blobmoji) is Apache 2.0.
 
