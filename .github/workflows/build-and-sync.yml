@@ -50,6 +50,7 @@ jobs:
     if: github.event_name != 'push' || (!contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[ci skip]'))
     name: Sync, Build & Release
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -84,6 +85,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
           if [ "$CURRENT_BRANCH" = "HEAD" ]; then
             CURRENT_BRANCH="${{ (github.event_name == 'workflow_dispatch' && inputs.target_branch != '' && inputs.target_branch != 'current') && inputs.target_branch || github.ref_name }}"
@@ -106,7 +108,16 @@ jobs:
 
           echo "Configuring upstream remote..."
           git remote add upstream https://github.com/SysAdminDoc/HushGram.git || git remote set-url upstream https://github.com/SysAdminDoc/HushGram.git
-          git fetch upstream main
+          # A transient network failure must not fail the whole build, but it also must not be
+          # read as "already up to date": retry once, then warn and build without the sync.
+          if ! git fetch upstream main; then
+            echo "First upstream fetch failed; retrying in 15s..."
+            sleep 15
+            if ! git fetch upstream main; then
+              echo "::warning::Could not fetch upstream/main; building from the current $CURRENT_BRANCH without syncing."
+              exit 0
+            fi
+          fi
 
           BEHIND_COUNT=$(git rev-list --count HEAD..upstream/main)
           echo "Commits behind upstream on $CURRENT_BRANCH: $BEHIND_COUNT"
@@ -116,10 +127,21 @@ jobs:
             if ! git merge upstream/main --no-edit -m "chore(sync): sync with upstream/main [skip ci]"; then
               echo "Merge encountered conflicts. Invoking automated conflict resolver..."
               if python3 -u scripts/resolve-sync-conflicts.py; then
+                REMAINING=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+                if [ -n "$REMAINING" ]; then
+                  echo "::error::The resolver reported success but left unmerged paths: $REMAINING"
+                  git merge --abort
+                  exit 1
+                fi
+                git add -A
                 git commit -m "chore(sync): sync with upstream/main and auto-resolve sync conflicts [skip ci]"
                 echo "All conflicts resolved and committed successfully."
                 echo "Pushing merged changes to origin/$CURRENT_BRANCH..."
-                git push origin "$CURRENT_BRANCH" || (git fetch origin "$CURRENT_BRANCH" && git merge --no-edit "origin/$CURRENT_BRANCH" && git push origin "$CURRENT_BRANCH")
+                if ! git push origin "$CURRENT_BRANCH"; then
+                  git fetch origin "$CURRENT_BRANCH"
+                  git merge --no-edit "origin/$CURRENT_BRANCH"
+                  git push origin "$CURRENT_BRANCH"
+                fi
                 echo "Successfully synced with upstream!"
               else
                 REMAINING=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
@@ -142,7 +164,11 @@ jobs:
                 git commit --amend --no-edit
               fi
               echo "Pushing merged changes to origin/$CURRENT_BRANCH..."
-              git push origin "$CURRENT_BRANCH" || (git fetch origin "$CURRENT_BRANCH" && git merge --no-edit "origin/$CURRENT_BRANCH" && git push origin "$CURRENT_BRANCH")
+              if ! git push origin "$CURRENT_BRANCH"; then
+                git fetch origin "$CURRENT_BRANCH"
+                git merge --no-edit "origin/$CURRENT_BRANCH"
+                git push origin "$CURRENT_BRANCH"
+              fi
               echo "Successfully synced with upstream!"
             fi
           else
@@ -216,6 +242,9 @@ jobs:
           VER="${BASE_VER}.${{ github.run_number }}"
           echo "VERSION=$VER" >> $GITHUB_OUTPUT
           echo "Detected version: $VER (base: $BASE_VER)"
+          # The sync step may have advanced HEAD past github.sha, so the release notes name what
+          # was actually built.
+          echo "RELEASE_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
           python3 - "$VER" <<'EOF'
           from pathlib import Path
@@ -271,6 +300,7 @@ jobs:
       - name: Record the release in the index, README and bug form
         if: (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true))
         run: |
+          set -euo pipefail
           git checkout -- gradle.properties patches-list.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -296,7 +326,10 @@ jobs:
             if ! git push origin "HEAD:${BRANCH}"; then
               git fetch origin "$BRANCH"
               git merge --no-edit "origin/${BRANCH}" || (git reset --hard "origin/${BRANCH}" && python3 scripts/update-bundle-manifest.py --repo "${{ github.repository }}" --tag "$TAG" --version "${{ steps.version.outputs.VERSION }}" && python3 scripts/update-release-facts.py --repo "${{ github.repository }}" --tag "$TAG" --version "${{ steps.version.outputs.VERSION }}" && git add patches-bundle.json README.md .github/ISSUE_TEMPLATE/bug_report.yml && git commit -m "chore(release): record ${TAG} in the index, README and bug form [skip ci]")
-              git push origin "HEAD:${BRANCH}"
+              if ! git push origin "HEAD:${BRANCH}"; then
+                echo "::error::Could not push the release index commit to ${BRANCH} even after merging origin/${BRANCH}."
+                exit 1
+              fi
             fi
           fi
 
@@ -309,13 +342,13 @@ jobs:
           body: |
             ## HushGram Patches Bundle v${{ steps.version.outputs.VERSION }}
             
-            Automated build from commit `${{ github.sha }}` (${{ github.ref_name }}).
+            Automated build from commit `${{ env.RELEASE_SHA }}` (${{ github.ref_name }}).
 
             ### Features included:
             - **Developer Options Unlocked:** Full MetaConfig flags editor & settings menu.
             - **Custom Overrides:** Import, export, reset, and restore custom MetaConfig overrides.
             - **Mapping File Support:** Import custom flag name mappings (`id_name_mapping.json` / text format).
-            - **Instagram 453 & 454 Support:** Fixed MetaConfig label reflection for newer Instagram builds.
+            - **Pinned Instagram Build:** Checked against Instagram 457.0.0.55.73.
             - **Latest Upstream Sync:** Automatically merged upstream fixes and features.
 
             ### Assets:
