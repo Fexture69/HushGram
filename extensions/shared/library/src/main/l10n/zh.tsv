@@ -2139,6 +2139,10 @@ Black settings page	黑色设置页面
 Black rows and dialogs, with HushGram's name at the top.	黑色的列和对话框，顶端显示 HushGram 名称。
 Light settings page	浅色设置页面
 White rows and dialogs, with HushGram's name at the top. Takes the place of Black settings page while it's on.	白色的列和对话框，顶端显示 HushGram 名称。开启时取代黑色设置页面。
+# context: Settings entry page, under Light settings page; HushGram's settings page turns white or dark as Instagram's own dark mode is (#930)
+Settings page follows dark mode	设置页面跟随深色模式
+# context: summary of Settings page follows dark mode; Light settings page is the switch right above it, same words as that key (#930)
+White while Instagram is light and dark while it's dark. Takes the place of Light settings page while it's on.	Instagram 为浅色时显示白色，为深色时显示深色。开启时会取代浅色设置页面.
 Mark as read	标示为已读
 Nothing to mark as read	没有可标示为已读的内容
 Mark as read button in chats	聊天中的“标示为已读”按钮
@@ -2719,6 +2723,10 @@ The message Instagram shows at the bottom of the screen once you block someone d
 Control the reel above comments	控制评论上方的 Reel
 # context: Summary of Control the reel above comments (#665)
 With a reel's comments open, tap the reel above them to pause or play it, or hold it to play at 2x. The comments stay open.	Reel 的评论打开时，点一下上方的 Reel 即可暂停或播放，长按则以 2 倍速播放。评论会保持打开.
+# context: Reels settings, under Control the reel above comments; moves Instagram's round sound (mute) button from the top of the comments sheet onto the reel above it (#928)
+Put the sound button on the reel	将声音按钮放在 Reel 上
+# context: Reels settings > summary of Put the sound button on the reel; feed videos are the videos in the home feed, which show the sound button in their bottom right corner (#928)
+With a reel's comments open, the sound button sits in the reel's bottom right corner, like on feed videos, instead of on top of the comments.	Reel 的评论打开时，声音按钮会像动态首页视频一样位于 Reel 的右下角，而不是在评论上方.
 # context: Reels settings: switch that keeps Instagram's "Locked at 2x speed" toast, and the one it shows when the lock ends, off a reel; the lock itself still works (#702, #552)
 Hide the speed lock message	隐藏速度锁定消息
 # context: Summary of Hide the speed lock message (#702)

@@ -2136,6 +2136,10 @@ Black settings page	Schwarze Einstellungsseite
 Black rows and dialogs, with HushGram's name at the top.	Schwarze Zeilen und Dialoge, mit dem Namen HushGram oben.
 Light settings page	Helle Einstellungsseite
 White rows and dialogs, with HushGram's name at the top. Takes the place of Black settings page while it's on.	Weiße Zeilen und Dialoge, mit dem Namen HushGram oben. Ersetzt die Schwarze Einstellungsseite, solange sie an ist.
+# context: Settings entry page, under Light settings page; HushGram's settings page turns white or dark as Instagram's own dark mode is (#930)
+Settings page follows dark mode	Einstellungsseite folgt dem dunklen Modus
+# context: summary of Settings page follows dark mode; Light settings page is the switch right above it, same words as that key (#930)
+White while Instagram is light and dark while it's dark. Takes the place of Light settings page while it's on.	Weiß, solange Instagram hell ist, und dunkel, solange es dunkel ist. Ersetzt die Helle Einstellungsseite, solange sie an ist.
 Mark as read	Als gelesen markieren
 Nothing to mark as read	Nichts als gelesen zu markieren
 Mark as read button in chats	Als-gelesen-Taste in Chats
@@ -2716,6 +2720,10 @@ The message Instagram shows at the bottom of the screen once you block someone d
 Control the reel above comments	Reel über den Kommentaren steuern
 # context: Summary of Control the reel above comments (#665)
 With a reel's comments open, tap the reel above them to pause or play it, or hold it to play at 2x. The comments stay open.	Sind die Kommentare eines Reels offen, tippe auf das Reel darüber, um es anzuhalten oder abzuspielen, oder halte es gedrückt, um es mit 2x abzuspielen. Die Kommentare bleiben offen.
+# context: Reels settings, under Control the reel above comments; moves Instagram's round sound (mute) button from the top of the comments sheet onto the reel above it (#928)
+Put the sound button on the reel	Ton-Taste aufs Reel setzen
+# context: Reels settings > summary of Put the sound button on the reel; feed videos are the videos in the home feed, which show the sound button in their bottom right corner (#928)
+With a reel's comments open, the sound button sits in the reel's bottom right corner, like on feed videos, instead of on top of the comments.	Sind die Kommentare eines Reels offen, sitzt die Ton-Taste unten rechts im Reel, wie bei Feed-Videos, statt über den Kommentaren.
 # context: Reels settings: switch that keeps Instagram's "Locked at 2x speed" toast, and the one it shows when the lock ends, off a reel; the lock itself still works (#702, #552)
 Hide the speed lock message	Hinweis zur Geschwindigkeitssperre ausblenden
 # context: Summary of Hide the speed lock message (#702)
