@@ -8,7 +8,6 @@ on:
     branches:
       - main
       - dev
-      - perf/s24-plus-exynos
       - hi
       - Hi
     paths-ignore:
@@ -28,7 +27,6 @@ on:
           - Hi
           - hi
           - main
-          - perf/s24-plus-exynos
         default: current
       sync_upstream:
         description: 'Sync with upstream repository before building'
