@@ -84,8 +84,8 @@ internal val WRITER_STUBS = linkedMapOf(
 
 /** How the typed put reads a parameter ID's type code. The type stub reads it the same way. */
 internal sealed interface TypeDecoder {
-    /** 449: a public static (J)I call. */
-    data class Call(val method: String) : TypeDecoder
+    /** A public static decoder call; 457 also passes the ID shift as its second argument. */
+    data class Call(val method: String, val shift: Int? = null) : TypeDecoder
 
     /** 450: the ID shifted right [shift] bits and masked with [mask], in the put itself. */
     data class Bits(val shift: Int, val mask: Int) : TypeDecoder
@@ -155,13 +155,36 @@ internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWri
     if (updateCalls.size != OVERRIDE_VALUES.size) writerRefuse("typed put has unexpected override calls")
     if (putCode.any { it.reference()?.name in FORBIDDEN_WRITES }) writerRefuse("typed put reaches a bulk or string import")
     val calls = putCode.filter { it.opcode == Opcode.INVOKE_STATIC }.mapNotNull { it.reference() }
-        .filter { it.parameterTypes.map(Any::toString) == listOf("J") && it.returnType == "I" }
+        .filter {
+            val parameters = it.parameterTypes.map(Any::toString)
+            (parameters == listOf("J") || parameters == listOf("J", "I")) && it.returnType == "I"
+        }
         .distinctBy(Any::toString)
     val (decoder, site) = if (calls.isNotEmpty()) {
         val call = calls.only("override type decoder")
         publicStatic(call)
-        TypeDecoder.Call(call.toString()) to callSite(putCode, call)
-    } else inlineDecoder(put, putCode, updates)
+        val site = callSite(putCode, call)
+        val shift = if (call.parameterTypes.size == 2) {
+            val invoke = putCode[site.next - 2]
+            val args = invoke.arguments()
+            val shiftRegister = args.getOrNull(2) ?: writerRefuse("override type decoder doesn't read one parameter ID")
+            val constant = putCode.getOrNull(site.next - 3)
+            if (constant?.opcode !in setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16) ||
+                (constant as? OneRegisterInstruction)?.registerA != shiftRegister ||
+                (constant as? NarrowLiteralInstruction)?.narrowLiteral != 48) {
+                writerRefuse("override type decoder has an unsupported shift")
+            }
+            48
+        } else null
+        TypeDecoder.Call(call.toString(), shift) to site
+    } else {
+        val idPairs = putCode.filter { instruction ->
+            instruction.reference()?.name == "updateOverrideForParam"
+        }.map { instruction -> instruction.arguments().drop(1).take(2) }.distinct()
+        val id = idPairs.singleOrNull()?.takeIf { it.size == 2 }
+            ?: writerRefuse("typed put doesn't use one parameter ID")
+        inlineDecoder(put, putCode, updates, id)
+    }
     val dispatch = put.requireDispatch(putCode, site, updates)
 
     // The interface declares what the store calls, plus the remove its reset calls.
@@ -238,7 +261,12 @@ internal fun BytecodePatchContext.findOverrideWriter(model: String): OverrideWri
 private fun callSite(code: List<Instruction>, decoder: MethodReference): DecodeSite {
     val call = code.indices.filter { code[it].opcode == Opcode.INVOKE_STATIC && code[it].reference()?.toString() == decoder.toString() }
         .only("override type decoder call")
-    val id = code[call].arguments()
+    val args = code[call].arguments()
+    val id = when {
+        args.size == 2 && decoder.parameterTypes.map(Any::toString) == listOf("J") -> args
+        args.size == 3 && decoder.parameterTypes.map(Any::toString) == listOf("J", "I") -> args.take(2)
+        else -> writerRefuse("override type decoder doesn't read one parameter ID")
+    }
     if (id.size != 2 || id[1] != id[0] + 1) writerRefuse("override type decoder doesn't read one parameter ID")
     val result = (code.getOrNull(call + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT } as? OneRegisterInstruction)?.registerA
         ?: writerRefuse("typed put doesn't keep the decoder's code")
@@ -249,6 +277,7 @@ private sealed interface InlineSym {
     val isWide: Boolean get() = false
     data class Narrow(val value: Int) : InlineSym
     data class Wide(val value: Long) : InlineSym { override val isWide get() = true }
+    data class Id(val idRoot: Int) : InlineSym { override val isWide get() = true }
     data class PreMask(val idRoot: Int, val mask: Long) : InlineSym { override val isWide get() = true }
     data class LeftShifted(val idRoot: Int, val shift: Int) : InlineSym { override val isWide get() = true }
     data class Shifted(val idRoot: Int, val shift: Int, val mask: Long?) : InlineSym { override val isWide get() = true }
@@ -262,7 +291,12 @@ private data class InlineCandidate(val shift: Int, val mask: Long, val site: Dec
  * or reordered constants, `move-wide` aliases, 2addr/3addr shifts & masks, pre-shift or post-cut
  * masks, and left+unsigned-right bitfield extraction.
  */
-private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<String, String>): Pair<TypeDecoder, DecodeSite> {
+private fun inlineDecoder(
+    method: Method,
+    code: List<Instruction>,
+    updates: Map<String, String>,
+    id: List<Int>,
+): Pair<TypeDecoder, DecodeSite> {
     if (code.isEmpty()) writerRefuse("expected one override type decoder, found 0")
     val addresses = IntArray(code.size + 1)
     code.forEachIndexed { i, instruction -> addresses[i + 1] = addresses[i] + instruction.codeUnits }
@@ -303,7 +337,7 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
     }
 
     val candidates = linkedMapOf<Int, InlineCandidate>()
-    enqueue(0, FlowState(emptyMap(), emptyMap()))
+    enqueue(0, FlowState(mapOf(id[0] to InlineSym.Id(id[0])), emptyMap()))
     var steps = 0
     while (pending.isNotEmpty() && ++steps <= 20_000) {
         val at = pending.removeFirst()
@@ -346,7 +380,7 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
                 val sh = (syms[shReg] as? InlineSym.Narrow)?.value
                 val root = idRootOf(src)
                 clearReg(syms, aliases, dst, true)
-                if (sh != null && sh in 1..63 && syms[src] == null) {
+                if (sh != null && sh in 1..63 && (syms[src] == null || syms[src] is InlineSym.Id)) {
                     syms[dst] = InlineSym.LeftShifted(root, sh)
                 }
             }
@@ -360,11 +394,12 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
                 val srcSym = syms[src]
                 val srcRoot = idRootOf(src)
                 clearReg(syms, aliases, dst, true)
-                if (sh != null && sh in 1..63) {
+                if (sh != null && sh in 0..63) {
                     when (srcSym) {
                         is InlineSym.PreMask -> if (isUnsigned || srcSym.mask >= 0L) {
                             syms[dst] = InlineSym.Shifted(srcSym.idRoot, sh, srcSym.mask ushr sh)
                         }
+                        is InlineSym.Id -> syms[dst] = InlineSym.Shifted(srcSym.idRoot, sh, null)
                         is InlineSym.LeftShifted -> if (isUnsigned && sh > srcSym.shift) {
                             val bits = 64 - sh
                             val mask = if (bits >= 63) Long.MAX_VALUE else (1L shl bits) - 1L
@@ -386,7 +421,7 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
                 fun combine(sym: InlineSym?, symRoot: Int, wReg: Int, wSym: InlineSym?): InlineSym? {
                     if (wSym !is InlineSym.Wide) return null
                     if (sym is InlineSym.Shifted && sym.mask == null) return InlineSym.Shifted(sym.idRoot, sym.shift, wSym.value)
-                    if (sym == null && wReg != dst) return InlineSym.PreMask(symRoot, wSym.value)
+                    if ((sym == null || sym is InlineSym.Id) && wReg != dst) return InlineSym.PreMask(symRoot, wSym.value)
                     return null
                 }
                 val res = combine(s1, root1, r2, s2) ?: if (r1 != r2) combine(s2, root2, r1, s1) else null
@@ -402,6 +437,10 @@ private fun inlineDecoder(method: Method, code: List<Instruction>, updates: Map<
                     } else {
                         syms[op.registerA] = InlineSym.Cut(s.idRoot, s.shift)
                     }
+                } else if (s is InlineSym.Id) {
+                    syms[op.registerA] = InlineSym.Cut(s.idRoot, 0)
+                } else if (s is InlineSym.PreMask && s.mask in 0..Int.MAX_VALUE.toLong()) {
+                    candidates[at + 1] = InlineCandidate(0, s.mask, DecodeSite(listOf(s.idRoot, s.idRoot + 1), op.registerA, at + 1))
                 }
             }
             Opcode.AND_INT_LIT8, Opcode.AND_INT_LIT16 -> {
@@ -628,35 +667,77 @@ private fun BytecodePatchContext.storeFactory(store: String, model: String, base
     factory.requireStraight(code, delegateIndex + 1, tableIndex, delegateResult)
     val tableResult = (code.getOrNull(tableIndex + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT } as? OneRegisterInstruction)
         ?.registerA ?: writerRefuse("store factory doesn't keep the table")
-    val kept = findStoredTableField(code, tableIndex + 2, tableResult, store, tableGetter.substringAfter(')'))
+    val kept = findStoredTableFields(code, tableIndex + 2, tableResult, store, tableGetter.substringAfter(')'))
         ?: writerRefuse("store factory doesn't keep the table")
-    if (putCode.none { it.opcode == Opcode.IGET_OBJECT && (it as ReferenceInstruction).reference.toString() == kept.toString() }) {
+    if (kept.any { field -> putCode.none { it.opcode == Opcode.IGET_OBJECT &&
+            (it as ReferenceInstruction).reference.toString() == field.toString() } }) {
         writerRefuse("typed put reads another table")
     }
     return delegate
 }
 
-/** Follows straight-line instructions from [start] while [tableResult] is intact to find the `store` field it's kept in. */
-private fun findStoredTableField(code: List<Instruction>, start: Int, tableResult: Int, store: String, table: String): FieldReference? {
-    val tracked = mutableSetOf(tableResult)
+/** Follows straight-line instructions from [start] while [tableResult] is intact to find the store field chain holding [table]. */
+private fun findStoredTableFields(code: List<Instruction>, start: Int, tableResult: Int, store: String, table: String): List<FieldReference>? {
+    val tracked = mutableMapOf(tableResult to table)
+    val allocations = mutableMapOf<Int, String>()
+    val path = mutableListOf<FieldReference>()
     val leaving = setOf(Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_OBJECT, Opcode.RETURN_WIDE, Opcode.THROW)
+    for (instruction in code.take(start)) {
+        when (instruction.opcode) {
+            Opcode.NEW_INSTANCE -> {
+                val register = (instruction as OneRegisterInstruction).registerA
+                allocations.remove(register)
+                allocations[register] = ((instruction as ReferenceInstruction).reference as TypeReference).type
+            }
+            Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16 -> {
+                val move = instruction as TwoRegisterInstruction
+                val value = allocations[move.registerB]
+                allocations.remove(move.registerA)
+                if (value != null) allocations[move.registerA] = value
+            }
+            else -> if (instruction.opcode.setsRegister()) {
+                val written = (instruction as OneRegisterInstruction).registerA
+                allocations.remove(written)
+                if (instruction.opcode.setsWideRegister()) allocations.remove(written + 1)
+            }
+        }
+    }
     for (index in start until code.size) {
         val instruction = code[index]
         if (instruction is OffsetInstruction || instruction.opcode in leaving) break
         if (instruction.opcode == Opcode.IPUT_OBJECT) {
-            val source = (instruction as TwoRegisterInstruction).registerA
+            val registers = instruction as TwoRegisterInstruction
+            val source = registers.registerA
+            val destination = registers.registerB
             val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
-            if (source in tracked && field?.definingClass == store && field.type == table) return field
+            val sourceType = tracked[source]
+            if (field != null && field.type == sourceType && allocations[destination] == field.definingClass) {
+                path += field
+                if (field.definingClass == store) return path
+                tracked[destination] = field.definingClass
+            }
         } else if (instruction.opcode == Opcode.MOVE_OBJECT || instruction.opcode == Opcode.MOVE_OBJECT_FROM16 || instruction.opcode == Opcode.MOVE_OBJECT_16) {
             val move = instruction as TwoRegisterInstruction
+            val valueType = tracked[move.registerB]
+            val allocatedType = allocations[move.registerB]
             tracked.remove(move.registerA)
-            if (move.registerB in tracked) tracked += move.registerA
+            allocations.remove(move.registerA)
+            if (valueType != null) tracked[move.registerA] = valueType
+            if (allocatedType != null) allocations[move.registerA] = allocatedType
+        } else if (instruction.opcode == Opcode.NEW_INSTANCE) {
+            val register = (instruction as OneRegisterInstruction).registerA
+            val type = ((instruction as ReferenceInstruction).reference as TypeReference).type
+            tracked.remove(register)
+            allocations[register] = type
         } else if (instruction.opcode.setsRegister()) {
             val written = (instruction as OneRegisterInstruction).registerA
             tracked.remove(written)
-            if (instruction.opcode.setsWideRegister()) tracked.remove(written + 1)
+            allocations.remove(written)
+            if (instruction.opcode.setsWideRegister()) {
+                tracked.remove(written + 1)
+                allocations.remove(written + 1)
+            }
         }
-        if (tracked.isEmpty()) break
     }
     return null
 }
@@ -719,7 +800,12 @@ private fun writerBodies(writer: OverrideWriter, model: String): List<Pair<Int, 
         "setOverrideStringNative" to (1 to setter("p0, p1, p2, p3", writer.updates.getValue("Ljava/lang/String;"))),
         "removeOverrideNative" to (1 to setter("p0, p1, p2", writer.remove)),
         "getOverrideTypeNative" to (1 to when (val decoder = writer.decoder) {
-            is TypeDecoder.Call -> listOf("invoke-static { p0, p1 }, ${decoder.method}", "move-result v0", "return v0")
+            is TypeDecoder.Call -> listOfNotNull(
+                decoder.shift?.let { "const/16 v0, $it" },
+                if (decoder.shift == null) "invoke-static { p0, p1 }, ${decoder.method}"
+                else "invoke-static { p0, p1, v0 }, ${decoder.method}",
+                "move-result v0", "return v0",
+            )
             is TypeDecoder.Bits -> listOf(
                 "const v0, ${decoder.shift}", "ushr-long p0, p0, v0", "long-to-int p0, p0",
                 "const v0, ${decoder.mask}", "and-int/2addr v0, p0", "return v0",
