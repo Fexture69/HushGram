@@ -109,6 +109,7 @@ Every HushGram release, newest first.
 
 ### Bug Fixes
 
+* With `Start reels with sound` on, a reel sent to the small window keeps its sound. It used to go quiet there as the reel left the screen. Found while working on #497.
 * With `Drop quality to keep playing` on, a video stuck loading before it ever plays now drops a quality after six seconds, and the next videos start at that lower quality for a while. Reported in #934.
 * A video paused by `Tap a feed video to pause it` or `Control the reel above comments` now shows a play icon in the middle, like the Reels tab's, until it plays again. Reported in #926.
 * HushGram no longer mistakes Instagram moving a reel's seek bar for its own move, one way the seek bar and its time could end up behind the tab bar after closing a reel's comments. Reported in #892.
@@ -206,6 +207,8 @@ Every HushGram release, newest first.
 * With `Explore without personalization` on, Explore no longer shows Instagram's message saying the suggestions aren't personalized each time it opens. Asked for in #311.
 * `Mark a chat seen when you reply` now counts more than typed text. Sending a GIF, a sticker, a photo or a voice message marks the chat seen too. Reactions still go by `Mark a chat seen when you react`. Asked for in #922.
 * `Start Home on Following` now opens Home on Following every time Instagram starts, even when you picked For you last time. A pick from the top of Home holds until Instagram closes. Asked for in #925.
+* With `Burn-in guard` dimming a reel's buttons, the heart that pops up when you double tap the reel now shows at full brightness, so a like you didn't mean is easy to spot. The buttons around it stay dimmed. It needs the `Change the like animation` patch, which is in the default selection. Asked for in #937.
+* Patching takes less memory and finishes a little faster. Patches that only look through Instagram's code no longer make an editable copy of every method they read, so a patcher that's short on memory is less likely to run out.
 
 ## 0.0.22 (2026-11-22)
 
