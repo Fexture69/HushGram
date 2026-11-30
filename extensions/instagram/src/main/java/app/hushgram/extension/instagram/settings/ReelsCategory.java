@@ -265,6 +265,9 @@ final class ReelsCategory {
                     L10n.t("Takes away the number under the Share button beside a reel. The button stays.")));
             reels.add(toggle(context, Settings.HIDE_REEL_SAVE_COUNT, L10n.t("Hide save counts on reels"),
                     L10n.t("Takes away the number under the Save button beside a reel. The button stays.")));
+            reels.add(toggle(context, Settings.SHOW_REEL_VIEW_COUNT, L10n.t("Show view counts on reels"),
+                    L10n.t("Shows how many times a reel was played, under its comment count. Instagram sends that "
+                            + "number with only some reels, so the rest show none.")));
             reels.add(toggle(context, Settings.HIDE_REEL_PAUSE_ICON, L10n.t("Hide the pause icon on reels"),
                     L10n.t("A paused reel shows just its frame, without the big pause icon and the sound button over "
                             + "it. Tap the reel to play it again.")));
@@ -383,6 +386,9 @@ final class ReelsCategory {
             reels.add(toggle(context, Settings.OPEN_REEL_LINKS_FIRST, L10n.t("Open reel links on that reel"),
                     L10n.t("A reel link opens on the reel it points to. Instagram doesn't play another reel "
                             + "it kept on your phone while that one loads.")));
+            reels.add(toggle(context, Settings.HIDE_LINK_SHARER, L10n.t("Hide who shared a link"),
+                    L10n.t("A reel someone sent you as a link opens without the card naming them with a Follow "
+                            + "button. Instagram isn't asked who shared it.")));
         }
         if (build.contains(PatchFamily.REEL_SCREEN_SLEEP)) {
             reels.add(toggle(context, Settings.REEL_SCREEN_SLEEP, L10n.t("Let the screen sleep when a reel stops"),

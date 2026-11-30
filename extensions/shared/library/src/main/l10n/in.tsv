@@ -864,9 +864,9 @@ Tapping a comment no longer opens the reply bar and the keyboard. Reply under th
 # context: Comments: the switch that makes a tap on a GIF or sticker inside a comment open it full screen, zoomable, instead of starting a reply (#918)
 Open comment GIFs full screen	Buka GIF komentar dalam layar penuh
 Tapping a GIF in a comment opens it full screen instead of starting a reply.	Mengetuk GIF di komentar membukanya dalam layar penuh, bukan memulai balasan.
-# context: Comments: the switch that translates comments as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment, use Instagram's label for it in your language
+# context: Comments: the switch that translates comments and post captions as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment or a caption, use Instagram's label for it in your language
 Translate comments automatically	Terjemahkan komentar otomatis
-Comments Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	Komentar yang ditawarkan Instagram untuk diterjemahkan langsung diterjemahkan saat muncul, seolah kamu mengetuk Lihat Terjemahan, satu per detik.
+Comments and post captions Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	Komentar dan keterangan postingan yang ditawarkan Instagram untuk diterjemahkan langsung diterjemahkan saat muncul, seolah kamu mengetuk Lihat Terjemahan, satu per detik.
 # context: Comments > Translate comments automatically: the row listing languages whose comments stay as written, its dialog and its summary; %1$s is a list of language names, %2$s the pieces typed that aren't a language (#920)
 Languages to leave alone	Bahasa yang tidak diterjemahkan
 Language codes or names, with a comma or a new line between them, like en, Hindi or Español. Comments in these stay as written. Leave it empty to translate every language.	Kode atau nama bahasa, dipisah koma atau baris baru, misalnya en, Hindi atau Español. Komentar dalam bahasa ini tetap seperti ditulis. Kosongkan untuk menerjemahkan semua bahasa.
@@ -884,6 +884,9 @@ Hides the rewind cards, which bring back old highlights, from the row of stories
 # context: Stories > title and summary of Hide lives in the Stories tray (#886), the switch that takes accounts live right now out of the row of stories at the top of Home; use the word Instagram shows for a live broadcast in this language
 Hide lives in the Stories tray	Sembunyikan siaran langsung di baris cerita
 Takes accounts that are live right now out of the row of stories at the top of Home. Pull down on Home to refresh after changing it.	Menghapus akun yang sedang siaran langsung dari baris cerita di atas Beranda. Tarik Beranda ke bawah untuk menyegarkan setelah mengubahnya.
+# context: Stories > title and summary of Hide stories you've watched (#940), the switch that takes accounts whose stories you've all watched out of the row of stories at the top of Home; reuse this table's names for View stories anonymously and Gray out stories you've watched
+Hide stories you've watched	Sembunyikan cerita yang sudah ditonton
+Takes an account out of the row of stories at the top of Home once you've watched all its stories, so the row and the stories it opens show only what's new. With View stories anonymously on, turn on Gray out stories you've watched too. Pull down on Home to refresh after changing it.	Menghapus akun dari baris cerita di atas Beranda setelah Anda menonton semua ceritanya, jadi baris itu dan cerita yang dibukanya hanya menampilkan yang baru. Jika Lihat cerita secara anonim aktif, aktifkan juga Abu-abukan cerita yang sudah ditonton. Tarik Beranda ke bawah untuk menyegarkan setelah mengubahnya.
 A double tap on a comment doesn't like it. Starts off, so comments keep double tap to like until you turn this on.	Ketuk dua kali pada komentar tidak menyukainya. Awalnya nonaktif, jadi komentar tetap bisa disukai dengan ketuk dua kali sampai Anda menyalakannya.
 On messages	Pada pesan
 A double tap on a message in a chat doesn't react to it. Starts off. A long press still shows the reactions.	Ketuk dua kali pada pesan di obrolan tidak memberi reaksi. Mulai dalam keadaan mati. Tekan lama tetap menampilkan reaksi.
@@ -1410,6 +1413,14 @@ Hide share counts on reels	Sembunyikan jumlah bagikan di reel
 Takes away the number under the Share button beside a reel. The button stays.	Menghapus angka di bawah tombol Bagikan di samping reel. Tombolnya tetap ada.
 Hide save counts on reels	Sembunyikan jumlah simpan di reel
 Takes away the number under the Save button beside a reel. The button stays.	Menghapus angka di bawah tombol Simpan di samping reel. Tombolnya tetap ada.
+# context: switch in HushGram settings > Reels, under Hide save counts on reels (#936). It shows how many times a reel was played, under the number of comments in the column of buttons beside the reel.
+Show view counts on reels	Tampilkan jumlah tayangan di reel
+# context: the summary under Show view counts on reels; the comment count is the number under the Comment button beside a reel
+Shows how many times a reel was played, under its comment count. Instagram sends that number with only some reels, so the rest show none.	Menampilkan berapa kali reel diputar, di bawah jumlah komentarnya. Instagram hanya mengirim angka itu bersama sebagian reel, jadi sisanya tidak menampilkan apa pun.
+# context: what a screen reader says for the view count under a reel's comments, one view; %1$s is the number
+%1$s view	%1$s tayangan
+# context: the same for any other number of views (the other plural form); %1$s is the number
+%1$s views	%1$s tayangan
 Hide the pause icon on reels	Sembunyikan ikon jeda di reel
 A paused reel shows just its frame, without the big pause icon and the sound button over it. Tap the reel to play it again.	Reel yang dijeda hanya menampilkan gambarnya, tanpa ikon jeda besar dan tombol suara di atasnya. Ketuk reel untuk memutarnya lagi.
 Keep clear mode on	Tetap aktifkan mode bersih
@@ -2679,6 +2690,10 @@ Removed @%s from the list	@%s dihapus dari daftar
 # context: switch in HushGram settings > Reels; a reel link opened from outside Instagram plays the linked reel first instead of a reel Instagram kept on the phone (#606)
 Open reel links on that reel	Buka tautan reel di reel itu
 A reel link opens on the reel it points to. Instagram doesn't play another reel it kept on your phone while that one loads.	Tautan reel membuka reel yang dituju. Instagram tidak memutar reel lain yang disimpan di ponselmu selama reel itu dimuat.
+# context: switch in HushGram settings > Reels, right under Open reel links on that reel (#935). A reel link someone shared carries who sent it, and Instagram shows a card with their name and a Follow button over the reel. This hides that card.
+Hide who shared a link	Sembunyikan siapa yang membagikan tautan
+# context: the summary under Hide who shared a link; Follow is the name of Instagram's own button in this language
+A reel someone sent you as a link opens without the card naming them with a Follow button. Instagram isn't asked who shared it.	Reel yang dikirim seseorang kepadamu sebagai tautan terbuka tanpa kartu berisi namanya dan tombol Ikuti. Instagram tidak ditanya siapa yang membagikannya.
 # context: switch in HushGram settings > Reels; Instagram keeps the screen on the whole time its Reels viewer is open, and this lets a paused reel follow the phone's own screen timeout (#777)
 Let the screen sleep when a reel stops	Biarkan layar mati saat reel berhenti
 Instagram keeps the screen on while Reels is open. With this on, a paused reel lets your phone's screen timeout run, and a playing one keeps it on.	Instagram membuat layar tetap menyala selama Reels terbuka. Jika ini aktif, reel yang dijeda membiarkan batas waktu layar ponselmu berjalan, dan reel yang diputar membuat layar tetap menyala.
@@ -3324,6 +3339,14 @@ Remove favorite	Hapus favorit
 # context: Comments settings, after Name on full screen GIFs, and its summary; a photo someone put in their comment, opened full screen to pinch and zoom (#932)
 Zoom comment photos	Perbesar foto komentar
 Tapping a photo in a comment opens it full screen, where you can zoom in.	Mengetuk foto di komentar membukanya dalam layar penuh, tempat foto bisa diperbesar.
+# context: Pause page, the list of fixes that stay on while HushGram is paused; this one sends Instagram's requests for Google Play services to microG-RE, a stand-in app for them (#748)
+the microG-RE route	pengalihan ke microG-RE
+# context: Set when you patched, the GmsCore support row's title and its summary, which says whether the microG-RE app is installed and turned on (#748)
+Google services go through microG-RE	Layanan Google lewat microG-RE
+Push notifications and Instagram's other requests for Google Play services go to microG-RE, which is installed and turned on.	Notifikasi push dan permintaan Instagram lainnya ke layanan Google Play dikirim ke microG-RE, yang sudah terpasang dan aktif.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	Notifikasi push dan permintaan Instagram lainnya ke layanan Google Play dikirim ke microG-RE. Aplikasi itu dinonaktifkan, jadi notifikasi push mungkin tidak masuk sampai Anda mengaktifkannya lagi.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	Notifikasi push dan permintaan Instagram lainnya ke layanan Google Play dikirim ke microG-RE. Aplikasi itu belum terpasang, jadi notifikasi push mungkin tidak masuk sampai Anda memasangnya.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE.	Notifikasi push dan permintaan Instagram lainnya ke layanan Google Play dikirim ke microG-RE.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

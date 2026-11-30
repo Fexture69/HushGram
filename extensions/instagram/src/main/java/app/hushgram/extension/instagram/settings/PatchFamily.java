@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import app.hushgram.extension.instagram.misc.MicroG;
 import app.hushgram.extension.instagram.misc.ScreenReport;
 import app.hushgram.extension.instagram.misc.VersionCode;
 import app.hushgram.extension.shared.L10n;
@@ -49,6 +50,7 @@ public enum PatchFamily {
             Settings.REMOVE_BUILD_EXPIRED_POPUP),
     RESTORE_TRUST(FamilyNames.RESTORE_TRUST, "restoreTrust", "the re-signed build fix"),
     WITHOUT_PLAY_SERVICES(FamilyNames.WITHOUT_PLAY_SERVICES, "withoutPlayServices", "the Play services crash fix"),
+    GMS_CORE_SUPPORT(FamilyNames.GMS_CORE_SUPPORT, "gmsCoreSupport", "the microG-RE route"),
     REMOVE_AD_ID(FamilyNames.REMOVE_AD_ID, "removeAdId", "the removed advertising ID permissions"),
     REEL_WATCH_HISTORY(FamilyNames.REEL_WATCH_HISTORY, "reelWatchHistory", null,
             Settings.DONT_SEND_REEL_WATCH_HISTORY),
@@ -148,7 +150,8 @@ public enum PatchFamily {
     SENT_FOLLOW_REQUESTS(FamilyNames.SENT_FOLLOW_REQUESTS, "sentRequests", null, Settings.SENT_FOLLOW_REQUESTS),
     SAVE_TRAY(FamilyNames.SAVE_TRAY, "saveTray", null, Settings.SKIP_COLLECTIONS_TRAY),
     STORIES_TRAY(FamilyNames.STORIES_TRAY, "storiesTray", null, Settings.HIDE_SUGGESTED_STORIES,
-            Settings.HIDE_STORY_REWINDS, Settings.HIDE_STORY_RECAPS, Settings.HIDE_TRAY_LIVE, Settings.STOP_LOADING_STORIES,
+            Settings.HIDE_STORY_REWINDS, Settings.HIDE_STORY_RECAPS, Settings.HIDE_TRAY_LIVE, Settings.HIDE_WATCHED_STORIES,
+            Settings.STOP_LOADING_STORIES,
             Settings.HIDE_STORIES_TRAY, Settings.KEEP_TRAY_IN_FEED, Settings.HIDE_MUSIC_CARD, Settings.HIDE_STORY_SUGGESTIONS,
             Settings.HIDE_ADD_YOURS_CARDS, Settings.FILTER_TRAY_BY_BADGE),
     STORY_RING(FamilyNames.STORY_RING, "storyRingSize", null, Settings.STORY_RING, Settings.HIDE_OTHER_STORY_RINGS),
@@ -310,7 +313,7 @@ public enum PatchFamily {
             Settings.REEL_BUTTONS_IN_A_ROW,
             Settings.HIDE_REEL_SAVE_BUTTON, Settings.HIDE_REEL_LIKE_COUNT, Settings.HIDE_REEL_COMMENT_COUNT,
             Settings.HIDE_REEL_REPOST_COUNT, Settings.HIDE_REEL_SHARE_COUNT, Settings.HIDE_REEL_SAVE_COUNT,
-            Settings.HIDE_REEL_PAUSE_ICON, Settings.HIDE_REEL_AUTHOR_PHOTO, Settings.KEEP_REEL_CLEAR_MODE, Settings.QUIET_REEL_CLEAR_MODE,
+            Settings.SHOW_REEL_VIEW_COUNT, Settings.HIDE_REEL_PAUSE_ICON, Settings.HIDE_REEL_AUTHOR_PHOTO, Settings.KEEP_REEL_CLEAR_MODE, Settings.QUIET_REEL_CLEAR_MODE,
             Settings.CLEAR_MODE_SEEK_BAR, Settings.PINCH_CLEAR_MODE, Settings.HIDE_CLEAR_MODE_EXIT_BUTTON,
             Settings.SHOW_REELS_FRIENDS_TAB, Settings.PICK_FRIENDS_TAB),
     KEEP_REELS_TOP_BAR(FamilyNames.KEEP_REELS_TOP_BAR, "keepReelsTopBar", null, Settings.KEEP_REELS_TOP_BAR),
@@ -345,7 +348,7 @@ public enum PatchFamily {
     KEEP_REEL_SPEED(FamilyNames.KEEP_REEL_SPEED, "keepReelSpeed", null, Settings.KEEP_REEL_SPEED),
     REEL_ABOVE_COMMENTS(FamilyNames.REEL_ABOVE_COMMENTS, "reelAboveComments", null, Settings.REEL_ABOVE_COMMENTS,
             Settings.SOUND_BUTTON_ON_REEL, Settings.COMMENTS_UNDER_REEL),
-    REEL_LINKS(FamilyNames.REEL_LINKS, "reelLinks", null, Settings.OPEN_REEL_LINKS_FIRST),
+    REEL_LINKS(FamilyNames.REEL_LINKS, "reelLinks", null, Settings.OPEN_REEL_LINKS_FIRST, Settings.HIDE_LINK_SHARER),
     REEL_SCREEN_SLEEP(FamilyNames.REEL_SCREEN_SLEEP, "reelScreenSleep", null, Settings.REEL_SCREEN_SLEEP),
     REEL_POST_TIME(FamilyNames.REEL_POST_TIME, "reelPostTime", null, Settings.SHOW_REEL_POST_TIME),
     REEL_SEEK_BAR(FamilyNames.REEL_SEEK_BAR, "reelSeekBar", null, Settings.REEL_SEEK_BAR, Settings.REEL_SEEK_THUMB, Settings.BIG_REEL_SEEK_BAR,
@@ -994,6 +997,7 @@ public enum PatchFamily {
                     lines.add("  Import flag names: not in this build (Instagram's MetaConfig list didn't match)");
                 }
                 if (family == VERSION_CODE) lines.add("  " + VersionCode.reportLine());
+                if (family == GMS_CORE_SUPPORT) lines.add("  " + MicroG.reportLine());
                 if (family == SANITIZE_SHARING_LINKS || family == TRANSLATED_START) {
                     try {
                         String encoded = (String) SettingsStatus.class.getMethod(family.statusMethod + "Coverage").invoke(null);

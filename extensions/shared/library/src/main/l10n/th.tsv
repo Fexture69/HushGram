@@ -857,9 +857,9 @@ Tapping a comment no longer opens the reply bar and the keyboard. Reply under th
 # context: Comments: the switch that makes a tap on a GIF or sticker inside a comment open it full screen, zoomable, instead of starting a reply (#918)
 Open comment GIFs full screen	เปิด GIF ในความคิดเห็นแบบเต็มจอ
 Tapping a GIF in a comment opens it full screen instead of starting a reply.	การแตะ GIF ในความคิดเห็นจะเปิดแบบเต็มจอ แทนที่จะเริ่มตอบกลับ
-# context: Comments: the switch that translates comments as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment, use Instagram's label for it in your language
+# context: Comments: the switch that translates comments and post captions as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment or a caption, use Instagram's label for it in your language
 Translate comments automatically	แปลความคิดเห็นอัตโนมัติ
-Comments Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	ความคิดเห็นที่ Instagram เสนอให้แปลจะถูกแปลเมื่อแสดงขึ้น เหมือนคุณแตะดูคำแปล ทีละหนึ่งรายการต่อวินาที
+Comments and post captions Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	ความคิดเห็นและคำบรรยายโพสต์ที่ Instagram เสนอให้แปล จะถูกแปลเมื่อแสดงขึ้น เหมือนคุณแตะดูคำแปล ทีละหนึ่งรายการต่อวินาที
 # context: Comments > Translate comments automatically: the row listing languages whose comments stay as written, its dialog and its summary; %1$s is a list of language names, %2$s the pieces typed that aren't a language (#920)
 Languages to leave alone	ภาษาที่ไม่ต้องแปล
 Language codes or names, with a comma or a new line between them, like en, Hindi or Español. Comments in these stay as written. Leave it empty to translate every language.	รหัสภาษาหรือชื่อภาษา คั่นด้วยเครื่องหมายจุลภาคหรือขึ้นบรรทัดใหม่ เช่น en, Hindi หรือ Español ความคิดเห็นในภาษาเหล่านี้จะคงไว้ตามที่เขียน เว้นว่างไว้เพื่อแปลทุกภาษา
@@ -877,6 +877,9 @@ Hides the rewind cards, which bring back old highlights, from the row of stories
 # context: Stories > title and summary of Hide lives in the Stories tray (#886), the switch that takes accounts live right now out of the row of stories at the top of Home; use the word Instagram shows for a live broadcast in this language
 Hide lives in the Stories tray	ซ่อนไลฟ์ในแถวสตอรี่
 Takes accounts that are live right now out of the row of stories at the top of Home. Pull down on Home to refresh after changing it.	นำบัญชีที่กำลังไลฟ์อยู่ออกจากแถวสตอรี่ที่ด้านบนของหน้าหลัก ดึงหน้าหลักลงเพื่อรีเฟรชหลังเปลี่ยนการตั้งค่านี้
+# context: Stories > title and summary of Hide stories you've watched (#940), the switch that takes accounts whose stories you've all watched out of the row of stories at the top of Home; reuse this table's names for View stories anonymously and Gray out stories you've watched
+Hide stories you've watched	ซ่อนสตอรี่ที่คุณดูแล้ว
+Takes an account out of the row of stories at the top of Home once you've watched all its stories, so the row and the stories it opens show only what's new. With View stories anonymously on, turn on Gray out stories you've watched too. Pull down on Home to refresh after changing it.	นำบัญชีออกจากแถวสตอรี่ที่ด้านบนของหน้าหลักเมื่อคุณดูสตอรี่ทั้งหมดของบัญชีนั้นแล้ว แถวสตอรี่และสตอรี่ที่เปิดจากแถวจึงแสดงเฉพาะสตอรี่ใหม่ หากเปิด "ดูสตอรี่แบบไม่เปิดเผยตัวตน" อยู่ ให้เปิด "แสดงสตอรี่ที่คุณดูแล้วเป็นสีเทา" ด้วย ดึงหน้าหลักลงเพื่อรีเฟรชหลังเปลี่ยนการตั้งค่านี้
 A double tap on a comment doesn't like it. Starts off, so comments keep double tap to like until you turn this on.	การแตะสองครั้งที่ความคิดเห็นจะไม่เป็นการกดถูกใจ เริ่มต้นปิดใช้งานอยู่ ดังนั้นความคิดเห็นจะยังคงแตะสองครั้งเพื่อกดถูกใจได้จนกว่าคุณจะเปิดใช้ตัวเลือกนี้
 On messages	บนข้อความ
 A double tap on a message in a chat doesn't react to it. Starts off. A long press still shows the reactions.	การแตะสองครั้งที่ข้อความในแชทจะไม่เป็นการแสดงความรู้สึก เริ่มต้นปิดใช้งานอยู่ ทั้งนี้การกดค้างจะยังคงแสดงความรู้สึกตามปกติ
@@ -1399,6 +1402,14 @@ Hide share counts on reels	ซ่อนจำนวนแชร์ในรี�
 Takes away the number under the Share button beside a reel. The button stays.	นำตัวเลขใต้ปุ่มแชร์ข้างรีลส์ออก ปุ่มยังอยู่
 Hide save counts on reels	ซ่อนจำนวนบันทึกในรีลส์
 Takes away the number under the Save button beside a reel. The button stays.	นำตัวเลขใต้ปุ่มบันทึกข้างรีลส์ออก ปุ่มยังอยู่
+# context: switch in HushGram settings > Reels, under Hide save counts on reels (#936). It shows how many times a reel was played, under the number of comments in the column of buttons beside the reel.
+Show view counts on reels	แสดงยอดดูในรีลส์
+# context: the summary under Show view counts on reels; the comment count is the number under the Comment button beside a reel
+Shows how many times a reel was played, under its comment count. Instagram sends that number with only some reels, so the rest show none.	แสดงจำนวนครั้งที่รีลส์ถูกเล่นใต้จำนวนความคิดเห็น Instagram ส่งตัวเลขนี้มากับรีลส์บางรายการเท่านั้น รายการอื่นจึงไม่แสดง
+# context: what a screen reader says for the view count under a reel's comments, one view; %1$s is the number
+%1$s view	ยอดดู %1$s ครั้ง
+# context: the same for any other number of views (the other plural form); %1$s is the number
+%1$s views	ยอดดู %1$s ครั้ง
 Hide the pause icon on reels	ซ่อนไอคอนหยุดชั่วคราวในรีลส์
 A paused reel shows just its frame, without the big pause icon and the sound button over it. Tap the reel to play it again.	รีลส์ที่หยุดไว้จะแสดงแค่ภาพ ไม่มีไอคอนหยุดชั่วคราวขนาดใหญ่และปุ่มเสียงทับอยู่ แตะรีลส์เพื่อเล่นต่อ
 Keep clear mode on	เปิดโหมดล้างหน้าจอค้างไว้
@@ -2676,6 +2687,10 @@ Removed @%s from the list	ลบ @%s ออกจากรายการแล�
 # context: switch in HushGram settings > Reels; a reel link opened from outside Instagram plays the linked reel first instead of a reel Instagram kept on the phone (#606)
 Open reel links on that reel	เปิดลิงก์รีลส์ที่รีลส์นั้น
 A reel link opens on the reel it points to. Instagram doesn't play another reel it kept on your phone while that one loads.	ลิงก์รีลส์จะเปิดรีลส์ที่ลิงก์ชี้ไป Instagram จะไม่เล่นรีลส์อื่นที่เก็บไว้ในโทรศัพท์ของคุณระหว่างที่รีลส์นั้นกำลังโหลด
+# context: switch in HushGram settings > Reels, right under Open reel links on that reel (#935). A reel link someone shared carries who sent it, and Instagram shows a card with their name and a Follow button over the reel. This hides that card.
+Hide who shared a link	ซ่อนผู้ที่แชร์ลิงก์
+# context: the summary under Hide who shared a link; Follow is the name of Instagram's own button in this language
+A reel someone sent you as a link opens without the card naming them with a Follow button. Instagram isn't asked who shared it.	รีลส์ที่มีคนส่งให้คุณเป็นลิงก์จะเปิดโดยไม่มีการ์ดที่แสดงชื่อของเขาพร้อมปุ่มติดตาม Instagram จะไม่ถูกถามว่าใครแชร์
 # context: switch in HushGram settings > Reels; Instagram keeps the screen on the whole time its Reels viewer is open, and this lets a paused reel follow the phone's own screen timeout (#777)
 Let the screen sleep when a reel stops	ให้หน้าจอดับเมื่อรีลส์หยุด
 Instagram keeps the screen on while Reels is open. With this on, a paused reel lets your phone's screen timeout run, and a playing one keeps it on.	Instagram เปิดหน้าจอค้างไว้ตลอดที่ Reels เปิดอยู่ เมื่อเปิดตัวเลือกนี้ รีลส์ที่หยุดชั่วคราวจะปล่อยให้การปิดหน้าจออัตโนมัติของโทรศัพท์ทำงาน และรีลส์ที่กำลังเล่นจะเปิดหน้าจอค้างไว้
@@ -3321,6 +3336,14 @@ Remove favorite	นำออกจากรายการโปรด
 # context: Comments settings, after Name on full screen GIFs, and its summary; a photo someone put in their comment, opened full screen to pinch and zoom (#932)
 Zoom comment photos	ซูมรูปภาพในความคิดเห็น
 Tapping a photo in a comment opens it full screen, where you can zoom in.	การแตะรูปภาพในความคิดเห็นจะเปิดแบบเต็มจอ ซึ่งคุณซูมเข้าได้
+# context: Pause page, the list of fixes that stay on while HushGram is paused; this one sends Instagram's requests for Google Play services to microG-RE, a stand-in app for them (#748)
+the microG-RE route	การส่งต่อไปยัง microG-RE
+# context: Set when you patched, the GmsCore support row's title and its summary, which says whether the microG-RE app is installed and turned on (#748)
+Google services go through microG-RE	บริการของ Google ผ่าน microG-RE
+Push notifications and Instagram's other requests for Google Play services go to microG-RE, which is installed and turned on.	การแจ้งเตือนแบบพุชและคำขออื่นๆ ที่ Instagram ส่งถึงบริการ Google Play จะไปที่ microG-RE ซึ่งติดตั้งและเปิดอยู่แล้ว
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	การแจ้งเตือนแบบพุชและคำขออื่นๆ ที่ Instagram ส่งถึงบริการ Google Play จะไปที่ microG-RE แต่ microG-RE ปิดอยู่ จึงอาจไม่ได้รับการแจ้งเตือนแบบพุชจนกว่าคุณจะเปิดอีกครั้ง
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	การแจ้งเตือนแบบพุชและคำขออื่นๆ ที่ Instagram ส่งถึงบริการ Google Play จะไปที่ microG-RE แต่ยังไม่ได้ติดตั้ง microG-RE จึงอาจไม่ได้รับการแจ้งเตือนแบบพุชจนกว่าคุณจะติดตั้ง
+Push notifications and Instagram's other requests for Google Play services go to microG-RE.	การแจ้งเตือนแบบพุชและคำขออื่นๆ ที่ Instagram ส่งถึงบริการ Google Play จะไปที่ microG-RE
 %1$d entries left out because they repeat or don't fit.	%1$d entries left out because they repeat or don't fit.
 %1$d overrides from a different Instagram version don't fit this one and were left out.	%1$d overrides from a different Instagram version don't fit this one and were left out.
 2x speed for videos in the feed	2x speed for videos in the feed

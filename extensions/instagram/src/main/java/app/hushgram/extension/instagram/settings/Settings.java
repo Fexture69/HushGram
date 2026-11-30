@@ -1849,6 +1849,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_tray_live", FALSE);
 
     /**
+     * Accounts whose stories you've all watched, left out of the stories tray at the top of Home and
+     * the story viewer it opens ({@link app.hushgram.extension.instagram.stories.WatchedStories},
+     * #940). Off to start. Read each time the tray hands out its reels.
+     */
+    public static final BooleanSetting HIDE_WATCHED_STORIES =
+            new BooleanSetting("hushgram_hide_watched_stories", FALSE);
+
+    /**
      * Nothing in the stories tray at the top of Home loads: its items and the reels it fetches after
      * them are dropped as the tray's response is read. Off to start.
      */
@@ -4102,9 +4110,10 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_zoom_comment_photos", FALSE);
 
     /**
-     * Comments Instagram offers to translate are translated as they show, one a second, as if See
-     * translation had been tapped ({@link app.hushgram.extension.instagram.comment.AutoTranslate}).
-     * Read as each comment shows, so it needs no restart. Off to start (#920).
+     * Comments and post captions Instagram offers to translate are translated as they show, one a
+     * second, as if See translation had been tapped
+     * ({@link app.hushgram.extension.instagram.comment.AutoTranslate}). Read as each one shows, so
+     * it needs no restart. Off to start (#920).
      */
     public static final BooleanSetting AUTO_TRANSLATE_COMMENTS =
             new BooleanSetting("hushgram_auto_translate_comments", FALSE);
@@ -4553,6 +4562,13 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_hide_reel_share_count", FALSE);
     public static final BooleanSetting HIDE_REEL_SAVE_COUNT =
             new BooleanSetting("hushgram_hide_reel_save_count", FALSE);
+
+    /**
+     * How many times a reel was played, under its comment count in the column beside it, when
+     * Instagram sent the number with the reel and its poster didn't hide counts. Off to start (#936).
+     */
+    public static final BooleanSetting SHOW_REEL_VIEW_COUNT =
+            new BooleanSetting("hushgram_show_reel_view_count", FALSE);
 
     /**
      * The big pause icon a paused reel shows in its middle, and the sound button beside it. The
@@ -5042,6 +5058,15 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting OPEN_REEL_LINKS_FIRST =
             new BooleanSetting("hushgram_open_reel_links_first", TRUE);
+
+    /**
+     * A reel or post opened from a link someone shared skips Instagram's lookup of who sent it, so no
+     * card with their name and a Follow button shows over it (#935,
+     * {@link app.hushgram.extension.instagram.reels.ReelLinks#hidesLinkSharer()}). Read as each lookup
+     * would be sent. Off to start.
+     */
+    public static final BooleanSetting HIDE_LINK_SHARER =
+            new BooleanSetting("hushgram_hide_link_sharer", FALSE);
 
     /**
      * The Reels viewer stops keeping the screen on while no video plays, so a paused or stuck reel

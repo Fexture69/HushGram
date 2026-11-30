@@ -860,9 +860,9 @@ Tapping a comment no longer opens the reply bar and the keyboard. Reply under th
 # context: Comments: the switch that makes a tap on a GIF or sticker inside a comment open it full screen, zoomable, instead of starting a reply (#918)
 Open comment GIFs full screen	Mở GIF trong bình luận toàn màn hình
 Tapping a GIF in a comment opens it full screen instead of starting a reply.	Chạm vào GIF trong bình luận sẽ mở nó toàn màn hình thay vì bắt đầu trả lời.
-# context: Comments: the switch that translates comments as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment, use Instagram's label for it in your language
+# context: Comments: the switch that translates comments and post captions as they show, one a second, as if See translation had been tapped (#920). See translation is Instagram's own link under a comment or a caption, use Instagram's label for it in your language
 Translate comments automatically	Tự động dịch bình luận
-Comments Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	Những bình luận Instagram đề nghị dịch sẽ được dịch khi hiện ra, như thể bạn đã chạm Xem bản dịch, mỗi giây một bình luận.
+Comments and post captions Instagram offers to translate are translated as they show, as if you'd tapped See translation, one a second.	Những bình luận và chú thích bài viết Instagram đề nghị dịch sẽ được dịch khi hiện ra, như thể bạn đã chạm Xem bản dịch, mỗi giây một mục.
 # context: Comments > Translate comments automatically: the row listing languages whose comments stay as written, its dialog and its summary; %1$s is a list of language names, %2$s the pieces typed that aren't a language (#920)
 Languages to leave alone	Ngôn ngữ không dịch
 Language codes or names, with a comma or a new line between them, like en, Hindi or Español. Comments in these stay as written. Leave it empty to translate every language.	Mã hoặc tên ngôn ngữ, cách nhau bằng dấu phẩy hoặc xuống dòng, ví dụ en, Hindi hoặc Español. Bình luận bằng các ngôn ngữ này giữ nguyên như khi viết. Để trống để dịch mọi ngôn ngữ.
@@ -879,6 +879,9 @@ Hides the rewind cards, which bring back old highlights, from the row of stories
 # context: Stories > title and summary of Hide lives in the Stories tray (#886), the switch that takes accounts live right now out of the row of stories at the top of Home; use the word Instagram shows for a live broadcast in this language
 Hide lives in the Stories tray	Ẩn video trực tiếp trong hàng tin
 Takes accounts that are live right now out of the row of stories at the top of Home. Pull down on Home to refresh after changing it.	Gỡ các tài khoản đang phát trực tiếp khỏi hàng tin ở đầu trang chủ. Sau khi thay đổi, hãy kéo trang chủ xuống để làm mới.
+# context: Stories > title and summary of Hide stories you've watched (#940), the switch that takes accounts whose stories you've all watched out of the row of stories at the top of Home; reuse this table's names for View stories anonymously and Gray out stories you've watched
+Hide stories you've watched	Ẩn các tin bạn đã xem
+Takes an account out of the row of stories at the top of Home once you've watched all its stories, so the row and the stories it opens show only what's new. With View stories anonymously on, turn on Gray out stories you've watched too. Pull down on Home to refresh after changing it.	Gỡ một tài khoản khỏi hàng tin ở đầu trang chủ khi bạn đã xem hết các tin của tài khoản đó, để hàng tin và các tin mở từ đó chỉ hiện những gì mới. Khi bật Xem tin ẩn danh, hãy bật cả Làm xám các tin bạn đã xem. Sau khi thay đổi, hãy kéo trang chủ xuống để làm mới.
 A double tap on a comment doesn't like it. Starts off, so comments keep double tap to like until you turn this on.	Nhấn đúp vào bình luận không thích bình luận. Mặc định tắt, nên bình luận vẫn nhấn đúp để thích cho đến khi bạn bật mục này.
 On messages	Trên tin nhắn
 A double tap on a message in a chat doesn't react to it. Starts off. A long press still shows the reactions.	Nhấn đúp vào tin nhắn trong cuộc trò chuyện không thả cảm xúc. Mặc định tắt. Nhấn giữ vẫn hiện các cảm xúc.
@@ -1381,6 +1384,14 @@ Hide share counts on reels	Ẩn số lượt chia sẻ trên reel
 Takes away the number under the Share button beside a reel. The button stays.	Gỡ con số dưới nút Chia sẻ bên cạnh reel. Nút vẫn giữ nguyên.
 Hide save counts on reels	Ẩn số lượt lưu trên reel
 Takes away the number under the Save button beside a reel. The button stays.	Gỡ con số dưới nút Lưu bên cạnh reel. Nút vẫn giữ nguyên.
+# context: switch in HushGram settings > Reels, under Hide save counts on reels (#936). It shows how many times a reel was played, under the number of comments in the column of buttons beside the reel.
+Show view counts on reels	Hiện lượt xem trên reel
+# context: the summary under Show view counts on reels; the comment count is the number under the Comment button beside a reel
+Shows how many times a reel was played, under its comment count. Instagram sends that number with only some reels, so the rest show none.	Hiện số lần một reel đã được phát, bên dưới số bình luận. Instagram chỉ gửi con số đó kèm một số reel, nên những reel còn lại không hiện gì.
+# context: what a screen reader says for the view count under a reel's comments, one view; %1$s is the number
+%1$s view	%1$s lượt xem
+# context: the same for any other number of views (the other plural form); %1$s is the number
+%1$s views	%1$s lượt xem
 Hide the pause icon on reels	Ẩn biểu tượng tạm dừng trên reel
 A paused reel shows just its frame, without the big pause icon and the sound button over it. Tap the reel to play it again.	Reel đang tạm dừng chỉ hiện khung hình, không còn biểu tượng tạm dừng lớn và nút âm thanh đè lên. Nhấn vào reel để phát tiếp.
 Keep clear mode on	Giữ chế độ xem sạch luôn bật
@@ -2594,6 +2605,10 @@ Removed @%s from the list	Đã gỡ @%s khỏi danh sách
 # context: switch in HushGram settings > Reels; a reel link opened from outside Instagram plays the linked reel first instead of a reel Instagram kept on the phone (#606)
 Open reel links on that reel	Mở liên kết reel đúng reel đó
 A reel link opens on the reel it points to. Instagram doesn't play another reel it kept on your phone while that one loads.	Liên kết reel mở đúng reel mà nó trỏ đến. Instagram không phát một reel khác đã lưu trên điện thoại của bạn trong lúc reel đó tải.
+# context: switch in HushGram settings > Reels, right under Open reel links on that reel (#935). A reel link someone shared carries who sent it, and Instagram shows a card with their name and a Follow button over the reel. This hides that card.
+Hide who shared a link	Ẩn người đã chia sẻ liên kết
+# context: the summary under Hide who shared a link; Follow is the name of Instagram's own button in this language
+A reel someone sent you as a link opens without the card naming them with a Follow button. Instagram isn't asked who shared it.	Reel mà ai đó gửi cho bạn dưới dạng liên kết sẽ mở mà không có thẻ ghi tên họ cùng nút Theo dõi. Instagram không được hỏi ai đã chia sẻ.
 # context: switch in HushGram settings > Reels; Instagram keeps the screen on the whole time its Reels viewer is open, and this lets a paused reel follow the phone's own screen timeout (#777)
 Let the screen sleep when a reel stops	Cho màn hình tắt khi reel dừng
 Instagram keeps the screen on while Reels is open. With this on, a paused reel lets your phone's screen timeout run, and a playing one keeps it on.	Instagram giữ màn hình sáng suốt lúc Reels đang mở. Khi bật tùy chọn này, reel đang tạm dừng sẽ để thời gian chờ màn hình của điện thoại chạy, còn reel đang phát sẽ giữ màn hình sáng.
@@ -3239,6 +3254,14 @@ Remove favorite	Bỏ yêu thích
 # context: Comments settings, after Name on full screen GIFs, and its summary; a photo someone put in their comment, opened full screen to pinch and zoom (#932)
 Zoom comment photos	Phóng to ảnh trong bình luận
 Tapping a photo in a comment opens it full screen, where you can zoom in.	Chạm vào ảnh trong bình luận sẽ mở nó toàn màn hình, nơi bạn có thể phóng to.
+# context: Pause page, the list of fixes that stay on while HushGram is paused; this one sends Instagram's requests for Google Play services to microG-RE, a stand-in app for them (#748)
+the microG-RE route	đường chuyển sang microG-RE
+# context: Set when you patched, the GmsCore support row's title and its summary, which says whether the microG-RE app is installed and turned on (#748)
+Google services go through microG-RE	Dịch vụ Google đi qua microG-RE
+Push notifications and Instagram's other requests for Google Play services go to microG-RE, which is installed and turned on.	Thông báo đẩy và các yêu cầu khác của Instagram tới dịch vụ Google Play sẽ được gửi tới microG-RE, ứng dụng này đã được cài và đang bật.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	Thông báo đẩy và các yêu cầu khác của Instagram tới dịch vụ Google Play sẽ được gửi tới microG-RE. Ứng dụng này đang tắt, nên có thể bạn sẽ không nhận được thông báo đẩy cho tới khi bật lại.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	Thông báo đẩy và các yêu cầu khác của Instagram tới dịch vụ Google Play sẽ được gửi tới microG-RE. Ứng dụng này chưa được cài, nên có thể bạn sẽ không nhận được thông báo đẩy cho tới khi cài nó.
+Push notifications and Instagram's other requests for Google Play services go to microG-RE.	Thông báo đẩy và các yêu cầu khác của Instagram tới dịch vụ Google Play sẽ được gửi tới microG-RE.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.
