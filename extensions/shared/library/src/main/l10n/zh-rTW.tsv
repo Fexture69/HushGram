@@ -2904,7 +2904,7 @@ Biggest: %1$s.	最大的項目：%1$s。
 HushGram's own files take up %1$s.	HushGram 自己的檔案佔用 %1$s。
 # context: Tab bar: switch under Keep the pill full size, for the liquid look's bubble under a held finger (#705)
 Glass lens under your finger	手指下的玻璃透鏡
-Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	用手指按住液態膠囊的泡泡，或在分頁間滑動它，泡泡會變大，並更強烈地折射後方的內容，就像指尖下的玻璃。放開後會恢復原狀。折射需要開啟「模糊分頁列後方內容」及 Android 13 或以上版本。變更後請重新啟動 Instagram。
+Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. Tapping another tab swells it on the way there too. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	用手指按住液態膠囊的泡泡，或在分頁間滑動它，泡泡會變大，並更強烈地折射後方的內容，就像指尖下的玻璃。放開後會恢復原狀。點按其他分頁時，泡泡在移過去的途中也會變大。折射需要開啟「模糊分頁列後方內容」及 Android 13 或以上版本。變更後請重新啟動 Instagram。
 # context: Tab bar: switch under Glass lens under your finger that keeps Instagram's Search tab inside the liquid pill with the other tabs instead of in a glass circle of its own, and its description (#875). Search is Instagram's tab, named as it is there; Liquid glass look is another switch's name
 Keep Search in the pill	將搜尋保留在膠囊內
 With Liquid glass look on, Search stays in the pill with the other tabs instead of a glass circle of its own. Restart Instagram after changing it.	開啟液態玻璃外觀時，搜尋會和其他分頁一起留在膠囊內，而不是放入獨立的玻璃圓圈。變更後請重新啟動 Instagram。
@@ -3350,6 +3350,14 @@ Push notifications and Instagram's other requests for Google Play services go to
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	推播通知和 Instagram 對 Google Play 服務的其他要求會送到 microG-RE。它目前已關閉，所以在你重新開啟前可能收不到推播通知。
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	推播通知和 Instagram 對 Google Play 服務的其他要求會送到 microG-RE。它尚未安裝，所以在你安裝前可能收不到推播通知。
 Push notifications and Instagram's other requests for Google Play services go to microG-RE.	推播通知和 Instagram 對 Google Play 服務的其他要求會送到 microG-RE。
+# context: Reels settings, under Grow the heart: the Heart picture row, its summaries (nothing picked yet, or the picked file's name), the row that removes it and the toasts after picking or removing one. The picture or GIF pops up in place of the heart a double tap on a post shows (#937)
+Heart picture	愛心圖片
+Pick a picture or GIF from your phone to pop up in place of the heart when you double tap a post.	從手機選擇一張圖片或 GIF，雙擊貼文時會取代愛心彈出.
+%1$s pops up in place of the heart, even with an animation picked above. Tap to pick another.	即使上方已選擇動畫，%1$s 也會取代愛心彈出。點擊即可選擇其他圖片.
+Remove the heart picture	移除愛心圖片
+The heart goes back to the animation picked above, or to Instagram's own.	愛心會恢復為上方選擇的動畫，或 Instagram 原本的愛心.
+Heart picture set.	已設定愛心圖片.
+Heart picture removed.	已移除愛心圖片.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

@@ -2900,7 +2900,7 @@ Biggest: %1$s.	가장 큰 항목: %1$s
 HushGram's own files take up %1$s.	HushGram 자체 파일 용량: %1$s
 # context: Tab bar: switch under Keep the pill full size, for the liquid look's bubble under a held finger (#705)
 Glass lens under your finger	손가락 아래 유리 렌즈
-Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	리퀴드 글래스 알약의 버블을 손가락으로 누르고 있거나 탭 위로 밀면 버블이 커지고 뒤에 있는 화면을 더 강하게 굴절시킵니다. 손끝 아래의 유리처럼요. 손을 떼면 원래대로 돌아갑니다. 굴절에는 탭 바 뒤 흐림 효과와 Android 13 이상이 필요합니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
+Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. Tapping another tab swells it on the way there too. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	리퀴드 글래스 알약의 버블을 손가락으로 누르고 있거나 탭 위로 밀면 버블이 커지고 뒤에 있는 화면을 더 강하게 굴절시킵니다. 손끝 아래의 유리처럼요. 손을 떼면 원래대로 돌아갑니다. 다른 탭을 누르면 그 탭으로 이동하는 동안에도 커집니다. 굴절에는 탭 바 뒤 흐림 효과와 Android 13 이상이 필요합니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 # context: Tab bar: switch under Glass lens under your finger that keeps Instagram's Search tab inside the liquid pill with the other tabs instead of in a glass circle of its own, and its description (#875). Search is Instagram's tab, named as it is there; Liquid glass look is another switch's name
 Keep Search in the pill	검색을 알약 안에 두기
 With Liquid glass look on, Search stays in the pill with the other tabs instead of a glass circle of its own. Restart Instagram after changing it.	리퀴드 글래스 스타일이 켜져 있으면 검색이 별도의 유리 원 대신 다른 탭과 함께 알약 안에 있습니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
@@ -3346,6 +3346,14 @@ Push notifications and Instagram's other requests for Google Play services go to
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	푸시 알림과 Instagram이 Google Play 서비스에 보내는 다른 요청은 microG-RE로 갑니다. microG-RE가 꺼져 있어서 다시 켤 때까지 푸시 알림이 오지 않을 수 있습니다.
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	푸시 알림과 Instagram이 Google Play 서비스에 보내는 다른 요청은 microG-RE로 갑니다. microG-RE가 설치되어 있지 않아서 설치할 때까지 푸시 알림이 오지 않을 수 있습니다.
 Push notifications and Instagram's other requests for Google Play services go to microG-RE.	푸시 알림과 Instagram이 Google Play 서비스에 보내는 다른 요청은 microG-RE로 갑니다.
+# context: Reels settings, under Grow the heart: the Heart picture row, its summaries (nothing picked yet, or the picked file's name), the row that removes it and the toasts after picking or removing one. The picture or GIF pops up in place of the heart a double tap on a post shows (#937)
+Heart picture	하트 이미지
+Pick a picture or GIF from your phone to pop up in place of the heart when you double tap a post.	게시물을 두 번 탭할 때 하트 대신 나타날 이미지나 GIF를 휴대폰에서 선택하세요.
+%1$s pops up in place of the heart, even with an animation picked above. Tap to pick another.	위에서 애니메이션을 골랐더라도 하트 대신 %1$s 이미지가 나타납니다. 다른 이미지를 선택하려면 탭하세요.
+Remove the heart picture	하트 이미지 삭제
+The heart goes back to the animation picked above, or to Instagram's own.	하트가 위에서 고른 애니메이션이나 Instagram 기본 하트로 돌아갑니다.
+Heart picture set.	하트 이미지를 설정했습니다.
+Heart picture removed.	하트 이미지를 삭제했습니다.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

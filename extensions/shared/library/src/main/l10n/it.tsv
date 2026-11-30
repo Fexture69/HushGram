@@ -2901,7 +2901,7 @@ Biggest: %1$s.	I più grandi: %1$s.
 HushGram's own files take up %1$s.	I file di HushGram occupano %1$s.
 # context: Tab bar: switch under Keep the pill full size, for the liquid look's bubble under a held finger (#705)
 Glass lens under your finger	Lente di vetro sotto il dito
-Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	Tieni un dito sulla bolla della pillola liquid glass, o falla scorrere sulle schede, e la bolla si gonfia e piega di più ciò che c'è dietro, come il vetro sotto un polpastrello. Torna com'era quando lasci. La piega richiede Sfocatura dietro la barra delle schede e Android 13 o versioni successive. Riavvia Instagram dopo averlo cambiato.
+Hold a finger on the liquid pill's bubble, or slide it across the tabs, and the bubble swells and bends what's behind it harder, like glass under a fingertip. It eases back when you let go. Tapping another tab swells it on the way there too. The bend needs Blur behind the tab bar and Android 13 or newer. Restart Instagram after changing it.	Tieni un dito sulla bolla della pillola liquid glass, o falla scorrere sulle schede, e la bolla si gonfia e piega di più ciò che c'è dietro, come il vetro sotto un polpastrello. Torna com'era quando lasci. Toccando un'altra scheda si gonfia anche mentre ci arriva. La piega richiede Sfocatura dietro la barra delle schede e Android 13 o versioni successive. Riavvia Instagram dopo averlo cambiato.
 # context: Tab bar: switch under Glass lens under your finger that keeps Instagram's Search tab inside the liquid pill with the other tabs instead of in a glass circle of its own, and its description (#875). Search is Instagram's tab, named as it is there; Liquid glass look is another switch's name
 Keep Search in the pill	Tieni Cerca nella pillola
 With Liquid glass look on, Search stays in the pill with the other tabs instead of a glass circle of its own. Restart Instagram after changing it.	Con Aspetto liquid glass attivo, Cerca resta nella pillola con le altre schede invece che in un cerchio di vetro a parte. Riavvia Instagram dopo averlo cambiato.
@@ -3347,6 +3347,14 @@ Push notifications and Instagram's other requests for Google Play services go to
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It's turned off, so push notifications may not arrive until you turn it back on.	Le notifiche push e le altre richieste di Instagram ai servizi Google Play vanno a microG-RE. È disattivato, quindi le notifiche push potrebbero non arrivare finché non lo riattivi.
 Push notifications and Instagram's other requests for Google Play services go to microG-RE. It isn't installed, so push notifications may not arrive until you install it.	Le notifiche push e le altre richieste di Instagram ai servizi Google Play vanno a microG-RE. Non è installato, quindi le notifiche push potrebbero non arrivare finché non lo installi.
 Push notifications and Instagram's other requests for Google Play services go to microG-RE.	Le notifiche push e le altre richieste di Instagram ai servizi Google Play vanno a microG-RE.
+# context: Reels settings, under Grow the heart: the Heart picture row, its summaries (nothing picked yet, or the picked file's name), the row that removes it and the toasts after picking or removing one. The picture or GIF pops up in place of the heart a double tap on a post shows (#937)
+Heart picture	Immagine del cuore
+Pick a picture or GIF from your phone to pop up in place of the heart when you double tap a post.	Scegli un'immagine o una GIF dal telefono da mostrare al posto del cuore quando tocchi due volte un post.
+%1$s pops up in place of the heart, even with an animation picked above. Tap to pick another.	%1$s compare al posto del cuore, anche con un'animazione scelta qui sopra. Tocca per sceglierne un'altra.
+Remove the heart picture	Rimuovi l'immagine del cuore
+The heart goes back to the animation picked above, or to Instagram's own.	Il cuore torna all'animazione scelta qui sopra, o a quello di Instagram.
+Heart picture set.	Immagine del cuore impostata.
+Heart picture removed.	Immagine del cuore rimossa.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.
