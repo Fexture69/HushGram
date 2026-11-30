@@ -24,7 +24,7 @@ HushGram is a set of [Morphe](https://morphe.software) patches for Instagram on 
 
 Most switches start off, so a freshly patched Instagram looks like Instagram until you turn something on. It's the Instagram member of a small family. [Hushfacebook](https://github.com/SysAdminDoc/Hushfacebook) does the same job for Facebook, and HushGram is built on its foundation.
 
-The latest release is [v0.0.22.174](https://github.com/Fexture69/HushGram/releases/tag/v0.0.22.174-build174), with 213 patches. Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram). That's every patch from [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus two added here, and [What this fork adds to upstream](#what-this-fork-adds-to-upstream) lists exactly what differs.
+The latest release is [v0.0.22.175](https://github.com/Fexture69/HushGram/releases/tag/v0.0.22.175-build175), with 214 patches. Add it to Morphe Manager with [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram). That's every patch from [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plus two added here, and [What this fork adds to upstream](#what-this-fork-adds-to-upstream) lists exactly what differs.
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 
