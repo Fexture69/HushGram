@@ -419,6 +419,50 @@ def resolve_neutral_defaults_settings_test_conflicts():
         subprocess.run(["git", "add", path], check=True)
         print(f"Resolved conflicts in {path} by taking upstream implementation")
 
+def keep_upstream_side(match):
+    """Take upstream's lines for a hunk the fork has no content of its own in."""
+    return match.group("theirs") + "\n"
+
+def resolve_issue_template_conflicts():
+    """Take upstream's issue forms; the release record rewrites the version placeholders.
+
+    The fork only ever edits bug_report.yml to name its own build (0.0.22.176 against
+    upstream's 0.0.22), and scripts/update-release-facts.py rewrites those placeholders
+    after every build, so keeping upstream's wording converges the two.
+    """
+    for path in sorted(glob.glob(".github/ISSUE_TEMPLATE/*.yml")):
+        if not os.path.exists(path):
+            continue
+        with open(path, "r", encoding="utf-8") as f:
+            content = f.read()
+        if "<<<<<<<" not in content:
+            continue
+        new_content = CONFLICT_BLOCK.sub(keep_upstream_side, content)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new_content)
+        subprocess.run(["git", "add", path], check=True)
+        print(f"Resolved conflicts in {path} by taking upstream placeholders")
+
+def resolve_blocked_posts_test_conflicts():
+    """Take the upstream test implementation once it asserts the fork's extra switch too.
+
+    The fork had to assert Settings.SKIP_BLOCK_MESSAGE beside Settings.HIDE_BLOCKED_POSTS
+    because it added that switch; upstream now asserts the same pair, so its refactored
+    lines are the ones to keep.
+    """
+    path = "extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/BlockedPostsSettingsTest.java"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    if "<<<<<<<" not in content:
+        return
+    new_content = CONFLICT_BLOCK.sub(keep_upstream_side, content)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(new_content)
+    subprocess.run(["git", "add", path], check=True)
+    print(f"Resolved conflicts in {path} by taking upstream implementation")
+
 def merge_union(match):
     """Keep both sides of a conflict hunk unless one side already contains the other."""
     ours = match.group("ours")
@@ -527,6 +571,8 @@ def main():
     resolve_neutral_defaults_settings_test_conflicts()
     resolve_patch_family_and_status_conflicts()
     resolve_configuration_backup_conflicts()
+    resolve_issue_template_conflicts()
+    resolve_blocked_posts_test_conflicts()
     resolve_generic_conflicts()
 
     try:

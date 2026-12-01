@@ -102,6 +102,40 @@ class SyncConflictTests(unittest.TestCase):
 
         self.assert_resolved(path, ['FORK("fork"),', 'UP("up"),'])
 
+    def test_issue_template_takes_upstream_placeholders(self):
+        path = ".github/ISSUE_TEMPLATE/bug_report.yml"
+        self.write(path,
+                   "      label: HushGram and Instagram versions\n"
+                   "<<<<<<< HEAD\n"
+                   "      placeholder: HushGram 0.0.22.176 on Instagram 457.0.0.55.73\n"
+                   "=======\n"
+                   "      placeholder: HushGram 0.0.23 on Instagram 457.0.0.55.73\n"
+                   ">>>>>>> upstream/main\n")
+
+        resolver.resolve_issue_template_conflicts()
+
+        self.assert_resolved(path, ["      placeholder: HushGram 0.0.23 on Instagram 457.0.0.55.73"])
+        self.assertNotIn("0.0.22.176", self.read(path))
+
+    def test_blocked_posts_test_takes_upstream_once_it_asserts_both_switches(self):
+        path = "extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/BlockedPostsSettingsTest.java"
+        self.write(path,
+                   "class BlockedPostsSettingsTest {\n"
+                   "<<<<<<< HEAD\n"
+                   "        int rowIndex = indexIn(section, row);\n"
+                   "=======\n"
+                   "        assertEquals(section.getPreferenceCount() - 2, indexIn(section, row));\n"
+                   ">>>>>>> upstream/main\n"
+                   "        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_POSTS, Settings.SKIP_BLOCK_MESSAGE),\n"
+                   "                PatchFamily.BLOCKED_POSTS.switches);\n"
+                   "}\n")
+
+        resolver.resolve_blocked_posts_test_conflicts()
+
+        self.assert_resolved(path, ["assertEquals(section.getPreferenceCount() - 2, indexIn(section, row));",
+                                    "Settings.SKIP_BLOCK_MESSAGE"])
+        self.assertNotIn("int rowIndex", self.read(path))
+
 
 if __name__ == "__main__":
     sys.exit(unittest.main(verbosity=2))
