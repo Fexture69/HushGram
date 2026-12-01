@@ -80,13 +80,12 @@ public class BlockedPostsSettingsTest {
                 row.getSummary().toString());
         PreferenceGroup section = StoryTimeSettingsTest.sectionOf(page.getPreferenceScreen(), row);
         assertEquals("Feed", String.valueOf(section.getTitle()));
-        int rowIndex = indexIn(section, row);
-        assertEquals(section.getPreferenceCount() - 2, rowIndex);
-        assertEquals(Settings.SKIP_BLOCK_MESSAGE.key, section.getPreference(rowIndex + 1).getKey());
+        // Skip the message after you block someone, the family's other switch, comes last, right after it.
+        assertEquals(section.getPreferenceCount() - 2, indexIn(section, row));
+        assertEquals(Settings.SKIP_BLOCK_MESSAGE.key, section.getPreference(section.getPreferenceCount() - 1).getKey());
         assertFalse(row.isChecked());
         assertFalse(Settings.HIDE_BLOCKED_POSTS.get());
-        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_POSTS, Settings.SKIP_BLOCK_MESSAGE),
-                PatchFamily.BLOCKED_POSTS.switches);
+        assertEquals(Arrays.asList(Settings.HIDE_BLOCKED_POSTS, Settings.SKIP_BLOCK_MESSAGE), PatchFamily.BLOCKED_POSTS.switches);
         assertEquals("Hide posts when you block someone", PatchFamily.BLOCKED_POSTS.patchName);
         assertTrue(ConfigurationBackup.eligible().containsKey(Settings.HIDE_BLOCKED_POSTS.key));
 
