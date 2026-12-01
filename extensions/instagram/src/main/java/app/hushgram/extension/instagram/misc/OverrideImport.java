@@ -105,10 +105,10 @@ public final class OverrideImport {
     }
 
     /**
-     * Bounds the typed writes one import or its rollback makes. A document holds at most 4096
-     * overrides, and Instagram's own file from a phone with many set can hold a few thousand.
+     * Bounds the typed writes one import or its rollback makes. Instagram's own file from a phone
+     * with many set can hold tens of thousands.
      */
-    static final int MAX_CHANGES = 4096;
+    static final int MAX_CHANGES = 65536;
     static final String DIRECTORY = "hushgram-overrides";
     private static final String NULL = "__NULL_VALUE__";
     private static final long POLL_MILLIS = 50;
@@ -253,7 +253,7 @@ public final class OverrideImport {
                 reached++;
                 if (!write(table, change.parameter, change.after)) { written = false; break; }
             }
-            if (written && holds(now, expected(current, plan.changes))) {
+            if (written && holds(now, expected(current, plan.changes), plan.changes.size())) {
                 if (restoring) return restored(store, wasArmed, plan, Outcome.APPLIED);
                 boolean complete = store.promote() && store.settle();
                 return new Result(Outcome.APPLIED, plan.changes.size(), plan.skipped, !complete, checked.leftOut);
@@ -271,7 +271,7 @@ public final class OverrideImport {
             for (Change change : plan.changes) {
                 if (NULL.equals(change.before)) putBack.remove(key(change.parameter));
             }
-            if (undone && holds(now, putBack)) {
+            if (undone && holds(now, putBack, plan.changes.size())) {
                 // The store is as it was, and so is its restore point and whether it was armed.
                 boolean complete = !restoring ? store.abandon()
                         : wasArmed ? store.dropReplaced() : store.settle();
@@ -374,8 +374,10 @@ public final class OverrideImport {
     }
 
     /** Waits for the store's own file to hold exactly these values, compared by type. */
-    private static boolean holds(OverrideExchange.Snapshot snapshot, Map<Long, String> expected) {
-        long deadline = System.nanoTime() + settleMillis * 1_000_000L;
+    private static boolean holds(OverrideExchange.Snapshot snapshot, Map<Long, String> expected, int writes) {
+        // A large import's file takes longer to be written than a few overrides', so its window
+        // grows with the writes. It still returns as soon as the file shows them all.
+        long deadline = System.nanoTime() + (settleMillis + Math.min(writes * 2L, 60_000L)) * 1_000_000L;
         while (true) {
             try {
                 byte[] bytes = null;

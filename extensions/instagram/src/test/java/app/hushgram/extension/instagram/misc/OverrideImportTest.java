@@ -7,13 +7,18 @@ package app.hushgram.extension.instagram.misc;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -93,5 +98,55 @@ public class OverrideImportTest {
         assertTrue(refusal.getMessage(),
                 refusal.getMessage().startsWith("Invalid or unavailable native overrides ("));
         assertTrue(refusal.getMessage(), refusal.getMessage().contains("the native override store isn't available"));
+    }
+
+    /**
+     * A phone with tens of thousands of overrides set writes a file that is megabytes of records,
+     * some of them long lists, and that is an import, not a refusal.
+     */
+    @Test
+    public void aLargeFileOfOverridesIsAnImport() throws Exception {
+        final int configs = 3, each = 10000;
+        StringBuilder longValue = new StringBuilder();
+        for (int i = 0; i < 20000; i++) longValue.append('a');
+        List<OverrideExchange.Parameter> schema = new ArrayList<>();
+        JSONObject overrides = new JSONObject();
+        for (int config = 1; config <= configs; config++) {
+            JSONArray records = new JSONArray();
+            for (int index = 0; index < each; index++) {
+                // The first override of each config is a string that holds a long list.
+                int type = index == 0 ? 3 : 2;
+                String name = "override_" + index, value = index == 0 ? longValue.toString() : Integer.toString(index);
+                schema.add(new OverrideExchange.Parameter(config, index, "config_" + config, name, type,
+                        config * 100000L + index));
+                records.put(index + ": " + name + ": " + value);
+            }
+            overrides.put(config + ":config_" + config, records);
+        }
+        byte[] file = overrides.toString().getBytes(StandardCharsets.UTF_8);
+        OverrideExchange.Snapshot snapshot =
+                new OverrideExchange.Snapshot("457.0.0.55.73", 386314341L, schema, "{}".getBytes(StandardCharsets.UTF_8));
+
+        assertTrue(file.length + " bytes", file.length > 512 * 1024);
+        assertEquals(file.length, OverrideExchange.read(new ByteArrayInputStream(file)).length);
+        assertEquals(configs * each, OverrideExchange.validate(file, snapshot).fits);
+
+        Map<Long, String> target = new TreeMap<>();
+        assertEquals(configs * each, OverrideExchange.validated(file, snapshot, target).fits);
+        OverrideImport.Plan plan = OverrideImport.plan(snapshot, new TreeMap<>(), target);
+
+        assertEquals(configs * each, plan.changes.size());
+        assertTrue("an import bounds its own writes", plan.changes.size() <= OverrideImport.MAX_CHANGES);
+    }
+
+    /** The bound still refuses a document big enough to stall the store, and says so. */
+    @Test
+    public void aFilePastTheSizeBoundIsRefused() {
+        try {
+            OverrideExchange.read(new ByteArrayInputStream(new byte[OverrideExchange.MAX_BYTES + 1]));
+            fail("a file over the bound reads");
+        } catch (IOException refusal) {
+            assertTrue(refusal.getMessage(), refusal.getMessage().contains("larger than"));
+        }
     }
 }

@@ -29,14 +29,19 @@ import app.hushgram.extension.shared.settings.SettingsJson;
 
 /** A read-only native override snapshot. This class has no writer or cache-reload operation; see OverrideImport. */
 public final class OverrideExchange {
-    public static final int MAX_BYTES = 512 * 1024;
-    private static final int MAX_PARAMETERS = 65536, MAX_OVERRIDES = 4096;
+    public static final int MAX_BYTES = 8 * 1024 * 1024;
+    private static final int MAX_PARAMETERS = 65536, MAX_OVERRIDES = 65536;
+    /** A config's overrides are indexed by 14 bits, so no array of them can hold more than this. */
+    private static final int MAX_RECORDS = 0x4000;
+    /** A string override can hold a list of them, so a record is allowed to be long. */
+    private static final int MAX_STRING_CHARS = 65536;
     private static final String HOST = "com.instagram.android";
     /** Instagram's own section for experiment overrides, beside the config ones. No typed writer reaches it. */
     private static final String EXPERIMENTS = "_qe_overrides_";
     private static final String NULL = "__NULL_VALUE__";
     private static final String LABEL = "[1-9][0-9]{0,6}:[^:]*";
-    private static final SettingsJson.Limits LIMITS = new SettingsJson.Limits(5, 16384, 10000, MAX_OVERRIDES, MAX_BYTES);
+    private static final SettingsJson.Limits LIMITS =
+            new SettingsJson.Limits(5, 262144, MAX_STRING_CHARS, MAX_RECORDS, MAX_BYTES);
     private OverrideExchange() {}
 
     public static final class Parameter {
@@ -201,7 +206,7 @@ public final class OverrideExchange {
             JSONObject schema = new JSONObject().put("sha256", snapshot.hash).put("parameters", snapshot.parameters.size());
             byte[] file = new JSONObject().put("project", "HushGram-overrides").put("format", 1).put("host", host)
                     .put("schema", schema).put("overrides", new JSONObject(overrides)).toString().getBytes(StandardCharsets.UTF_8);
-            if (file.length > MAX_BYTES) throw invalid();
+            if (file.length > MAX_BYTES) throw invalid("the exported overrides don't fit a file");
             return file;
         } catch (JSONException failure) { throw invalid(); }
     }
@@ -270,15 +275,15 @@ public final class OverrideExchange {
     }
 
     public static byte[] read(InputStream input) throws IOException {
-        if (input == null) throw invalid();
+        if (input == null) throw invalid("the file doesn't open");
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         while (true) {
             int count = input.read(buffer, 0, Math.min(buffer.length, MAX_BYTES + 1 - bytes.size()));
             if (count == -1) return bytes.toByteArray();
-            if (count <= 0) throw invalid();
+            if (count <= 0) throw invalid("the file doesn't read");
             bytes.write(buffer, 0, count);
-            if (bytes.size() > MAX_BYTES) throw invalid();
+            if (bytes.size() > MAX_BYTES) throw invalid("the file is larger than " + MAX_BYTES / (1024 * 1024) + " MB");
         }
     }
 
@@ -338,7 +343,14 @@ public final class OverrideExchange {
 
     private static JSONObject parse(byte[] bytes) throws IOException {
         try { return SettingsJson.parseObject(bytes, LIMITS); }
-        catch (Exception failure) { throw invalid("this file isn't a JSON overrides document"); }
+        catch (IOException limited) {
+            String reason = limited.getMessage();
+            // SettingsJson's own limits report themselves; anything else is a malformed document.
+            if (reason != null && reason.startsWith("Settings JSON")) {
+                throw invalid("this file holds more overrides than an import reads");
+            }
+            throw invalid("this file isn't a JSON overrides document");
+        } catch (Exception failure) { throw invalid("this file isn't a JSON overrides document"); }
     }
 
     /**
@@ -379,7 +391,9 @@ public final class OverrideExchange {
                 String[] parts = record.split(": ", 3);
                 if (parts.length != 3 || record.indexOf('\0') >= 0 || !parts[0].matches("0|[1-9][0-9]{0,4}")) throw invalid();
                 int index = Integer.parseInt(parts[0]);
-                if (index >= 0x4000 || !seen.add(key(config, index)) || seen.size() > MAX_OVERRIDES) throw invalid();
+                if (index >= MAX_RECORDS) throw invalid();
+                if (!seen.add(key(config, index))) throw invalid();
+                if (seen.size() > MAX_OVERRIDES) throw invalid("this file holds more overrides than an import reads");
                 Parameter parameter = known ? snapshot.parameters.get(key(config, index)) : null;
                 String value = parts[2];
                 if (parameter == null || !parts[1].isEmpty() && !parameter.name.equals(parts[1]) || !fits(parameter.type, value)) {
