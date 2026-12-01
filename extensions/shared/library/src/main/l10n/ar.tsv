@@ -3020,3 +3020,4 @@ Whitehat settings are unavailable on this screen. Open HushGram settings from Ho
 Couldn't import overrides: 	Couldn't import overrides: 
 Import overrides unavailable	Import overrides unavailable
 Instagram's native override writer did not match during patching.	Instagram's native override writer did not match during patching.
+%1$d overrides in the file are set to nothing, which a typed writer can't write, so they were left as they were.	%1$d overrides in the file are set to nothing, which a typed writer can't write, so they were left as they were.
