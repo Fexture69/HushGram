@@ -4,6 +4,10 @@ Every HushGram release, newest first.
 
 ## Unreleased
 
+### Fixes
+
+* **Open developer options:** Import overrides goes through again on Instagram 457. A file that sets a value over an override left set to nothing, or that holds one, no longer refuses the whole import, and an override of the type Instagram's own decoder doesn't answer for is no longer taken for a different type. When an import still can't run, the toast now names the part that refused instead of saying the overrides were invalid or unavailable.
+
 ## 0.0.23 (2026-11-30)
 
 ### Features
