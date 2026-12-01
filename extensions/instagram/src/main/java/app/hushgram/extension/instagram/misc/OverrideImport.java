@@ -36,7 +36,8 @@ import app.hushgram.extension.shared.Utils;
  * <p>Nothing reaches the native table while Allow importing overrides is off or HushGram is
  * paused, or until the document fits this session's schema (a HushGram export this exact build and
  * schema, Instagram's own file each override's config, index, given names and type), every changed
- * parameter's type agrees with Instagram's own decoder, the store's file reads the same twice a
+ * parameter's type agrees with Instagram's own decoder (an unanswered probe agrees with any), the
+ * store's file reads the same twice a
  * settle window apart, and a last capture right before the first write still sees the same
  * manager, store and bytes. The previous overrides are saved first, outside the native store, under
  * a pending name that becomes the restore point only once the import applied or couldn't be put
@@ -65,7 +66,7 @@ public final class OverrideImport {
         public final Outcome outcome;
         /** Typed changes written and confirmed. */
         public final int changes;
-        /** Overrides Restore couldn't put back because one side holds Instagram's null value. */
+        /** Overrides neither a restore nor an import could write, because one side holds Instagram's null value. */
         public final int skipped;
         /** Whether imports for this store still wait for Restore or Discard. */
         public final boolean blocked;
@@ -173,7 +174,7 @@ public final class OverrideImport {
     }
 
     /** The typed changes from one set of values to another, and how many can't be made. */
-    private static final class Plan {
+    static final class Plan {
         final List<Change> changes = new ArrayList<>();
         int skipped;
     }
@@ -195,30 +196,35 @@ public final class OverrideImport {
             Map<Long, String> current = OverrideExchange.values(bytes(before.raw), before);
             Plan plan = plan(before, current, target);
             if (!restoring) {
-                // A null override has no typed writer, and the limit bounds the work and its rollback.
-                if (plan.skipped > 0 || plan.changes.size() > MAX_CHANGES) throw invalid();
-                // Restore must be able to undo this import with the same typed writes.
+                // A file override holding Instagram's null value has no typed writer, so it's left as
+                // it is and counted; the limit bounds the work and its rollback.
+                if (plan.changes.size() > MAX_CHANGES) throw invalid("the file changes too many overrides");
+                // Restore puts back what a typed writer can and reports what a null value keeps it from
+                // putting back, so an import that only sets a value over a null still goes through.
                 Plan undo = plan(before, expected(current, plan.changes), current);
-                if (undo.skipped > 0 || undo.changes.size() > MAX_CHANGES) throw invalid();
+                if (undo.changes.size() > MAX_CHANGES) throw invalid("the file changes too many overrides");
             }
             if (plan.changes.isEmpty()) {
                 if (restoring) return restored(store, wasArmed, plan, Outcome.UNCHANGED);
-                return new Result(Outcome.UNCHANGED, 0, 0, false, checked.leftOut);
+                return new Result(Outcome.UNCHANGED, 0, plan.skipped, false, checked.leftOut);
             }
             try {
                 for (Change change : plan.changes) {
-                    if (DeveloperOptions.getOverrideTypeNative(change.parameter.nativeId) != change.parameter.type) throw invalid();
+                    int nativeType = DeveloperOptions.getOverrideTypeNative(change.parameter.nativeId);
+                    // An unfilled or silent native probe says nothing, so only a type it does answer
+                    // and answers differently refuses the import.
+                    if (!typeAgrees(nativeType, change.parameter.type)) throw invalid("a parameter's type differs from Instagram's");
                 }
             } catch (IOException mismatch) { throw mismatch; }
-            catch (Throwable failure) { throw invalid(); }
+            catch (Throwable failure) { throw invalid("the parameter types don't read"); }
             // The commit boundary: the same session manager, store, schema and bytes as planned.
             OverrideExchange.Snapshot now = OverrideExchange.capture(activity);
             unchanged(before, now);
             allowed();
             Object table;
             try { table = DeveloperOptions.getOverrideTableNative(now.manager); }
-            catch (Throwable failure) { throw invalid(); }
-            if (table == null) throw invalid();
+            catch (Throwable failure) { throw invalid("the native override table doesn't read"); }
+            if (table == null) throw invalid("the native override table isn't available");
             allowed();
             try {
                 if (restoring) store.saveReplaced(OverrideExchange.export(before));
@@ -250,7 +256,7 @@ public final class OverrideImport {
             if (written && holds(now, expected(current, plan.changes))) {
                 if (restoring) return restored(store, wasArmed, plan, Outcome.APPLIED);
                 boolean complete = store.promote() && store.settle();
-                return new Result(Outcome.APPLIED, plan.changes.size(), 0, !complete, checked.leftOut);
+                return new Result(Outcome.APPLIED, plan.changes.size(), plan.skipped, !complete, checked.leftOut);
             }
             // Put back everything that may have reached the table, the failed write included.
             // Journal that this copy is undoing a failed import before touching the table again.
@@ -260,7 +266,12 @@ public final class OverrideImport {
                 Change change = plan.changes.get(i);
                 undone &= write(table, change.parameter, change.before);
             }
-            if (undone && holds(now, current)) {
+            // A null put back is the override taken away, which is what the store then reads.
+            Map<Long, String> putBack = new TreeMap<>(current);
+            for (Change change : plan.changes) {
+                if (NULL.equals(change.before)) putBack.remove(key(change.parameter));
+            }
+            if (undone && holds(now, putBack)) {
                 // The store is as it was, and so is its restore point and whether it was armed.
                 boolean complete = !restoring ? store.abandon()
                         : wasArmed ? store.dropReplaced() : store.settle();
@@ -304,25 +315,28 @@ public final class OverrideImport {
     }
 
     private static void unchanged(OverrideExchange.Snapshot one, OverrideExchange.Snapshot other) throws IOException {
-        if (other.manager != one.manager || !other.file.equals(one.file) || !OverrideExchange.sameSchema(other, one)) throw invalid();
+        if (other.manager != one.manager) throw invalid("the native override store isn't the same one");
+        if (!other.file.equals(one.file)) throw invalid("the native override file moved");
+        if (!OverrideExchange.sameSchema(other, one)) throw invalid("this Instagram build's overrides changed");
         if (!Arrays.equals(other.raw, one.raw)) throw new StoreChanging();
     }
 
     /**
-     * The typed changes from current to target. A null override has no typed writer, so a change
-     * to or from one is skipped and counted.
+     * The typed changes from current to target. Instagram's null value has no typed writer, so a
+     * change that writes it is skipped and counted; a value written over one, or a null override
+     * taken away, is a typed change like any other.
      */
-    private static Plan plan(OverrideExchange.Snapshot snapshot, Map<Long, String> current,
-                             Map<Long, String> target) throws IOException {
+    static Plan plan(OverrideExchange.Snapshot snapshot, Map<Long, String> current,
+                     Map<Long, String> target) throws IOException {
         Plan plan = new Plan();
         TreeSet<Long> keys = new TreeSet<>(current.keySet());
         keys.addAll(target.keySet());
         for (long key : keys) {
             OverrideExchange.Parameter parameter = OverrideExchange.parameter(snapshot, key);
-            if (parameter == null) throw invalid();
+            if (parameter == null) throw invalid("the store has a parameter this build doesn't");
             String before = current.get(key), after = target.get(key);
             if (before != null && after != null && same(parameter.type, before, after)) continue;
-            if (NULL.equals(before) || NULL.equals(after)) { plan.skipped++; continue; }
+            if (NULL.equals(after)) { plan.skipped++; continue; }
             plan.changes.add(new Change(parameter, before, after));
         }
         return plan;
@@ -344,7 +358,8 @@ public final class OverrideImport {
     private static boolean write(Object table, OverrideExchange.Parameter parameter, String value) {
         try {
             long id = parameter.nativeId;
-            if (value == null) return DeveloperOptions.removeOverrideNative(table, id) == 1;
+            // Only a put-back passes Instagram's null value: no typed writer sets it, so it's taken away.
+            if (value == null || NULL.equals(value)) return DeveloperOptions.removeOverrideNative(table, id) == 1;
             switch (parameter.type) {
                 case 1: return DeveloperOptions.setOverrideBooleanNative(table, id, "true".equals(value) ? 1 : 0) == 1;
                 case 2: return DeveloperOptions.setOverrideLongNative(table, id, Long.parseLong(value)) == 1;
@@ -398,7 +413,16 @@ public final class OverrideImport {
 
     private static long key(OverrideExchange.Parameter parameter) { return OverrideExchange.key(parameter.config, parameter.index); }
     private static byte[] bytes(byte[] raw) { return raw == null ? "{}".getBytes(StandardCharsets.UTF_8) : raw; }
+
+    /** An unfilled or silent probe answers 0, which agrees with anything; only a different type refuses. */
+    static boolean typeAgrees(int nativeType, int type) { return nativeType == 0 || nativeType == type; }
+
     static IOException invalid() { return new IOException("Invalid or unavailable native overrides"); }
+
+    /** The same refusal, naming the stage that refused so the toast says what to look at. */
+    static IOException invalid(String stage) {
+        return new IOException("Invalid or unavailable native overrides (" + stage + ")");
+    }
 
     /** Opens the directory and syncs it, so a file just moved into it is still there after a crash. */
     static void syncDirectory(File directory) throws IOException {
@@ -620,7 +644,7 @@ public final class OverrideImport {
             for (File file : copies) delete(file);
             try { finish(); }
             catch (IOException | RuntimeException failure) {
-                throw invalid();
+                throw invalid("the restore point doesn't settle");
             }
             return true;
         }
@@ -646,7 +670,7 @@ public final class OverrideImport {
         private static void delete(File file) throws IOException {
             if (!file.exists()) return;
             directorySync.reached("beforeDelete", file);
-            if (!file.delete() && file.exists()) throw invalid();
+            if (!file.delete() && file.exists()) throw invalid("the saved overrides don't delete");
             directorySync.reached("deleted", file);
             sync(Objects.requireNonNull(file.getParentFile()));
         }
@@ -654,7 +678,7 @@ public final class OverrideImport {
         private static void replace(File target, byte[] bytes) throws IOException {
             File directory = Objects.requireNonNull(target.getParentFile());
             directorySync.reached("beforeDirectory", directory);
-            if (!directory.isDirectory() && !directory.mkdir() && !directory.isDirectory()) throw invalid();
+            if (!directory.isDirectory() && !directory.mkdir() && !directory.isDirectory()) throw invalid("the saved overrides don't write");
             directorySync.reached("directoryCreated", directory);
             // Also finish an earlier first-use creation whose parent sync failed.
             sync(Objects.requireNonNull(directory.getParentFile()));
@@ -672,7 +696,7 @@ public final class OverrideImport {
                 directorySync.reached("moved", target);
             } catch (IOException | RuntimeException failure) {
                 try { delete(temporary); } catch (IOException | RuntimeException stillFailing) { /* The original failure is reported. */ }
-                throw invalid();
+                throw invalid("the saved overrides don't write");
             }
             sync(directory);
         }

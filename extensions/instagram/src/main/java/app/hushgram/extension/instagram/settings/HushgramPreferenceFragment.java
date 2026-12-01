@@ -3423,6 +3423,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             default: return L10n.t("Instagram didn't keep the change and the overrides couldn't be confirmed. "
                     + "Use Restore previous overrides, then restart Instagram.");
         }
+        if (!restoring && result.skipped > 0) message += " " + L10n.f("%1$d overrides in the file are set to nothing, "
+                + "which a typed writer can't write, so they were left as they were.", result.skipped);
         if (result.leftOut > 0) message += " " + L10n.f("%1$d overrides from a different Instagram version don't fit "
                 + "this one and were left out.", result.leftOut);
         return result.blocked ? message + " " + L10n.t("Recovery cleanup didn't finish. Use Restore previous overrides or Discard saved overrides.") : message;

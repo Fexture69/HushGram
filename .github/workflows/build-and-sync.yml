@@ -214,6 +214,7 @@ jobs:
             --tests app.hushgram.extension.instagram.misc.SpoofLocationTest \
             --tests app.hushgram.extension.instagram.misc.AppProxyTest \
             --tests app.hushgram.extension.instagram.misc.DeveloperOptionsTest \
+            --tests app.hushgram.extension.instagram.misc.OverrideImportTest \
             --no-daemon --dependency-verification=lenient
           STATUS2=$?
           set -e

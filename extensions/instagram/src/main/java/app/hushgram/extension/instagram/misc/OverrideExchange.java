@@ -81,7 +81,7 @@ public final class OverrideExchange {
 
         Snapshot(String version, long code, List<Parameter> schema, byte[] nativeBytes) throws IOException {
             if (version == null || version.isEmpty() || version.length() > 64 || code <= 0 || schema == null
-                    || schema.isEmpty() || schema.size() > MAX_PARAMETERS) throw invalid();
+                    || schema.isEmpty() || schema.size() > MAX_PARAMETERS) throw invalid("the store's schema doesn't read");
             this.version = version;
             this.code = code;
             Set<Long> ids = new HashSet<>();
@@ -115,7 +115,7 @@ public final class OverrideExchange {
                 overrides = fitting.toString();
                 JSONArray held = nativeValues.optJSONArray(EXPERIMENTS);
                 experiments = held == null ? "[]" : held.toString();
-            } catch (Exception failure) { throw invalid(); }
+            } catch (Exception failure) { throw invalid("the store's overrides don't read"); }
         }
 
         /** How many overrides the store holds that this build has no parameter for, or types otherwise. */
@@ -124,16 +124,16 @@ public final class OverrideExchange {
 
     /** Obtain only the current signed-in manager, its own file resolver and its typed records. */
     public static Snapshot capture(Activity activity) throws IOException {
-        if (activity == null || activity.isFinishing() || activity.isDestroyed()) throw invalid();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) throw invalid("no Instagram screen to read from");
         try {
             HookStatus.invoked(FamilyNames.DEVELOPER_OPTIONS);
             // The running build's own package, which is the second copy's under Install next to Instagram.
             // The document still names Instagram, so a file moves between the two copies.
-            if (!OwnPackage.name().equals(activity.getPackageName())) throw invalid();
+            if (!OwnPackage.name().equals(activity.getPackageName())) throw invalid("this isn't Instagram's own package");
             Object manager = DeveloperOptions.getOverrideStoreNative(activity);
-            if (manager == null) throw invalid();
+            if (manager == null) throw invalid("the native override store isn't available");
             File resolved = DeveloperOptions.getOverrideFileNative(manager);
-            if (resolved == null || !resolved.isAbsolute()) throw invalid();
+            if (resolved == null || !resolved.isAbsolute()) throw invalid("the native override file isn't available");
             File file = resolved.getCanonicalFile();
             File filesDir = activity.getFilesDir();
             File dataDir = activity.getDataDir();
@@ -141,9 +141,9 @@ public final class OverrideExchange {
             String privateRoot = dataDir != null ? dataDir.getCanonicalPath() + File.separator : null;
             boolean validLocation = (privateFiles != null && file.getPath().startsWith(privateFiles))
                     || (privateRoot != null && file.getPath().startsWith(privateRoot));
-            if (!validLocation || (file.exists() && !file.isFile())) throw invalid();
+            if (!validLocation || (file.exists() && !file.isFile())) throw invalid("the native override file is outside this app");
             List<?> nativeSchema = DeveloperOptions.getOverrideSchemaNative(manager);
-            if (nativeSchema == null || nativeSchema.isEmpty() || nativeSchema.size() > MAX_PARAMETERS) throw invalid();
+            if (nativeSchema == null || nativeSchema.isEmpty() || nativeSchema.size() > MAX_PARAMETERS) throw invalid("the native override schema isn't available");
             List<Parameter> parameters = new ArrayList<>(nativeSchema.size());
             for (Object entry : nativeSchema) parameters.add(DeveloperOptions.getOverrideParameterNative(entry));
             PackageInfo host = activity.getPackageManager().getPackageInfo(OwnPackage.name(), 0);
@@ -158,9 +158,10 @@ public final class OverrideExchange {
             snapshot.manager = manager;
             snapshot.raw = present ? bytes : null;
             return snapshot;
-        } catch (Throwable failure) {
+        } catch (IOException ours) { throw ours; }
+        catch (Throwable failure) {
             // Native exceptions can carry a session path or value. Never retain their causes.
-            throw invalid();
+            throw invalid("reading the native override store");
         }
     }
 
@@ -236,14 +237,15 @@ public final class OverrideExchange {
             }
             if (root.length() != 5 || !"HushGram-overrides".equals(root.get("project")) || !(root.get("format") instanceof Integer)
                     || root.getInt("format") != 1 || !(root.get("host") instanceof JSONObject) || !(root.get("schema") instanceof JSONObject)
-                    || !(root.get("overrides") instanceof JSONObject)) throw invalid();
+                    || !(root.get("overrides") instanceof JSONObject)) throw invalid("this file isn't a HushGram overrides export");
             JSONObject host = root.getJSONObject("host"), schema = root.getJSONObject("schema");
             if (host.length() != 3 || !HOST.equals(host.get("package")) || !snapshot.version.equals(host.get("version"))
                     || !(host.get("code") instanceof Integer || host.get("code") instanceof Long) || host.getLong("code") != snapshot.code
                     || schema.length() != 2 || !snapshot.hash.equals(schema.get("sha256")) || !(schema.get("parameters") instanceof Integer)
-                    || schema.getInt("parameters") != snapshot.parameters.size()) throw invalid();
+                    || schema.getInt("parameters") != snapshot.parameters.size())
+                throw invalid("this file was exported for another Instagram build");
             return checkOverrides(root.getJSONObject("overrides"), snapshot, values, true, false, null);
-        } catch (JSONException | IllegalArgumentException failure) { throw invalid(); }
+        } catch (JSONException | IllegalArgumentException failure) { throw invalid("this file isn't a JSON overrides document"); }
     }
 
     /**
@@ -336,7 +338,7 @@ public final class OverrideExchange {
 
     private static JSONObject parse(byte[] bytes) throws IOException {
         try { return SettingsJson.parseObject(bytes, LIMITS); }
-        catch (Exception failure) { throw invalid(); }
+        catch (Exception failure) { throw invalid("this file isn't a JSON overrides document"); }
     }
 
     /**
@@ -358,7 +360,8 @@ public final class OverrideExchange {
             if (EXPERIMENTS.equals(label)) {
                 if (!(values.get(label) instanceof JSONArray)) throw invalid();
                 JSONArray experiments = values.getJSONArray(label);
-                if (document && experiments.length() > 0 && !experiments.toString().equals(snapshot.experiments)) throw invalid();
+                if (document && experiments.length() > 0 && !experiments.toString().equals(snapshot.experiments))
+                    throw invalid("the file's experiment overrides differ from this phone's");
                 if (fitting != null) fitting.put(label, experiments);
                 continue;
             }
@@ -415,4 +418,9 @@ public final class OverrideExchange {
                 && value.chars().noneMatch(character -> character < 32 || character == 127);
     }
     private static IOException invalid() { return new IOException("Invalid or unavailable native overrides"); }
+
+    /** The same refusal, naming what didn't read, so the toast says what to look at. */
+    private static IOException invalid(String stage) {
+        return new IOException("Invalid or unavailable native overrides (" + stage + ")");
+    }
 }
