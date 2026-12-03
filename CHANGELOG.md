@@ -53,6 +53,7 @@ Every HushGram release, newest first.
 
 * **Open developer options:** Import overrides goes through again on Instagram 457. A file that sets a value over an override left set to nothing, or that holds one, no longer refuses the whole import, and an override of the type Instagram's own decoder doesn't answer for is no longer taken for a different type. When an import still can't run, the toast now names the part that refused instead of saying the overrides were invalid or unavailable.
 * **Import overrides takes a big backup:** a phone with tens of thousands of overrides set exports a file of megabytes, and only that file was refused as too large. A file is now read up to 8 MB, holding up to 65,536 overrides, each record up to 64 KB, and the store gets longer to show so many writes before an import is taken for failed.
+* With `Start tab` set to `Always Home`, coming back from the icon or recent apps after Android closed Instagram in the background opens Home again instead of Reels. Reported in #929.
 * With the glass tint at 0, dark glass no longer looks lighter at the top, and a chat's glass top bar no longer shows a gray band. Reported in #875 and #841.
 * The Save icon under a post keeps its size with the download switch off. It came out stretched in 0.0.23. Reported in #840.
 * With `Reel buttons in a row` on, `Burn-in guard` now dims the row and the buttons keep their order when you come back to a reel. Holding Share there no longer leaves the row of friends stuck on screen. Reported in #954 and #955.
@@ -81,6 +82,7 @@ Every HushGram release, newest first.
 * With `Drop quality to keep playing` on, a reel Instagram loaded ahead no longer counts as stalled, so new videos stop starting below the quality you picked on a fast connection. Reported in #761.
 * With `Start feed videos with sound` on, feed videos start with sound again after a call or another app took the sound. Reported in #820.
 * The `Emoji pack` row now says when your phone has no system app giving Instagram its emoji font, or when a restored backup left the emoji file behind. Reported in #946.
+* Fix a chosen `Emoji pack` or emoji font file not showing in post captions, comments, profile bios and chat messages. Reported in #946.
 * With `Only received reels` on, a reel you sent in a chat opens on that reel, not a different one or a black screen. With `Swipe through a chat's reels` off, `Only received reels` leaves your sent reels alone. Reported in #979.
 * With `Swipe through a chat's reels` on, a reel tapped in a chat that has a Blend swipes through the chat's own reels before the Blend's. It was jumping straight to the Blend. Reported in #804.
 * In a chat with disappearing messages on, Instagram opens only the reel you tapped, whatever `Swipe through a chat's reels` says. Diagnostics now counts it when that happens. Reported in #979.
@@ -96,6 +98,7 @@ Every HushGram release, newest first.
 * `Start reels with sound` now works for a reel opened from a chat. It used to start muted there. Reported in #986.
 * `Download any video` lets 100 saves and 60 posts wait their turn. It used to stop at 20 and 10. Reported in #792.
 * A reel's long press sheet no longer pops up by itself right after you swipe to the next reel. Holding a reel with your finger down still opens it. Reported in #992.
+* The glass tab bar's icons stay in the middle of their places again, Search in its circle too, when Instagram puts something else in the bar or lays an icon out beside a label. A wide `Side margin` no longer pushes the tabs into each other, and a row Instagram centers stays centered. The diagnostic report also shows how the tab bar is laid out now. Reported in #997.
 
 ### Improvements
 
@@ -106,8 +109,13 @@ Every HushGram release, newest first.
 * `Tab order` now sits right under `Tab bar layout` and says it picks which tabs show, Activity included. It was there all along, far down the page. Reported in #971.
 * Long scrolls with hide switches on are lighter. HushGram no longer makes an object for every view on screen each frame, which cuts lag and battery use in Search and the feed. Reported in #911 and discussion #972.
 * Tab bar now says that `Tab order` and `Show the Activity tab` come with the `Hide the Reels tab` patch when your build doesn't have it. Asked for in #971.
-* `Export HushGram settings` and `Import HushGram settings` now sit at the top of HushGram settings, right under the sign-in notice. Asked for in #984.
+* `Export HushGram settings` and `Import HushGram settings` now sit on the main page of HushGram settings, near the bottom, instead of inside a category. Asked for in #984.
 * The diagnostic report now lists the glass tab bar's measured size, which helps when the bar comes out too big on a phone. Reported in #987.
+* The top of HushGram settings now says `Your account could get banned` and explains in plain words that Instagram doesn't allow changed versions of its app and can suspend or ban accounts that use them. It replaces the old sign-in notice. Tap `Got it` on it once you've read it and it's gone for good. It shows on the main settings page only, and a category's page starts with Search.
+* Switches that change what Instagram sends to Meta now have a red ! and a red line saying Meta can see them, on category pages, in the long list and in search. Their patch descriptions say so too.
+* A new `If your account gets suspended` section near the bottom of HushGram settings says what to do and how to appeal, and opens Instagram's help page. Searching banned, suspended, disabled or appeal finds it.
+* HushGram settings have a new look, designed by StarDust-rs in #970, with category tiles drawn after the settings menu in [southstar21](https://github.com/southstar21dev/southstar21-patches). Categories sit on cards in five groups, each with a colored icon, and Ads and Privacy come first under Search. A category opens on its own page under a slim header, its icon and name centered side by side, and a row of chips at the top takes you to the other categories. The logo now sits beside HushGram's name in a smaller header.
+* When a switch needs Instagram to restart, a green `Tap to apply changes` button now shows under the settings, so it's hard to miss.
 
 ## 0.0.23 (2026-11-30)
 

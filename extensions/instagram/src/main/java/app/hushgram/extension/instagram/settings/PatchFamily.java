@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Set;
 
 import app.hushgram.extension.instagram.misc.BackgroundWork;
+import app.hushgram.extension.instagram.misc.EmojiChoice;
+import app.hushgram.extension.instagram.misc.EmojiFonts;
+import app.hushgram.extension.instagram.misc.GlassTabBar;
 import app.hushgram.extension.instagram.misc.MicroG;
 import app.hushgram.extension.instagram.misc.ScreenReport;
 import app.hushgram.extension.instagram.misc.VersionCode;
@@ -1070,6 +1073,7 @@ public enum PatchFamily {
                 }
                 if (family == VERSION_CODE) lines.add("  " + VersionCode.reportLine());
                 if (family == GMS_CORE_SUPPORT) lines.add("  " + MicroG.reportLine());
+                if (family == EMOJI_STYLE) lines.add("  " + EmojiFonts.reportLine());
                 if (family == SANITIZE_SHARING_LINKS || family == TRANSLATED_START) {
                     try {
                         String encoded = (String) SettingsStatus.class.getMethod(family.statusMethod + "Coverage").invoke(null);
@@ -1184,6 +1188,8 @@ public enum PatchFamily {
         anyOn |= this == NOTIFICATION_GROUPS && !Settings.MUTED_NOTIFICATION_CHANNELS.savedValue().trim().isEmpty();
         // Notification kinds picked to hide act with every switch of the family off (#756).
         anyOn |= this == PROFILE_SUGGESTIONS && !Settings.HIDDEN_NOTIFICATION_KINDS.savedValue().trim().isEmpty();
+        // A chosen emoji pack or file draws with Google's style switch off (#946).
+        anyOn |= this == EMOJI_STYLE && Settings.EMOJI_FONT.savedValue() != EmojiChoice.PHONE;
         line.append(paused ? "disabled while paused (saved " : !anyOn ? "disabled by its switch ("
                 : throughOthers ? "on through its other switches (" : "on (");
         for (int i = 0; i < switches.size(); i++) {
@@ -1259,12 +1265,13 @@ public enum PatchFamily {
     }
 
     /**
-     * Registers the [PATCHES] and [SCREEN] report sections, and tells Hook status which families no
+     * Registers the [PATCHES], [SCREEN] and [TAB BAR] report sections, and tells Hook status which families no
      * pause reaches, so a paused export marks only the ones a switch runs. Registering twice keeps one.
      */
     public static void registerDiagnostics() {
         LogBufferManager.registerReportSection(REPORT);
         LogBufferManager.registerReportSection(ScreenReport.SECTION);
+        LogBufferManager.registerReportSection(GlassTabBar.TAB_BAR_SECTION);
         LogBufferManager.registerReportSection(BackgroundWork.SECTION);
         for (PatchFamily family : values()) {
             if (family.switches.isEmpty() && family.staysWhilePaused != null) HookStatus.runsWhilePaused(family.patchName);

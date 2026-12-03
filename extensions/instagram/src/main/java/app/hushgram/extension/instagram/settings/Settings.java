@@ -180,6 +180,14 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hushgram_settings_category_grid", FALSE);
 
     /**
+     * Got it on the risk notice at the top of the settings (Matt, 2026-12-03): the notice stays off
+     * the page from then on, and If your account gets suspended, near the bottom, still says what to
+     * do. Off to start. Nothing Pause changes.
+     */
+    public static final BooleanSetting RISK_NOTICE_DISMISSED =
+            new BooleanSetting("hushgram_risk_notice_dismissed", FALSE);
+
+    /**
      * Each switch's description behind an "i" at the end of its title, for a shorter page (#130).
      * On to start (#650). A settings-page choice, read saved even during Pause ({@link DescriptionInfo}).
      */
@@ -6015,8 +6023,9 @@ public class Settings extends BaseSettings {
 
     /**
      * A long press on a reel shows the rows of Instagram's long press sheet as round buttons around the finger, and a
-     * tap off them or Back closes them (#943, {@link app.hushgram.extension.instagram.reels.LongPressButtons}). A sheet
-     * with more than the buttons can show opens as before. Off to start.
+     * tap off them or Back closes them (#943, {@link app.hushgram.extension.instagram.reels.LongPressButtons}). The reel
+     * holds still while they show and plays again when they close, unless it was paused before. A sheet with more than
+     * the buttons can show opens as before. Off to start.
      */
     public static final BooleanSetting REEL_LONG_PRESS_BUTTONS =
             new BooleanSetting("hushgram_reel_long_press_buttons", FALSE);
@@ -6568,12 +6577,5 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting FILENAME_TEMPLATE =
             new StringSetting("hushgram_filename_template", FileNameTemplate.DEFAULT);
-
-    /**
-     * The Before you sign in notice at the top of the settings screen was tapped away. It isn't a
-     * switch: a pause doesn't bring the notice back, and a settings backup leaves it out.
-     */
-    public static final BooleanSetting SIGN_IN_NOTICE_HIDDEN =
-            new BooleanSetting("hushgram_sign_in_notice_hidden", FALSE, false, false);
 
 }
