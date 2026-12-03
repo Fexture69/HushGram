@@ -44,6 +44,7 @@ public final class FamilyNames {
     public static final String STORY_REPLY_BOX = "Hide the reply box on stories";
     public static final String STORY_BUTTONS_ROOM = "Keep story buttons below the story";
     public static final String STORY_FONTS = "Story text fonts";
+    public static final String SHARED_POST_LOOK = "iOS look for shared posts";
     public static final String STORY_UPLOAD_QUALITY = "Upload stories at full quality";
     public static final String FEED_SOUND = "Start feed videos with sound";
     public static final String FEED_TAP_PAUSE = "Tap a feed video to pause it";
@@ -86,6 +87,7 @@ public final class FamilyNames {
     public static final String RECENT_SEARCHES = "Don't save recent searches";
     public static final String ALL_RECENT_SEARCHES = "Show all recent searches";
     public static final String EXPLORE_MENU = "Explore without personalization";
+    public static final String SEARCH_MAP = "Map button on Search";
     public static final String NOTES_ROW = "Hide the notes row";
     public static final String SPLIT_NOTES_ROW = "Split the notes row";
     public static final String INBOX_TABS = "Primary and General tabs";
@@ -187,6 +189,7 @@ public final class FamilyNames {
     public static final String HIDE_REEL_2X_POPUP = "Hide the 2x popup on Reels";
     public static final String REEL_AUTO_SCROLL = "Keep Reels auto scroll on";
     public static final String REEL_SCROLLING = "Stop Reels scrolling";
+    public static final String SAVED_REELS_SWIPE = "Swipe through saved reels";
     public static final String SWIPE_TO_PROFILE = "Swipe left to open the profile";
     public static final String REEL_PROFILE_TAB_BAR = "Keep the tab bar on a reel's profile";
     public static final String REEL_LINK_TAB_BAR = "Keep the tab bar on reel links";

@@ -5,9 +5,16 @@
 package app.hushgram.extension.instagram.misc;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.ProviderInfo;
+import android.content.pm.ResolveInfo;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.ReplacementSpan;
 
@@ -21,6 +28,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import app.hushgram.extension.instagram.settings.FamilyNames;
@@ -39,8 +48,11 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  * the font EmojiCompat loaded. With a pack or file chosen, {@link EmojiStyle} has EmojiCompat swap
  * every emoji, and the patch hands each of those spans to {@link #drawn} where it would draw. That
  * draws the emoji's own characters in the chosen font, fitted to the room EmojiCompat measured, and
- * the span's own drawing is skipped. Instagram's emoji pictures (the row above the comment box,
- * reactions) take the chosen font through the Font patch's hooks in {@link Fonts}.
+ * the span's own drawing is skipped. Instagram's own text views extend TextView itself, which
+ * EmojiCompat never reaches, so the patch hands their text to {@link #viewText} as it's set, and a
+ * span of this class draws each emoji in the chosen font (#946). Instagram's emoji pictures (the
+ * row above the comment box, reactions) take the chosen font through the Font patch's hooks in
+ * {@link Fonts}.
  *
  * <p>A pack is downloaded once from its maker's own release and kept only when its size and SHA-256
  * match the ones {@link EmojiChoice} names. A picked file is kept only when it has color emoji. The
@@ -55,6 +67,12 @@ public final class EmojiFonts {
 
     /** What's counted for each emoji drawn in the chosen font. */
     static final String DRAWN = "emoji drawn in the chosen pack or file";
+
+    /** What's counted for each text view text given the chosen font over its emoji. */
+    static final String VIEW_TEXT = "text view text given the chosen pack or file";
+
+    /** What Instagram's EmojiCompat asks a system app's content provider for its emoji font with. */
+    static final String LOAD_EMOJI_FONT = "androidx.content.action.LOAD_EMOJI_FONT";
 
     private static final int CONNECT_TIMEOUT_MS = 15_000;
     private static final int READ_TIMEOUT_MS = 30_000;
@@ -78,6 +96,8 @@ public final class EmojiFonts {
     private static final ThreadLocal<TextPaint> PEN = ThreadLocal.withInitial(TextPaint::new);
     private static final ThreadLocal<Paint.FontMetrics> LINE = ThreadLocal.withInitial(Paint.FontMetrics::new);
     private static final ThreadLocal<Paint.FontMetrics> GLYPH = ThreadLocal.withInitial(Paint.FontMetrics::new);
+    /** The paint a text view's emoji measures with, one per thread, apart from the one drawing uses. */
+    private static final ThreadLocal<TextPaint> MEASURE = ThreadLocal.withInitial(TextPaint::new);
 
     private EmojiFonts() {
     }
@@ -103,6 +123,92 @@ public final class EmojiFonts {
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.EMOJI_STYLE, "emoji span", failure);
             return false;
+        }
+    }
+
+    /**
+     * Injected first in the setText of Instagram's own text views that extend TextView itself, which
+     * EmojiCompat never reaches (#946): answers the text to set, with the chosen font laid over each
+     * emoji no span covers yet (EmojiCompat's own spans, Instagram's emoji pictures). A Spannable
+     * takes the spans itself, the way EmojiCompat lays its own, and any other text is laid in a
+     * copy. This needs no font provider, so it works on phones where EmojiCompat never loads. The
+     * text as it came, whenever no pack or file is chosen, HushGram is paused, the settings aren't
+     * read yet, the text has no emoji left uncovered or anything throws. Never throws.
+     */
+    @Nullable
+    public static CharSequence viewText(@Nullable CharSequence text) {
+        try {
+            HookStatus.invoked(FamilyNames.EMOJI_STYLE);
+            if (text == null || text.length() == 0) return text;
+            Typeface emoji = active();
+            if (emoji == null) return text;
+            Spanned spans = text instanceof Spanned ? (Spanned) text : null;
+            int[] ranges = null;
+            int count = 0;
+            int length = text.length();
+            for (int at = 0; at < length; ) {
+                int end = StoryEmoji.emojiEnd(text, at);
+                if (end > at) {
+                    if (spans == null || spans.getSpans(at, end, ReplacementSpan.class).length == 0) {
+                        if (ranges == null) ranges = new int[8];
+                        else if (count + 2 > ranges.length) ranges = Arrays.copyOf(ranges, ranges.length * 2);
+                        ranges[count++] = at;
+                        ranges[count++] = end;
+                    }
+                    at = end;
+                } else {
+                    at += Character.charCount(Character.codePointAt(text, at));
+                }
+            }
+            if (count == 0) return text;
+            Spannable laid = text instanceof Spannable ? (Spannable) text : new SpannableString(text);
+            for (int i = 0; i < count; i += 2) {
+                laid.setSpan(new ViewEmoji(emoji), ranges[i], ranges[i + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            HookStatus.counted(FamilyNames.EMOJI_STYLE, VIEW_TEXT);
+            return laid;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.EMOJI_STYLE, "text view emoji", failure);
+            return text;
+        }
+    }
+
+    /**
+     * Draws the emoji it covers in the chosen font, at the text's size and color, keeping the line's
+     * height. It leaves the emoji variation selector out, as {@link StoryEmoji#drawn} explains, and
+     * draws the text as it was when the font has nothing to draw there or anything throws.
+     */
+    static final class ViewEmoji extends ReplacementSpan {
+        final Typeface font;
+
+        ViewEmoji(Typeface font) {
+            this.font = font;
+        }
+
+        @Override
+        public int getSize(Paint paint, CharSequence text, int start, int end, @Nullable Paint.FontMetricsInt metrics) {
+            if (metrics != null) paint.getFontMetricsInt(metrics);
+            try {
+                TextPaint pen = MEASURE.get();
+                pen.set(paint);
+                pen.setTypeface(font);
+                float advance = pen.measureText(StoryEmoji.drawn(text, start, end));
+                if (advance > 0) return (int) Math.ceil(advance);
+            } catch (RuntimeException failure) {
+                HookStatus.threw(FamilyNames.EMOJI_STYLE, "text view emoji", failure);
+            }
+            return (int) Math.ceil(paint.measureText(text, start, end));
+        }
+
+        @Override
+        public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, Paint paint) {
+            try {
+                int width = getSize(paint, text, start, end, null);
+                if (EmojiFonts.draw(canvas, StoryEmoji.drawn(text, start, end), x, y, width, paint, font)) return;
+            } catch (RuntimeException failure) {
+                HookStatus.threw(FamilyNames.EMOJI_STYLE, "text view emoji", failure);
+            }
+            canvas.drawText(text, start, end, x, y, paint);
         }
     }
 
@@ -153,27 +259,84 @@ public final class EmojiFonts {
         if (known != UNREAD) return (Typeface) known;
         synchronized (EmojiFonts.class) {
             if (read != UNREAD) return (Typeface) read;
-            Typeface loaded = loadKept();
+            Context context = Utils.getContext();
+            Typeface loaded = loadKept(context);
             if (loaded == null) Utils.showToastLong(L10n.t("Couldn't load your emoji, so the phone's show."));
+            else if (!fontProvider(context)) {
+                Logger.printInfo(() -> "Emoji: no system app offers EmojiCompat its emoji font, so EmojiCompat's text keeps "
+                        + "the phone's emoji and the chosen emoji draw in Instagram's own text views (EmojiFonts.viewText)");
+            } else {
+                Logger.printInfo(() -> "Emoji: the chosen emoji draw in EmojiCompat's spans and in Instagram's own text "
+                        + "views (EmojiFonts.viewText)");
+            }
             read = loaded;
             return loaded;
         }
     }
 
     @Nullable
-    private static Typeface loadKept() {
-        Context context = Utils.getContext();
-        if (context == null) return null;
+    private static Typeface loadKept(@Nullable Context context) {
+        if (context == null) return refused("there's no context yet");
         File file = kept(context);
-        if (!Fonts.readyForRead(file.getParentFile()) || !file.isFile() || !Fonts.drawsInColor(file)) return null;
+        if (!Fonts.readyForRead(file.getParentFile())) return refused("a change to it is still being written");
+        if (!file.isFile()) return refused("no file is kept, as after a settings restore, which leaves it out");
+        if (!Fonts.drawsInColor(file)) return refused("it has no color emoji");
         try {
             String seen = Long.toString(file.length(), 36) + "x" + Long.toString(file.lastModified(), 36);
             Typeface loaded = Fonts.load(file);
-            if (loaded != null) mark = seen;
+            if (loaded == null) return refused("Android built no typeface from it");
+            mark = seen;
             return loaded;
         } catch (Exception failure) {
             Logger.printInfo(() -> "Emoji: the kept file didn't load", failure);
             return null;
+        }
+    }
+
+    /** Logs why the kept font wasn't read and answers null, so every way to the phone's emoji leaves a line. */
+    @Nullable
+    private static Typeface refused(String why) {
+        Logger.printInfo(() -> "Emoji: the kept file didn't load: " + why);
+        return null;
+    }
+
+    /**
+     * What keeps a chosen pack or file off Instagram's text on this phone, for the Emoji pack row
+     * to say (#946). The phone's own emoji, or no context, answer {@link Hindrance#NONE}.
+     */
+    public static Hindrance hindrance(@Nullable Context context, EmojiChoice choice) {
+        if (context == null || choice == EmojiChoice.PHONE) return Hindrance.NONE;
+        if (!kept(context).isFile()) return Hindrance.NOT_KEPT;
+        return fontProvider(context) ? Hindrance.NONE : Hindrance.NO_FONT_PROVIDER;
+    }
+
+    /** What {@link #hindrance} found. */
+    public enum Hindrance {
+        NONE,
+        /** The choice is saved with no font kept, as after a settings restore: backups leave the file out. */
+        NOT_KEPT,
+        /** No system app offers EmojiCompat its emoji font, so Instagram's EmojiCompat never loads. */
+        NO_FONT_PROVIDER
+    }
+
+    /**
+     * Whether a system app answers {@link #LOAD_EMOJI_FONT} the way Instagram's EmojiCompat looks for
+     * its font: it takes only a provider whose app is a system app, and with none it fails, so no text
+     * gets the emoji spans a pack or file draws in. True when the phone can't be asked.
+     */
+    static boolean fontProvider(@Nullable Context context) {
+        if (context == null) return true;
+        try {
+            List<ResolveInfo> found = context.getPackageManager().queryIntentContentProviders(new Intent(LOAD_EMOJI_FONT), 0);
+            if (found == null) return false;
+            for (ResolveInfo candidate : found) {
+                ProviderInfo provider = candidate == null ? null : candidate.providerInfo;
+                if (provider != null && provider.applicationInfo != null
+                        && (provider.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) return true;
+            }
+            return false;
+        } catch (Throwable failure) {
+            return true;
         }
     }
 

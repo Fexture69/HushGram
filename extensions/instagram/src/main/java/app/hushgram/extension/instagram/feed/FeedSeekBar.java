@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import app.hushgram.extension.instagram.misc.BackgroundWork;
 import app.hushgram.extension.instagram.settings.FamilyNames;
 import app.hushgram.extension.instagram.settings.Settings;
 import app.hushgram.extension.shared.L10n;
@@ -69,7 +70,9 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  *
  * <p>With the switch off, HushGram paused or the settings not read, the bar hides and a drag does
  * nothing. A bar hidden for {@link #GONE_MS} goes away and stops ticking until the player plays
- * again. Anything thrown leaves the video as Instagram plays it.
+ * again. With Instagram in the background the tick stops at once and starts again as Instagram comes
+ * back, and the player's progress, which goes on under Background play, does nothing with the bar
+ * (#890). Anything thrown leaves the video as Instagram plays it.
  */
 public final class FeedSeekBar {
     /** How often the bar checks the player still shows its video. */
@@ -95,6 +98,9 @@ public final class FeedSeekBar {
     static final String COUNT_TOGGLES = "feed seek bar toggles";
     static final String COUNT_TIME_FLIPS = "feed seek time flips";
     static final String SONG_LEFT_BARE = "songs on photo posts left without a bar";
+    /** Instagram's countdowns kept hidden by Hide Instagram's countdown (#788), and the hook that does it. */
+    static final String COUNTDOWNS_HIDDEN = "Instagram countdowns hidden";
+    static final String COUNTDOWN_HOOK = "feed countdown";
 
     /** A post's media_type when it's a video (#912). */
     static final int VIDEO = 2;
@@ -168,6 +174,8 @@ public final class FeedSeekBar {
     private static Player feed = PATCHED;
     @Nullable private static Overlay current;
     private static volatile boolean logged;
+    /** Whether the log has said Hide Instagram's countdown hid one yet (#788). */
+    private static volatile boolean countdownLogged;
 
     private FeedSeekBar() {
     }
@@ -193,6 +201,28 @@ public final class FeedSeekBar {
      */
     static boolean timeTopWanted() {
         return Settings.FEED_SEEK_TIME_TOP.isAvailable() && Settings.FEED_SEEK_TIME_TOP.get();
+    }
+
+    /**
+     * Injected first thing where Instagram shows or hides the countdown in a feed video's top corner
+     * (MediaActionsView.setShouldShowCountdownTimer), with what it asks for (#788): no while Hide
+     * Instagram's countdown is on, and Instagram's own answer while it's off, paused, before the
+     * settings are read or when anything goes wrong. Never throws.
+     */
+    public static boolean countdown(int show) {
+        boolean instagram = show != 0;
+        try {
+            if (!instagram || !Utils.settingsReady() || !Settings.FEED_HIDE_COUNTDOWN.get()) return instagram;
+            HookStatus.counted(FamilyNames.FEED_SEEK_BAR, COUNTDOWNS_HIDDEN);
+            if (!countdownLogged) {
+                countdownLogged = true;
+                Logger.printDebug(() -> "Feed seek bar: hid Instagram's countdown on a feed video");
+            }
+            return false;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.FEED_SEEK_BAR, COUNTDOWN_HOOK, failure);
+            return instagram;
+        }
     }
 
     /**
@@ -267,6 +297,7 @@ public final class FeedSeekBar {
                 return;
             }
             FeedDoubleTapSkip.fed(player, position, duration);
+            if (!BackgroundWork.inFront()) return;
             Overlay overlay = current;
             if (overlay == null || overlay.removed || overlay.player.get() != player) {
                 if (player == null || !active()) return;
@@ -336,6 +367,7 @@ public final class FeedSeekBar {
         current = null;
         feed = PATCHED;
         logged = false;
+        countdownLogged = false;
         ids.clear();
     }
 
@@ -388,6 +420,7 @@ public final class FeedSeekBar {
 
         void tick() {
             if (removed) return;
+            if (!BackgroundWork.mayRun(BackgroundWork.FEED_SEEK_BAR, this)) return;
             try {
                 Object owner = player.get();
                 if (owner == null) {

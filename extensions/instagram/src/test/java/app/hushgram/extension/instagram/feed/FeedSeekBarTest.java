@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import app.hushgram.extension.instagram.misc.BackgroundWork;
 import app.hushgram.extension.instagram.settings.Settings;
 import app.hushgram.extension.shared.SettingsContextRule;
 import app.hushgram.extension.shared.diagnostics.HookStatus;
@@ -183,6 +184,7 @@ public class FeedSeekBarTest {
         Settings.FEED_SEEK_TIME_LEFT.resetToDefault();
         Settings.FEED_SEEK_TIME_UNDER_TAGS.resetToDefault();
         Settings.FEED_SEEK_TIME_TOP.resetToDefault();
+        Settings.FEED_HIDE_COUNTDOWN.resetToDefault();
         Settings.FEED_SEEK_SKIP_MUSIC_PHOTOS.resetToDefault();
         HookStatus.clear();
     }
@@ -198,6 +200,7 @@ public class FeedSeekBarTest {
         Settings.FEED_SEEK_TIME_LEFT.resetToDefault();
         Settings.FEED_SEEK_TIME_UNDER_TAGS.resetToDefault();
         Settings.FEED_SEEK_TIME_TOP.resetToDefault();
+        Settings.FEED_HIDE_COUNTDOWN.resetToDefault();
         TabSwipe.forgetForTests();
         Settings.FEED_SEEK_BAR.resetToDefault();
         Settings.FEED_SEEK_BUTTON.resetToDefault();
@@ -282,6 +285,46 @@ public class FeedSeekBarTest {
         FeedSeekBar.progress(player, 3000, 15000);
         tick();
         assertEquals(View.VISIBLE, bar().getVisibility());
+    }
+
+    /**
+     * With Instagram in the background (#890) the bar stops at once, even while Background play keeps
+     * the player's progress coming, and follows its video again as Instagram comes back. Android hides
+     * a stopped activity's content, as here.
+     */
+    @Test
+    public void theBarRestsWithInstagramBehindAndComesBackInFront() {
+        Settings.FEED_SEEK_BAR.save(true);
+        BackgroundWork.forgetForTests();
+        BackgroundWork.install(controller.get());
+        try {
+            FeedSeekBar.progress(player, 3000, 15000);
+            tick();
+            SeekBar seek = bar();
+            assertEquals(View.VISIBLE, seek.getVisibility());
+
+            controller.pause().stop();
+            View content = controller.get().getWindow().getDecorView();
+            content.setVisibility(View.INVISIBLE);
+            int reads = stand.reads;
+            for (int i = 1; i <= 40; i++) {
+                FeedSeekBar.progress(player, 3000 + i * 250, 15000);
+                tick();
+            }
+            assertEquals("nothing looks at the player with Instagram behind", reads, stand.reads);
+            assertEquals(1L, BackgroundWork.countForTests(BackgroundWork.FEED_SEEK_BAR));
+
+            content.setVisibility(View.VISIBLE);
+            controller.start().resume();
+            tick();
+            assertTrue("ticking again", stand.reads > reads);
+            assertSame(seek, FeedSeekBar.barForTests());
+            assertEquals(View.VISIBLE, seek.getVisibility());
+            FeedSeekBar.progress(player, 9000, 15000);
+            assertEquals(9000, seek.getProgress());
+        } finally {
+            BackgroundWork.forgetForTests();
+        }
     }
 
     /** The player moving from a video to a photo's song hides the bar it had, and moving back shows it. */
@@ -757,6 +800,30 @@ public class FeedSeekBarTest {
         assertEquals("off again, back over the bar", Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, params.gravity);
         assertEquals(0, params.topMargin);
         assertEquals(0, params.getMarginEnd());
+    }
+
+    /**
+     * #788: with Hide Instagram's countdown on, Instagram's ask to show the countdown in a feed video's top
+     * corner gets a no, and a hide stays a hide. Off, paused or before the settings are read, Instagram's
+     * own answer goes through.
+     */
+    @Test
+    public void hideInstagramsCountdownAnswersNoToShowingIt() {
+        assertEquals(Boolean.FALSE, Settings.FEED_HIDE_COUNTDOWN.defaultValue);
+        assertTrue("off, Instagram shows it", FeedSeekBar.countdown(1));
+        assertFalse("off, Instagram hides it", FeedSeekBar.countdown(0));
+
+        Settings.FEED_HIDE_COUNTDOWN.save(true);
+        assertFalse("on, it stays hidden", FeedSeekBar.countdown(1));
+        assertFalse("on, a hide stays a hide", FeedSeekBar.countdown(0));
+        String report = HookStatus.report().toString();
+        assertTrue(report, report.contains("Counted: " + FeedSeekBar.COUNTDOWNS_HIDDEN + " 1"));
+
+        PauseForTests.pause(HushgramPause.Reason.SWITCH);
+        assertTrue("paused, Instagram's answer", FeedSeekBar.countdown(1));
+        PauseForTests.resume();
+        Settings.FEED_HIDE_COUNTDOWN.save(false);
+        assertTrue("off again, Instagram's answer", FeedSeekBar.countdown(1));
     }
 
     /** #711: a row's buttons give the corner its inset from either side, read as the toggle reads them, right to left too. */

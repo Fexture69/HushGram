@@ -56,9 +56,11 @@ import app.hushgram.extension.instagram.feed.ReelCorners;
 import app.hushgram.extension.instagram.feed.StoryCorners;
 import app.hushgram.extension.instagram.media.BackgroundPlay;
 import app.hushgram.extension.instagram.metaai.MuseCard;
+import app.hushgram.extension.instagram.misc.BackgroundWork;
 import app.hushgram.extension.instagram.misc.MediaCache;
 import app.hushgram.extension.instagram.misc.RefreshRate;
 import app.hushgram.extension.instagram.misc.VideoFrameRate;
+import app.hushgram.extension.instagram.misc.GlassScreens;
 import app.hushgram.extension.instagram.misc.GlassTabBar;
 import app.hushgram.extension.instagram.misc.PureBlackNav;
 import app.hushgram.extension.instagram.misc.StoryBands;
@@ -169,8 +171,10 @@ public final class SettingsEntry {
         } catch (Exception ex) {
             Logger.printException(() -> "Settings entry: could not watch activities", ex);
         }
+        BackgroundWork.install(context);
         GlassTabBar.install(context);
         GlassChat.install(context);
+        GlassScreens.install(context);
         CenterChatName.install(context);
         CallRecorder.install(context);
         FullScreenBars.install(context);
@@ -418,8 +422,13 @@ public final class SettingsEntry {
     /** Injected at the start of the main activity's {@code onNewIntent}. */
     public static void onNewIntent(Activity activity, Intent intent) {
         try {
-            if (noteIntent(intent)) ShortcutCover.show(activity);
-            else if (leavesSettings(intent)) closeForLink(activity);
+            if (noteIntent(intent)) {
+                ShortcutCover.show(activity);
+            } else {
+                // A link or notification that brings back a restore opens what it's for, not Home (#929).
+                TabStart.newIntent(intent);
+                if (leavesSettings(intent)) closeForLink(activity);
+            }
             if (openPending) OpenWhenResumed.openWhenSettled(activity);
         } catch (Exception ex) {
             Logger.printException(() -> "Settings entry: onNewIntent failure", ex);

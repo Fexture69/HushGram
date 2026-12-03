@@ -52,6 +52,7 @@ import app.morphe.patches.instagram.download.video.askForVp9Patch
 import app.morphe.patches.instagram.download.video.downloadVideoPatch
 import app.morphe.patches.instagram.explore.exploreMenuPatch
 import app.morphe.patches.instagram.explore.hideExploreGridPatch
+import app.morphe.patches.instagram.explore.searchMapButtonPatch
 import app.morphe.patches.instagram.explore.recent.dontSaveRecentSearchesPatch
 import app.morphe.patches.instagram.explore.recent.showAllRecentSearchesPatch
 import app.morphe.patches.instagram.feed.back.backLeavesHomePatch
@@ -160,6 +161,7 @@ import app.morphe.patches.instagram.reels.scrolling.stopReelsScrollingPatch
 import app.morphe.patches.instagram.reels.profiletabbar.reelProfileTabBarPatch
 import app.morphe.patches.instagram.reels.linktabbar.reelLinkTabBarPatch
 import app.morphe.patches.instagram.reels.swipeprofile.swipeToProfilePatch
+import app.morphe.patches.instagram.reels.savedswipe.swipeSavedReelsPatch
 import app.morphe.patches.instagram.reels.seekbar.reelSeekBarPatch
 import app.morphe.patches.instagram.reels.links.openReelLinksPatch
 import app.morphe.patches.instagram.reels.abovecomments.reelAboveCommentsPatch
@@ -205,6 +207,7 @@ import app.morphe.patches.instagram.feed.carousel.carouselArrowsPatch
 import app.morphe.patches.instagram.feed.zoom.longPressZoomPatch
 import app.morphe.patches.instagram.stories.sound.startStoriesWithSoundPatch
 import app.morphe.patches.instagram.stories.fonts.storyFontsPatch
+import app.morphe.patches.instagram.stories.sharedpost.sharedPostLookPatch
 import app.morphe.patches.instagram.stories.swipereply.stopSwipeReplyPatch
 import app.morphe.patches.instagram.stories.replybox.hideStoryReplyBoxPatch
 import app.morphe.patches.instagram.stories.buttonsroom.storyButtonsRoomPatch
@@ -287,6 +290,7 @@ class DefaultCatalogTest {
         markViewOncePatch,
         hideExploreGridPatch,
         exploreMenuPatch,
+        searchMapButtonPatch,
         hideFeedReelsPatch,
         hideHighlightsPatch,
         hideHomeFeedPatch,
@@ -360,6 +364,7 @@ class DefaultCatalogTest {
         startOnFollowingPatch,
         stopHeartbeatPatch,
         stopReelsScrollingPatch,
+        swipeSavedReelsPatch,
         stopStoryAutoAdvancePatch,
         stopSwipeToCreatePatch,
         stopTabSwipingPatch,
@@ -393,6 +398,7 @@ class DefaultCatalogTest {
         storyButtonsRoomPatch,
         uploadStoriesAtFullQualityPatch,
         storyFontsPatch,
+        sharedPostLookPatch,
         longPressZoomPatch,
         roundedPostCornersPatch,
         carouselArrowsPatch,
@@ -461,7 +467,7 @@ class DefaultCatalogTest {
     }
 
     @Test fun initiallyNeutralControlsAreAvailableInSimpleMode() {
-        assertEquals(191, neutral.size)
+        assertEquals(194, neutral.size)
         neutral.forEach { assertEquals(it.name, true, it.default) }
     }
 
@@ -473,7 +479,7 @@ class DefaultCatalogTest {
     @Test fun generatedCatalogMatchesAllReviewedDeclarations() {
         val all = prior + neutral + optIn
         val declarations = all.associate { it.name!! to it.default }
-        assertEquals("every named patch needs one reviewed decision", 214, all.size)
+        assertEquals("every named patch needs one reviewed decision", 217, all.size)
         assertEquals("the review must not name a patch twice", all.size, declarations.size)
         val file = File("patches-list.json").takeIf(File::isFile) ?: File("../patches-list.json")
         val rows = JsonParser.parseString(file.readText()).asJsonObject.getAsJsonArray("patches")

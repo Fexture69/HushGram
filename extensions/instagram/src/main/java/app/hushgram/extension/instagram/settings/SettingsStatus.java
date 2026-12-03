@@ -125,6 +125,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean sharedPostLook() {
+        return false;
+    }
+
     public static boolean storyUploadQuality() {
         return false;
     }
@@ -228,6 +232,10 @@ public final class SettingsStatus {
         return false;
     }
 
+    public static boolean searchMap() {
+        return false;
+    }
+
     public static boolean notesRow() {
         return false;
     }
@@ -287,6 +295,11 @@ public final class SettingsStatus {
 
     /** Rewritten by the Speed button on stories patch. */
     public static boolean storySpeed() {
+        return false;
+    }
+
+    /** Hold for 2x on video stories, the Speed button on stories patch's hold hooks, which a build can lack (#967). */
+    public static boolean storyHoldSpeed() {
         return false;
     }
 
@@ -682,6 +695,16 @@ public final class SettingsStatus {
         return false;
     }
 
+    /** Hide stories you've muted, Hide suggested stories' reader of the reel's muted flag, which a build can lack (#977). */
+    public static boolean trayMuted() {
+        return false;
+    }
+
+    /** Hide stories from business and creator accounts, Hide suggested stories' reader of the owner's account type, which a build can lack (#940). */
+    public static boolean trayPages() {
+        return false;
+    }
+
     public static boolean reelDeclutter() {
         return false;
     }
@@ -817,6 +840,10 @@ public final class SettingsStatus {
     }
 
     public static boolean reelScrolling() {
+        return false;
+    }
+
+    public static boolean savedReelsSwipe() {
         return false;
     }
 
