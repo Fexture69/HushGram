@@ -508,6 +508,70 @@ def resolve_configuration_backup_conflicts():
     subprocess.run(["git", "add", path], check=True)
     print("Resolved ConfigurationBackup.java by preserving fork settings alongside upstream")
 
+def _merge_changelog_sections(ours_lines, theirs_lines):
+    """Keep upstream's layout and put the fork's own entries back under it.
+
+    Both sides add entries, so taking one side would silently drop a release
+    note. Entries the fork wrote go under the same heading when upstream kept
+    it, and under the end of the hunk when upstream renamed it.
+    """
+    merged = list(theirs_lines)
+    seen = {line.strip() for line in merged}
+    sections = []
+    heading = None
+    entries = []
+    for line in ours_lines:
+        if line.startswith("#"):
+            if entries:
+                sections.append((heading, entries))
+                entries = []
+            heading = line
+        else:
+            entries.append(line)
+    if entries:
+        sections.append((heading, entries))
+
+    for heading, section_entries in sections:
+        missing = [line for line in section_entries if line.strip() not in seen]
+        if not missing:
+            continue
+        anchor = None
+        if heading:
+            anchor = next((i for i, line in enumerate(merged) if line.strip() == heading.strip()), None)
+        if anchor is not None:
+            merged[anchor + 1:anchor + 1] = missing
+        elif heading:
+            merged.extend(missing)
+        else:
+            merged[0:0] = missing
+        seen.update(line.strip() for line in missing)
+    return merged
+
+
+def resolve_changelog_conflicts():
+    path = "CHANGELOG.md"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        content = f.read()
+    if "<<<<<<<" not in content:
+        return
+
+    def repl(match):
+        ours = [line for line in match.group("ours").splitlines() if line.strip()]
+        theirs = [line for line in match.group("theirs").splitlines() if line.strip()]
+        if not ours:
+            return "\n".join(theirs) + "\n"
+        if not theirs:
+            return "\n".join(ours) + "\n"
+        return "\n".join(_merge_changelog_sections(ours, theirs)) + "\n"
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(CONFLICT_BLOCK.sub(repl, content))
+    subprocess.run(["git", "add", path], check=True)
+    print(f"Resolved conflicts in {path}")
+
+
 def resolve_generic_conflicts():
     unmerged = get_unmerged_files()
     marker_files = get_conflict_marker_files()
@@ -573,6 +637,7 @@ def main():
     resolve_configuration_backup_conflicts()
     resolve_issue_template_conflicts()
     resolve_blocked_posts_test_conflicts()
+    resolve_changelog_conflicts()
     resolve_generic_conflicts()
 
     try:
