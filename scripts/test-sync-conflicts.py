@@ -137,5 +137,62 @@ class SyncConflictTests(unittest.TestCase):
         self.assertNotIn("int rowIndex", self.read(path))
 
 
+    def test_changelog_keeps_the_fork_entry_upstream_restructured_around(self):
+        changelog = ("## Unreleased\n"
+                     "<<<<<<< HEAD\n"
+                     "### Fixes\n"
+                     "* **Import overrides takes a big backup:** a file of megabytes is read again.\n"
+                     "=======\n"
+                     "### Features\n"
+                     "* `Liquid glass` gains a row.\n"
+                     "### Bug Fixes\n"
+                     "* The Save icon keeps its size.\n"
+                     ">>>>>>> upstream/main\n"
+                     "## 0.0.23\n")
+        self.write("CHANGELOG.md", changelog)
+
+        resolver.resolve_changelog_conflicts()
+
+        self.assert_resolved("CHANGELOG.md", ["* **Import overrides takes a big backup:** a file of megabytes is read again.",
+                                              "### Features", "* `Liquid glass` gains a row.",
+                                              "* The Save icon keeps its size."])
+        self.assertNotIn("### Fixes", self.read("CHANGELOG.md"))
+
+    def test_changelog_keeps_the_fork_entry_under_the_same_heading(self):
+        self.write("CHANGELOG.md",
+                   "## Unreleased\n"
+                   "### Bug Fixes\n"
+                   "<<<<<<< HEAD\n"
+                   "* **Import overrides takes a big backup:** a file of megabytes is read again.\n"
+                   "=======\n"
+                   "* The Save icon keeps its size.\n"
+                   ">>>>>>> upstream/main\n"
+                   "### Improvements\n"
+                   "* Faster patching.\n")
+
+        resolver.resolve_changelog_conflicts()
+
+        text = self.read("CHANGELOG.md")
+        self.assert_resolved("CHANGELOG.md", ["* **Import overrides takes a big backup:** a file of megabytes is read again.",
+                                              "* The Save icon keeps its size."])
+        self.assertLess(text.index("big backup"), text.index("Save icon"))
+        self.assertLess(text.index("Save icon"), text.index("### Improvements"))
+
+    def test_changelog_does_not_repeat_an_entry_both_sides_kept(self):
+        changelog = ("## Unreleased\n"
+                     "<<<<<<< HEAD\n"
+                     "* Shared fix.\n"
+                     "=======\n"
+                     "* Shared fix.\n"
+                     "* Upstream only.\n"
+                     ">>>>>>> upstream/main\n")
+        self.write("CHANGELOG.md", changelog)
+
+        resolver.resolve_changelog_conflicts()
+
+        self.assertEqual(1, self.read("CHANGELOG.md").count("Shared fix."))
+        self.assert_resolved("CHANGELOG.md", ["* Upstream only."])
+
+
 if __name__ == "__main__":
     sys.exit(unittest.main(verbosity=2))
