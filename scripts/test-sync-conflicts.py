@@ -194,5 +194,34 @@ class SyncConflictTests(unittest.TestCase):
         self.assert_resolved("CHANGELOG.md", ["* Upstream only."])
 
 
+    def test_readme_names_the_manager_floor_upstream_does(self):
+        self.write("README.md",
+                   "# HushGram\n"
+                   "<img src=\"https://img.shields.io/badge/for-Morphe%20Manager%202.10.1%2B-8A2BE2\""
+                   " alt=\"For Morphe Manager 2.10.1 or newer\">\n"
+                   "1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.8.0 or newer.\n")
+        self.addCleanup(setattr, resolver, "_upstream_readme_text", resolver._upstream_readme_text)
+        resolver._upstream_readme_text = lambda: (
+            "1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.10.1 or newer.\n")
+
+        resolver.resolve_readme_conflicts()
+
+        text = self.read("README.md")
+        self.assertIn("morphe-manager) 2.10.1 or newer", text)
+        self.assertNotIn("2.8.0", text)
+
+    def test_readme_manager_floor_is_left_when_it_already_matches(self):
+        self.write("README.md",
+                   "1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.10.1 or newer.\n")
+        self.addCleanup(setattr, resolver, "_upstream_readme_text", resolver._upstream_readme_text)
+        resolver._upstream_readme_text = lambda: (
+            "1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.10.1 or newer.\n")
+
+        resolver.resolve_readme_conflicts()
+
+        self.assertEqual("1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager)"
+                         " 2.10.1 or newer.\n", self.read("README.md"))
+
+
 if __name__ == "__main__":
     sys.exit(unittest.main(verbosity=2))

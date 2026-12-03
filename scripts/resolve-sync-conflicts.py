@@ -140,6 +140,42 @@ def resolve_bundle_conflicts():
         print("Resolved conflicts in patches-bundle.json by keeping fork bundle manifest")
 
 
+MANAGER_FLOOR = re.compile(r'Morphe Manager(?:\]\([^)\s]*\))?\s+(\d+(?:\.\d+)+)\s+or newer')
+
+
+def _upstream_readme_text():
+    """The README the merge is bringing in, if it is readable yet."""
+    for ref in ("MERGE_HEAD", "upstream/main", "upstream/HEAD"):
+        result = subprocess.run(["git", "show", f"{ref}:README.md"], capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout
+    return ""
+
+
+def sync_manager_floor(content, upstream_text):
+    """Name the same Morphe Manager floor upstream does.
+
+    Manager refuses a bundle patched by a newer patcher, so a fork README left
+    naming an older floor sends people to a Manager that turns the bundle down.
+    """
+    if not upstream_text:
+        return content
+    floors = [tuple(int(part) for part in match.split(".")) for match in MANAGER_FLOOR.findall(upstream_text)]
+    if not floors:
+        return content
+    floor_text = ".".join(str(part) for part in max(floors))
+
+    def repl(match):
+        current = ".".join(str(part) for part in tuple(int(part) for part in match.group(1).split(".")))
+        if current == floor_text:
+            return match.group(0)
+        start = match.start(1) - match.start(0)
+        end = match.end(1) - match.start(0)
+        return match.group(0)[:start] + floor_text + match.group(0)[end:]
+
+    return MANAGER_FLOOR.sub(repl, content)
+
+
 def resolve_readme_conflicts():
     readme_path = "README.md"
     if not os.path.exists(readme_path):
@@ -192,6 +228,7 @@ def resolve_readme_conflicts():
         deduped_lines.append(line)
 
     new_content = "".join(deduped_lines)
+    new_content = sync_manager_floor(new_content, _upstream_readme_text())
     with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(new_content)
     subprocess.run(["git", "add", readme_path], check=True)
