@@ -6,6 +6,7 @@ Every HushGram release, newest first.
 
 ### Features
 
+* `Show view counts on reels` is new under Reels. A reel's play count shows under its comment count, with a play sign in front. Instagram doesn't send it with every reel, so some show none. Starts off. Asked for in #936.
 * `Liquid glass` gains `Stretch between tabs`, `Glass buttons on Home's header`, `Glass share and comments sheets`, `Soft fade under glass top bars` and frosted edges for Home, Search, reels and stories. All start off. Asked for in #912.
 * `Home header buttons` is new in `Liquid glass`. It puts the buttons at the top of Home on one side of the centered logo, left or right. Asked for in #912.
 * The glass tab bar gets `Hide the pill's outline`, `Color saturation` and `Side margin` in `Liquid glass`, and `Tab bar height` gains Slim and Extra tall. Asked for in #875.
@@ -99,9 +100,13 @@ Every HushGram release, newest first.
 * `Download any video` lets 100 saves and 60 posts wait their turn. It used to stop at 20 and 10. Reported in #792.
 * A reel's long press sheet no longer pops up by itself right after you swipe to the next reel. Holding a reel with your finger down still opens it. Reported in #992.
 * The glass tab bar's icons stay in the middle of their places again, Search in its circle too, when Instagram puts something else in the bar or lays an icon out beside a label. A wide `Side margin` no longer pushes the tabs into each other, and a row Instagram centers stays centered. The diagnostic report also shows how the tab bar is laid out now. Reported in #997.
+* The glass tab bar's icons sit inside the pill again on the newer tab bar Instagram started showing this week. They were drawn above it, cut off, and left the pill empty. Reported in #987 and #997.
+* With `Pause HushGram` on, Instagram runs as it is from the first screen. The stories tray keeps Instagram's order and the heart's dot keeps Instagram's counts. Reported in #991.
+* A swipe that starts on the Instagram logo no longer opens HushGram's settings. A long press held still on the logo still does, with `Open settings from the logo` on. Reported in #991.
 
 ### Improvements
 
+* `Lock your messages` and `Lock all of Instagram` open as soon as your face is recognized, with no Confirm button to tap after it. Asked for in #1011.
 * HushGram now builds on Morphe patcher 2.8.1, so patching needs Morphe Manager 2.10.1 or newer. Older Managers ask for an update instead of patching. On a computer, use Morphe Desktop 2.6.1 or newer.
 * Every glass and blur switch now sits in one `Liquid glass` section. Your saved choices stay, and the tab bar's slide, sounds and hiding stay under Tab bar. Asked for in #912.
 * HushGram's own timers, like the full screen video slider and the feed seek bar, now rest while Instagram is in the background or the screen is off. Downloads and Background play still finish. Diagnostics gets a Background work part. Reported in #890.
@@ -116,6 +121,7 @@ Every HushGram release, newest first.
 * A new `If your account gets suspended` section near the bottom of HushGram settings says what to do and how to appeal, and opens Instagram's help page. Searching banned, suspended, disabled or appeal finds it.
 * HushGram settings have a new look, designed by StarDust-rs in #970, with category tiles drawn after the settings menu in [southstar21](https://github.com/southstar21dev/southstar21-patches). Categories sit on cards in five groups, each with a colored icon, and Ads and Privacy come first under Search. A category opens on its own page under a slim header, its icon and name centered side by side, and a row of chips at the top takes you to the other categories. The logo now sits beside HushGram's name in a smaller header.
 * When a switch needs Instagram to restart, a green `Tap to apply changes` button now shows under the settings, so it's hard to miss.
+* The glass tab bar preview in `Liquid glass` now sits inside its card with rounded corners, lined up with the rows around it, instead of running off both edges of the screen.
 
 ## 0.0.23 (2026-11-30)
 

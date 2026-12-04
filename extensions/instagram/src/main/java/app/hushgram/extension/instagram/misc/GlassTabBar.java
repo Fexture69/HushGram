@@ -2455,6 +2455,8 @@ public final class GlassTabBar {
         private boolean reelsMoved;
         /** Whether the content's or a screen's bottom margin changed in this frame's look, the same way (#835). */
         private boolean screensMoved;
+        /** Room above a floating pill for Messages' selection bar (D#838) and the lists behind it (D#966). */
+        private final PillRoom pillRoom = new PillRoom();
         /** When a frame was last held back for a layout ({@link #HOLD_BACK_MS}). */
         private long heldBackAt = Long.MIN_VALUE / 2;
         /**
@@ -3283,7 +3285,21 @@ public final class GlassTabBar {
             View parent = bar.getParent() instanceof View ? (View) bar.getParent() : null;
             int width = parent != null && parent.getWidth() > 0 ? parent.getWidth()
                     : bar.getResources().getDisplayMetrics().widthPixels;
-            room = lift + navRoom(floating);
+            // Padding: a change nobody here made is Instagram's, and becomes the new starting point.
+            if (bar.getPaddingLeft() != lastLeft || bar.getPaddingRight() != lastRight
+                    || bar.getPaddingTop() != lastTop || bar.getPaddingBottom() != lastBottom) {
+                originalLeft = bar.getPaddingLeft();
+                originalRight = bar.getPaddingRight();
+                originalTop = bar.getPaddingTop();
+                originalBottom = bar.getPaddingBottom();
+            }
+            // Instagram's newer bar pads itself for the navigation bar straight from the window's insets,
+            // while its height follows the 0 it was answered for a floating pill. Padding that already covers
+            // the navigation bar holds the room the pill keeps for it, so that room counts once: added on top,
+            // the tabs got a sliver at the top of the bar and their icons sat above the pill, cut off.
+            int nav = navRoom(floating);
+            int ownNav = nav > 0 && originalBottom >= nav ? nav : 0;
+            room = lift + nav;
             outerAsked = outerPx(width, density, Settings.GLASS_TAB_BAR_SIDE_MARGIN.get());
             outer = roomyOuter(width, outerAsked);
 
@@ -3299,18 +3315,10 @@ public final class GlassTabBar {
                 }
             }
 
-            // Padding: a change nobody here made is Instagram's, and becomes the new starting point.
-            if (bar.getPaddingLeft() != lastLeft || bar.getPaddingRight() != lastRight
-                    || bar.getPaddingTop() != lastTop || bar.getPaddingBottom() != lastBottom) {
-                originalLeft = bar.getPaddingLeft();
-                originalRight = bar.getPaddingRight();
-                originalTop = bar.getPaddingTop();
-                originalBottom = bar.getPaddingBottom();
-            }
             int left = originalLeft + outer + dp(INNER_DP);
             int right = originalRight + outer + dp(INNER_DP);
             int above = originalTop + gap();
-            int under = originalBottom + gap() + room;
+            int under = originalBottom - ownNav + gap() + room;
             if (left != bar.getPaddingLeft() || right != bar.getPaddingRight()
                     || above != bar.getPaddingTop() || under != bar.getPaddingBottom()) {
                 bar.setPadding(left, above, right, under);
@@ -3374,6 +3382,9 @@ public final class GlassTabBar {
                     raiseReels(parent.getContext());
                     keepTheStripOnTheReel(parent);
                 }
+                // Messages' selection bar stops above a floating pill, which drew over it and took its taps (D#838),
+                // and a list behind the pill gets room for its last row (D#966).
+                if (pillRoom.keep(bar, floating, now)) screensMoved = true;
             }
             arrangeTabs();
         }
@@ -3793,6 +3804,7 @@ public final class GlassTabBar {
             if (scrollHide != null) scrollHide.restoreNow();
             showAgain();
             sheetFoot.hide();
+            pillRoom.release();
             bar.getViewTreeObserver().removeOnPreDrawListener(this);
             // A catch-up waiting in the queue would hold this bar after it's gone; the next frame
             // after it comes back arranges another.
@@ -3817,6 +3829,7 @@ public final class GlassTabBar {
             if (!liquid) scaleTo(1f);
             putIconsBack();
             sheetFoot.hide();
+            pillRoom.release();
             pill.discard();
         }
 
