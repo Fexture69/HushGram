@@ -223,5 +223,78 @@ class SyncConflictTests(unittest.TestCase):
                          " 2.10.1 or newer.\n", self.read("README.md"))
 
 
+    def test_deleted_setting_setup_lines_are_dropped(self):
+        self.write("extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/Settings.java",
+                   "public class Settings extends BaseSettings {\n"
+                   "    public static final BooleanSetting KEPT = new BooleanSetting(\"kept\", false);\n"
+                   "}\n")
+        self.write("extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/SomeTest.java",
+                   "class SomeTest {\n"
+                   "    void prepare() {\n"
+                   "        Settings.KEPT.save(true);\n"
+                   "        Settings.SIGN_IN_NOTICE_HIDDEN.save(true);\n"
+                   "    }\n"
+                   "    void close() {\n"
+                   "        Settings.SIGN_IN_NOTICE_HIDDEN.resetToDefault();\n"
+                   "    }\n"
+                   "}\n")
+
+        removed, left_alone = resolver.prune_deleted_setting_references()
+
+        self.assertEqual([], left_alone)
+        self.assertEqual(["SIGN_IN_NOTICE_HIDDEN"], [name for _, name in removed])
+        self.assertEqual("class SomeTest {\n"
+                         "    void prepare() {\n"
+                         "        Settings.KEPT.save(true);\n"
+                         "    }\n"
+                         "    void close() {\n"
+                         "    }\n"
+                         "}\n", self.read("extensions/instagram/src/test/java/app/hushgram/"
+                                           "extension/instagram/settings/SomeTest.java"))
+
+    def test_a_deleted_setting_a_test_asserts_on_is_left_alone(self):
+        self.write("extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/Settings.java",
+                   "public class Settings extends BaseSettings {\n"
+                   "}\n")
+        use = ("class SomeTest {\n"
+               "    void prepare() {\n"
+               "        Settings.SIGN_IN_NOTICE_HIDDEN.save(true);\n"
+               "    }\n"
+               "    void hides() {\n"
+               "        assertFalse(Settings.SIGN_IN_NOTICE_HIDDEN.savedValue());\n"
+               "    }\n"
+               "}\n")
+        self.write("extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/SomeTest.java", use)
+
+        removed, left_alone = resolver.prune_deleted_setting_references()
+
+        self.assertEqual([], removed)
+        self.assertEqual(["SIGN_IN_NOTICE_HIDDEN"], [name for _, name in left_alone])
+        self.assertEqual(use, self.read("extensions/instagram/src/test/java/app/hushgram/"
+                                        "extension/instagram/settings/SomeTest.java"))
+
+    def test_a_setting_inherited_from_base_settings_still_exists(self):
+        self.write("extensions/shared/library/src/main/java/app/hushgram/extension/shared/settings/BaseSettings.java",
+                   "public class BaseSettings {\n"
+                   "    public static final BooleanSetting PAUSED = new BooleanSetting(\"paused\", false);\n"
+                   "}\n")
+        self.write("extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/Settings.java",
+                   "public class Settings extends BaseSettings {\n"
+                   "}\n")
+        use = ("class SomeTest {\n"
+               "    void prepare() {\n"
+               "        Settings.PAUSED.save(true);\n"
+               "    }\n"
+               "}\n")
+        self.write("extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/SomeTest.java", use)
+
+        removed, left_alone = resolver.prune_deleted_setting_references()
+
+        self.assertEqual([], removed)
+        self.assertEqual([], left_alone)
+        self.assertEqual(use, self.read("extensions/instagram/src/test/java/app/hushgram/"
+                                        "extension/instagram/settings/SomeTest.java"))
+
+
 if __name__ == "__main__":
     sys.exit(unittest.main(verbosity=2))

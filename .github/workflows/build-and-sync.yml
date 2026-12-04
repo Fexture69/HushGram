@@ -179,6 +179,36 @@ jobs:
         run: |
           python3 scripts/resolve-sync-conflicts.py --l10n
 
+      - name: Drop references to settings upstream deleted
+        run: |
+          set -euo pipefail
+          CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+          if [ "$CURRENT_BRANCH" = "HEAD" ]; then
+            CURRENT_BRANCH="${{ (github.event_name == 'workflow_dispatch' && inputs.target_branch != '' && inputs.target_branch != 'current') && inputs.target_branch || github.ref_name }}"
+          fi
+          case "$CURRENT_BRANCH" in
+            main|Hi|hi|dev) ;;
+            *)
+              echo "Skipping stale-setting cleanup on branch $CURRENT_BRANCH"
+              exit 0
+              ;;
+          esac
+
+          python3 -u scripts/resolve-sync-conflicts.py --post-sync
+
+          if git diff --quiet -- extensions; then
+            echo "No stale setting references to drop."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extensions
+          git commit -m "chore(sync): drop setup lines for settings upstream deleted [skip ci]"
+          # Kept local on purpose: the release step's push carries it, so this run builds and
+          # publishes the pruned sources without queueing a second build of the same commit.
+          echo "Committed the stale-setting cleanup; the release step pushes it with $CURRENT_BRANCH."
+
       - name: Cache Robolectric SDK artifacts
         uses: actions/cache@v4
         with:
@@ -209,6 +239,7 @@ jobs:
           ./gradlew :extensions:instagram:testDebugUnitTest \
             --tests app.hushgram.extension.instagram.settings.SettingsDialogBoundaryTest \
             --tests app.hushgram.extension.instagram.settings.SettingsCardsTest \
+            --tests app.hushgram.extension.instagram.settings.SettingsRedesignTest \
             --tests app.hushgram.extension.instagram.settings.CategoryPagesSettingsTest \
             --tests app.hushgram.extension.instagram.misc.DeviceSpoofTest \
             --tests app.hushgram.extension.instagram.misc.SpoofLocationTest \

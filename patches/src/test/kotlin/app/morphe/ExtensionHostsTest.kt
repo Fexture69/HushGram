@@ -106,11 +106,18 @@ class ExtensionHostsTest {
     private companion object {
         /**
          * The hosts the README's Privacy section names: the source code link, Instagram's own site,
-         * for the link Send downloads to another app builds and the profile link See who a story
-         * mentions opens inside Instagram, the Ko-fi page the Support HushGram row opens in a
-         * browser, and the GitHub file the OpenMoji emoji pack downloads from (#166).
+         * for the link Send downloads to another app builds, the profile link See who a story
+         * mentions opens inside Instagram and the help page If your account gets suspended opens,
+         * the Ko-fi page the Support HushGram row opens in a browser, and the GitHub file the
+         * OpenMoji emoji pack downloads from (#166).
          */
-        val ALLOWED_HOSTS = setOf("github.com", "www.instagram.com", "ko-fi.com", "raw.githubusercontent.com")
+        val ALLOWED_HOSTS = setOf(
+            "github.com",
+            "www.instagram.com",
+            "help.instagram.com",
+            "ko-fi.com",
+            "raw.githubusercontent.com",
+        )
 
         /**
          * The files that may open a connection. The save pipeline's Downloader fetches what the

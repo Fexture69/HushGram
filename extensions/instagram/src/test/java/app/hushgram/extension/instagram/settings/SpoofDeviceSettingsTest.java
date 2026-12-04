@@ -55,7 +55,6 @@ public class SpoofDeviceSettingsTest {
         BaseSettings.PAUSED.save(false);
         PauseForTests.resume();
         BaseSettings.SAFE_MODE.save(false);
-        Settings.SIGN_IN_NOTICE_HIDDEN.save(true);
     }
 
     @After
@@ -67,7 +66,6 @@ public class SpoofDeviceSettingsTest {
         Settings.SPOOF_DEVICE_PROFILE.resetToDefault();
         BaseSettings.PAUSED.save(false);
         PauseForTests.resume();
-        Settings.SIGN_IN_NOTICE_HIDDEN.resetToDefault();
     }
 
     private void open(boolean installed) throws Exception {

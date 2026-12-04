@@ -644,10 +644,97 @@ def resolve_generic_conflicts():
             subprocess.run(["git", "add", path], check=True)
             print(f"Auto-resolved conflicts in {path} using doc preference")
 
+SETTING_DECL = re.compile(
+    r'^\s*(?:(?:public|protected|private)\s+)?static\s+final\s+[\w.$<>\[\], ?]+?\s+([A-Z][A-Z0-9_]*)\s*=',
+    re.MULTILINE,
+)
+SETTING_REF = re.compile(r'(?<![\w.])(?:Settings|BaseSettings)\.([A-Z][A-Z0-9_]*)\b')
+SETTING_SETUP_LINE = re.compile(
+    r'^\s*(?:Settings|BaseSettings)\.([A-Z][A-Z0-9_]*)\s*\.\s*(?:save|resetToDefault)\s*\([^;]*\);\s*$'
+)
+
+
+def _java_sources(root="."):
+    for path in sorted(glob.glob(os.path.join(root, "extensions", "**", "*.java"), recursive=True)):
+        parts = path.replace(os.sep, "/").split("/")
+        if "build" in parts or "testFixtures" in parts:
+            continue
+        yield path
+
+
+def declared_setting_names(root="."):
+    """Every settings constant the tree still declares, by name.
+
+    Every source file counts, so a setting declared outside `settings/` is never
+    mistaken for a deleted one.
+    """
+    names = set()
+    for path in _java_sources(root):
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            names.update(SETTING_DECL.findall(f.read()))
+    return names
+
+
+def prune_deleted_setting_references(root="."):
+    """Drop test setup lines for settings the merged tree no longer declares.
+
+    Upstream sometimes deletes a setting and the setup and teardown lines that
+    touched it in every test. The fork's own tests that copied that setup are
+    left naming a constant that no longer exists, so the build stops compiling
+    before anything runs. Only whole `Settings.NAME.save(...)` and
+    `.resetToDefault()` lines go, and only when the file makes no other use of
+    NAME, so a test that asserts on the setting still fails loudly instead of
+    quietly losing an assertion.
+
+    Returns the removed lines and the uses it left alone.
+    """
+    declared = declared_setting_names(root)
+    removed = []
+    left_alone = []
+    for path in _java_sources(root):
+        with open(path, "r", encoding="utf-8", errors="replace", newline="") as f:
+            lines = f.readlines()
+        stale = {name for name in SETTING_REF.findall("".join(lines)) if name not in declared}
+        if not stale:
+            continue
+        drop = set()
+        for name in sorted(stale):
+            pattern = re.compile(rf'(?<![\w.])(?:Settings|BaseSettings)\.{name}\b')
+            uses = [index for index, line in enumerate(lines) if pattern.search(line)]
+            if all(
+                (match := SETTING_SETUP_LINE.match(lines[index])) and match.group(1) == name
+                for index in uses
+            ):
+                drop.update(uses)
+                removed.append((path, name))
+            else:
+                left_alone.append((path, name))
+        if not drop:
+            continue
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.writelines(line for index, line in enumerate(lines) if index not in drop)
+    return removed, left_alone
+
+
+def post_sync():
+    """Report what the merged tree can no longer compile, and drop what is safe to drop."""
+    removed, left_alone = prune_deleted_setting_references()
+    for path, name in removed:
+        print(f"Dropped the setup line for the deleted setting {name} from {path}")
+    for path, name in left_alone:
+        print(f"::warning file={path}::Settings.{name} no longer exists; fix this use by hand.")
+    if not removed and not left_alone:
+        print("Every setting the extension names still exists.")
+    return 0
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] in ("--l10n", "-l10n"):
         resolve_l10n_translations()
         return 0
+
+    if len(sys.argv) > 1 and sys.argv[1] in ("--post-sync",):
+        return post_sync()
 
     unmerged = get_unmerged_files()
     marker_files = get_conflict_marker_files()
@@ -676,6 +763,7 @@ def main():
     resolve_blocked_posts_test_conflicts()
     resolve_changelog_conflicts()
     resolve_generic_conflicts()
+    post_sync()
 
     try:
         if os.name != "nt" and os.path.exists("gradlew"):

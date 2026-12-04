@@ -88,6 +88,8 @@ public class SettingsRedesignTest {
             {CategoryGroups.LOOK, "Tab bar", CategoryTiles.INDIGO},
             {CategoryGroups.LOOK, "Liquid glass", CategoryTiles.CYAN},
             {CategoryGroups.HUSHGRAM, "Version warnings", CategoryTiles.INDIGO},
+            // HushGram only: Instagram's own testing tools, which this fork's build keeps.
+            {CategoryGroups.HUSHGRAM, "Developer", CategoryTiles.GREY},
             {CategoryGroups.HUSHGRAM, "Settings entry", CategoryTiles.INDIGO},
             {CategoryGroups.HUSHGRAM, "Set when you patched", CategoryTiles.INDIGO},
             {CategoryGroups.HUSHGRAM, "Settings backup", CategoryTiles.TEAL},
