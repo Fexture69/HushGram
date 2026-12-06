@@ -223,6 +223,67 @@ class SyncConflictTests(unittest.TestCase):
                          " 2.10.1 or newer.\n", self.read("README.md"))
 
 
+    def test_extension_hosts_test_keeps_hosts_each_side_added(self):
+        path = "patches/src/test/kotlin/app/morphe/ExtensionHostsTest.kt"
+        self.write(path,
+                   "    private companion object {\n"
+                   "        /**\n"
+                   "<<<<<<< HEAD\n"
+                   "         * Fork wording.\n"
+                   "         */\n"
+                   "        val ALLOWED_HOSTS = setOf(\n"
+                   "            \"github.com\",\n"
+                   "            \"ko-fi.com\",\n"
+                   "=======\n"
+                   "         * Upstream wording.\n"
+                   "         */\n"
+                   "        val ALLOWED_HOSTS = setOf(\n"
+                   "            \"github.com\", \"help.instagram.com\",\n"
+                   ">>>>>>> upstream/main\n"
+                   "        )\n"
+                   "    }\n")
+
+        resolver.resolve_extension_hosts_test_conflicts()
+
+        self.assert_resolved(path, ['"github.com",', '"ko-fi.com",', '"help.instagram.com",',
+                                    "val ALLOWED_HOSTS = setOf("])
+        self.assertEqual(1, self.read(path).count("val ALLOWED_HOSTS"))
+        self.assertIn("         */\n        val ALLOWED_HOSTS", self.read(path))
+
+    def test_extension_hosts_test_takes_upstream_when_it_names_every_host(self):
+        path = "patches/src/test/kotlin/app/morphe/ExtensionHostsTest.kt"
+        upstream = ("        val ALLOWED_HOSTS = setOf(\n"
+                    "            \"github.com\", \"www.instagram.com\", \"help.instagram.com\",\n")
+        self.write(path,
+                   "    private companion object {\n"
+                   "<<<<<<< HEAD\n"
+                   "        val ALLOWED_HOSTS = setOf(\n"
+                   "            \"github.com\",\n"
+                   "=======\n"
+                   + upstream +
+                   ">>>>>>> upstream/main\n"
+                   "        )\n"
+                   "    }\n")
+
+        resolver.resolve_extension_hosts_test_conflicts()
+
+        self.assert_resolved(path, ['"github.com", "www.instagram.com", "help.instagram.com",'])
+
+    def test_extension_hosts_test_leaves_an_unrelated_hunk_unresolved(self):
+        path = "patches/src/test/kotlin/app/morphe/ExtensionHostsTest.kt"
+        self.write(path,
+                   "class ExtensionHostsTest {\n"
+                   "<<<<<<< HEAD\n"
+                   "    fun fork() = 1\n"
+                   "=======\n"
+                   "    fun upstream() = 2\n"
+                   ">>>>>>> upstream/main\n"
+                   "}\n")
+
+        resolver.resolve_extension_hosts_test_conflicts()
+
+        self.assertIn("<<<<<<<", self.read(path))
+
     def test_deleted_setting_setup_lines_are_dropped(self):
         self.write("extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/Settings.java",
                    "public class Settings extends BaseSettings {\n"

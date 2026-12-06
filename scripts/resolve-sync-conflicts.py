@@ -8,14 +8,27 @@ import re
 import subprocess
 import sys
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 # Matches one conflict hunk; either side may be empty (a delete/modify conflict).
 CONFLICT_BLOCK = re.compile(
     r'<<<<<<< [^\n]*\n(?P<ours>.*?)\n?^=======\r?\n(?P<theirs>.*?)\n?^>>>>>>> [^\n]*\n',
     re.DOTALL | re.MULTILINE,
 )
 
+# A host literal in ExtensionHostsTest's ALLOWED_HOSTS set.
+HOST_LITERAL = re.compile(r'"((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})"')
+
 def get_unmerged_files():
-    res = subprocess.run(["git", "diff", "--name-only", "--diff-filter=U"], capture_output=True, text=True)
+    res = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=U"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
     return [line.strip() for line in res.stdout.splitlines() if line.strip()]
 
 def get_conflict_marker_files():
@@ -23,6 +36,8 @@ def get_conflict_marker_files():
         ["git", "grep", "-l", "-E", r"^(<<<<<<< |=======$|>>>>>>> )"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     files = [line.strip() for line in res.stdout.splitlines() if line.strip()]
     verified = []
@@ -146,7 +161,13 @@ MANAGER_FLOOR = re.compile(r'Morphe Manager(?:\]\([^)\s]*\))?\s+(\d+(?:\.\d+)+)\
 def _upstream_readme_text():
     """The README the merge is bringing in, if it is readable yet."""
     for ref in ("MERGE_HEAD", "upstream/main", "upstream/HEAD"):
-        result = subprocess.run(["git", "show", f"{ref}:README.md"], capture_output=True, text=True)
+        result = subprocess.run(
+            ["git", "show", f"{ref}:README.md"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout
     return ""
@@ -514,6 +535,53 @@ def merge_union(match):
         return ours + "\n"
     return ours + "\n" + theirs + "\n"
 
+def resolve_extension_hosts_test_conflicts():
+    """Union the allowed hosts both sides name in ExtensionHostsTest.kt.
+
+    Upstream and the fork each add hosts to ALLOWED_HOSTS: upstream added
+    help.instagram.com while the fork named its own links. Taking one side
+    makes the test reject a host the other side's README section documents,
+    so both lists have to survive the merge.
+    """
+    path = "patches/src/test/kotlin/app/morphe/ExtensionHostsTest.kt"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    if "<<<<<<<" not in content:
+        return
+
+    def repl(match):
+        ours = match.group("ours")
+        theirs = match.group("theirs")
+        if "ALLOWED_HOSTS" not in ours and "ALLOWED_HOSTS" not in theirs:
+            return match.group(0)
+        our_hosts = HOST_LITERAL.findall(ours)
+        their_hosts = HOST_LITERAL.findall(theirs)
+        if not our_hosts and not their_hosts:
+            return match.group(0)
+        if set(our_hosts) <= set(their_hosts):
+            return theirs + "\n"
+        if set(their_hosts) <= set(our_hosts):
+            return ours + "\n"
+        merged = list(dict.fromkeys(their_hosts + our_hosts))
+        comments = [
+            line for line in theirs.splitlines()
+            if line.lstrip().startswith(("*", "/**", "*/"))
+            and "ALLOWED_HOSTS" not in line
+        ]
+        body = ["        val ALLOWED_HOSTS = setOf("]
+        body.extend(f'            "{host}",' for host in merged)
+        return "\n".join(comments + body) + "\n"
+
+    new_content = CONFLICT_BLOCK.sub(repl, content)
+    if new_content == content:
+        return
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(new_content)
+    subprocess.run(["git", "add", path], check=True)
+    print(f"Resolved conflicts in {path}")
+
 def resolve_patch_family_and_status_conflicts():
     for path in [
         "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/PatchFamily.java",
@@ -757,6 +825,7 @@ def main():
     resolve_obfuscated_identity_test_conflicts()
     resolve_settings_dialog_boundary_test_conflicts()
     resolve_neutral_defaults_settings_test_conflicts()
+    resolve_extension_hosts_test_conflicts()
     resolve_patch_family_and_status_conflicts()
     resolve_configuration_backup_conflicts()
     resolve_issue_template_conflicts()
