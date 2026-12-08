@@ -50,7 +50,8 @@ import app.hushgram.extension.shared.settings.HushgramPause;
  * ({@link VideoFrameRate}), since a screen that decides per layer otherwise lowers the rate under a
  * video even with the window holding the fastest mode (#868). With Match the video's frame rate on as
  * well, a playing video's window gets the fastest mode the video's frame rate divides into instead, and
- * this request back once the video stops.
+ * this request back once the video stops. While a video holds its window that way, this class leaves it
+ * alone ({@link VideoFrameRate#videoHolds}): its fastest mode went over a 48 fps reel's 96 Hz (#868).
  */
 public final class RefreshRate {
     /** Windows this class set a mode on, so turning it off only undoes its own request. */
@@ -154,8 +155,10 @@ public final class RefreshRate {
                 // Only a window this class set, and only while it still holds this class's request.
                 if (ours != null && params.preferredDisplayModeId == ours) {
                     params.preferredDisplayModeId = 0;
-                    params.preferredRefreshRate = 0f;
                     window.setAttributes(params);
+                } else if (ours != null) {
+                    // A playing video holds the window: it gives back no preference, not this class's mode.
+                    VideoFrameRate.videoHolds(window, ours, 0);
                 }
                 return;
             }
@@ -163,32 +166,15 @@ public final class RefreshRate {
             int[] current = new int[1];
             Mode[] modes = source.modes(activity, current);
             int id = fastestId(current[0], modes);
-            if (id == 0) return;
-
-            float fastestRate = 0f;
-            if (modes != null) {
-                for (Mode mode : modes) {
-                    if (mode != null && mode.id == id) {
-                        fastestRate = mode.hertz;
-                        break;
-                    }
-                }
-            }
-
-            boolean changed = false;
-            if (params.preferredDisplayModeId != id) {
-                params.preferredDisplayModeId = id;
-                changed = true;
-            }
-            if (fastestRate > 0f && Math.abs(params.preferredRefreshRate - fastestRate) > 0.5f) {
-                params.preferredRefreshRate = fastestRate;
-                changed = true;
-            }
-
-            if (changed) {
-                window.setAttributes(params);
+            if (id == 0 || params.preferredDisplayModeId == id) return;
+            // A playing video holds the window at a mode it fits (#868): that stays, and this one comes back after.
+            if (VideoFrameRate.videoHolds(window, -1, id)) {
                 asked.put(activity, id);
+                return;
             }
+            params.preferredDisplayModeId = id;
+            window.setAttributes(params);
+            asked.put(activity, id);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.REFRESH_RATE, "mode request", failure);
         }
