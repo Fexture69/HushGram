@@ -4,8 +4,8 @@
   <img src="https://img.shields.io/badge/version-0.0.24-E1306C" alt="Version 0.0.24">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License GPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Android%209%2B-3DDC84" alt="Platform Android 9+">
-  <img src="https://img.shields.io/badge/Instagram-457.0.0.55.73-E1306C" alt="Instagram 457.0.0.55.73">
-  <img src="https://img.shields.io/badge/for-Morphe%20Manager%202.10.2%2B-8A2BE2" alt="For Morphe Manager 2.10.2 or newer">
+  <img src="https://img.shields.io/badge/Instagram-458.0.0.58.163-E1306C" alt="Instagram 458.0.0.58.163">
+  <img src="https://img.shields.io/badge/for-Morphe%20Manager%202.11.0%2B-8A2BE2" alt="For Morphe Manager 2.11.0 or newer">
 </p>
 
 <p align="center">
@@ -32,9 +32,9 @@ This project has no connection to Meta or to the Morphe project. Neither endorse
 
 ## Install
 
-1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.10.2 or newer.
+1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.11.0 or newer.
 2. Add this fork as a patch source by opening [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram) on your phone. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/Fexture69/HushGram` (or `github.com/Fexture69/HushGram/tree/Hi` for a specific branch). Use HushGram as your only Instagram source (disable or remove upstream `SysAdminDoc/HushGram` if installed), since mixing two Instagram sources can stop patching.
-3. Get Instagram 457.0.0.55.73 from APKMirror. Take [the bundle labelled (arm64-v8a) (480-640dpi) (Android 9.0+), build 386314341](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/). APKMirror lists multiple arm64 bundles for this version, so check the build number. The version's other builds work too (see [Supported Instagram builds](#supported-instagram-builds)).
+3. Get Instagram 458.0.0.58.163 from APKMirror. Take [the bundle labelled (arm64-v8a) (640dpi) (Android 9.0+), build 386421780](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-458-0-0-58-163-release/). The 458 builds for older 32-bit phones and emulators aren't checked yet (see [Supported Instagram builds](#supported-instagram-builds)).
 4. Uninstall the Instagram you got from the Play Store. The patched app is signed with your own key, so Android won't install it over Meta's. Uninstalling signs you out, so have your password and two-factor codes ready. On a rooted phone, Manager's Root Mount can lay HushGram over the Play Store app instead, and you stay signed in.
 5. In Morphe Manager, pick the Instagram file, keep the default patch selection or change it, and patch.
 6. Open HushGram settings and turn on what you want. It's at the top of Instagram's Settings and activity. A long press on the Instagram logo at the top of your feed opens it too.
@@ -94,7 +94,7 @@ This fork is [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plu
 
 ## Patches
 
-There are 218 patches for `com.instagram.android`, checked against Instagram 457.0.0.55.73. Manager's simple mode includes 213 of them, so you don't need Expert mode to get any feature below. A patch that comes in this way changes nothing until you turn its switch on in HushGram settings, and each description says where that switch is. A few start on: Hide ads, Sanitize sharing links, Open links in external browser, Remove build expired popup, Hide suggested posts, Hide suggested stories, Hide Meta AI's search and posts switches, Show if a profile follows you, Download any reel, Download any story, Keep the reel speed, Open reel links on that reel, Keep story buttons below the story and Back closes the comment photo. Story ring size and Default playback quality start on too, but they keep Instagram's own size and quality until you pick one. Tab bar layout has no switch at all and keeps the bar Instagram gives you until you pick another.
+There are 219 patches for `com.instagram.android`, checked against Instagram 458.0.0.58.163. Manager's simple mode includes 214 of them, so you don't need Expert mode to get any feature below. A patch that comes in this way changes nothing until you turn its switch on in HushGram settings, and each description says where that switch is. A few start on: Hide ads, Sanitize sharing links, Open links in external browser, Remove build expired popup, Hide suggested posts, Hide suggested stories, Hide Meta AI's search and posts switches, Show if a profile follows you, Download any reel, Download any story, Keep the reel speed, Open reel links on that reel, Keep story buttons below the story and Back closes the comment photo. Story ring size and Default playback quality start on too, but they keep Instagram's own size and quality until you pick one. Tab bar layout has no switch at all and keeps the bar Instagram gives you until you pick another.
 
 Five patches stay out of simple mode. Tick them in Manager's patch list (Expert mode, then **Choose patches**) if you want them:
 
@@ -266,7 +266,7 @@ In Expert mode the patches are grouped under Ads, Ghost mode, Privacy, Messages,
 | `Save comment photo` | Adds Save to the menu you get by pressing and holding a comment that has its own photo, GIF or sticker, saving the largest size Instagram sent. A GIF or sticker is saved as a .gif in Pictures/Instagram, taken from Instagram's own copy, not Giphy. If Instagram lists only an animated WebP or an MP4 for it, you get that file instead, and an MP4 goes in Movies/Instagram like a video. It can also add a GIF reply to a comment with a GIF, sending that same GIF back as your reply, or show a comment GIF's or sticker's name in that menu. A GIF it saved, picked again from your gallery in a comment, goes up animated instead of as a still. Favorite comment GIFs keeps GIFs you like in a list on your phone, to send again as a reply from any comment's menu. Starts off. Turn it on in HushGram settings > Comments. | Included |
 | `Save in the post menu` | Adds Save to the menu behind the three dots on posts in your feed, and switches that take the Save button, the Like button, the counts or the "Liked by" line off them. Starts off. Turn them on in HushGram settings > Feed. | Included |
 | `Save profile picture` | Adds Save profile picture, View profile picture, Copy username, Copy full name and Copy bio to the menu on someone's profile. View opens the picture full screen and lets you zoom. Starts off. Turn it on in HushGram settings > Downloads. | Included |
-| `Saved on your profile` | Adds a bookmark to the tabs on your own profile, beside posts, reels and tagged, that opens Saved on All, a handle to drag through Saved and your collections, and switches that hide the + for a new collection, Saved's Reels tab and the Saved bookmark on the Search tab. The same handle can run down Home and your chats. All start off. Turn them on in HushGram settings > Profiles, Feed and Messages. The bookmarks need an Instagram restart. | Included |
+| `Saved on your profile` | Adds a bookmark to the tabs on your own profile, beside posts, reels and tagged, that opens Saved on All, a handle to drag through Saved and your collections, and switches that hide the + for a new collection, Saved's Reels tab and the Saved bookmark on the Search tab. The same handle can run down Home and your chats, and a Likes row can sit at the top of the screen your profile's three lines open. All start off. Turn them on in HushGram settings > Profiles, Feed and Messages. The bookmarks need an Instagram restart. | Included |
 | `Search blocked accounts` | Adds a search box above your blocked accounts that finds them by username or name. While you type, the rest of your list loads page by page, and a line under the box says how many matched out of how many loaded. Starts off. Turn it on in HushGram settings > Ads and privacy. | Included |
 | `Search comments` | Adds a search box above a post's comments. Type a word or a name and the comments scroll to the next one that has it, loading more as they go. The arrows step forward and back through the matches. Replies you haven't opened aren't searched. A second switch opens the same post's or reel's comments where you left off. Both start off. Turn them on in HushGram settings > Comments. | Included |
 | `See who a story mentions` | Adds a small label in a story's header showing how many accounts it mentions. Tap it for a list and tap an account to open their profile. Starts off. Turn it on in HushGram settings > Stories. | Included |
@@ -310,6 +310,7 @@ In Expert mode the patches are grouped under Ads, Ghost mode, Privacy, Messages,
 | `Swipe left to open the profile` | Makes a left swipe on a reel open the profile of the person who posted it, like Instagram used to. Tap Friends at the top to reach your friends' reels. Starts off. Turn it on in HushGram settings > Reels. | Included |
 | `Swipe through a chat's photos and posts` | Open a photo, video or shared post from a chat and swipe up through the chat's other photos, videos and shared posts, in chat order. Starts off. Turn it on in HushGram settings > Messages. | Included |
 | `Swipe through a chat's reels` | Swiping up on a reel you opened from a chat goes through the other reels shared in that chat before any suggested reels, can stop after them and can leave out the ones you sent. Reels shared in chats can also stay closed when tapped. All start off. Turn them on in HushGram settings > Messages. | Included |
+| `Swipe through liked reels` | A reel you open from Likes in Your activity swipes through the reels you liked, in the order Likes shows them, instead of ones Instagram picks, and stops at the last one it has loaded. Photos and carousels open as before. Starts off. Turn it on in HushGram settings > Reels. | Included |
 | `Swipe through saved reels` | A reel you open in Reels from your saved posts or a collection, with Watch more reels or a tap, swipes through the reels you saved there instead of ones Instagram picks, and stops at the last one. Starts off. Turn it on in HushGram settings > Reels. | Included |
 | `Tab bar layout` | Lets you keep the newer tab bar, where you swipe between every tab, or the classic one, instead of the one Instagram picks for your account. Starts on Instagram's choice. Pick one in HushGram settings > Tab bar. | Included |
 | `Tap a feed video to pause it` | A tap on the video playing in a feed pauses it in place instead of opening it in Reels, and another tap plays it again. Ads keep Instagram's own tap. Starts off. Turn it on in HushGram settings > Feed. Another switch there stops any tap on a feed video from opening Reels, with or without the pause. | Included |
@@ -379,7 +380,7 @@ If Instagram crashes within a minute of starting three times in a row, HushGram 
 - **Can't find the settings.** Long-press Instagram's home screen icon and tap **HushGram settings**. If there's no way in at all, refresh the source in Manager and patch again.
 - **Switches do nothing.** Refreshing a source only downloads patches. The switches live inside the patched app, so patch and install again. Some switches need Instagram restarted, and their description says so.
 - **Package conflict or App not installed.** Android won't replace an app with one signed by a different key. Update with the key the installed build used, or uninstall the differently signed app first. That deletes its data, so make sure you can sign in again.
-- **Unsupported Version.** Manager is told one 457.0.0.55.73 build per kind of phone (the codes in [Supported Instagram builds](#supported-instagram-builds)), so it says this for a build meant for another kind of phone or any other version. The other screen density builds listed there patch cleanly in HushGram's tests even though Manager calls them unsupported. Anything else may work, but nobody has checked it.
+- **Unsupported Version.** Manager is told one 458.0.0.58.163 build per kind of phone (the codes in [Supported Instagram builds](#supported-instagram-builds)), so it says this for a build meant for another kind of phone or any other version. Anything else may work, but nobody has checked it.
 - **Patching stops on one patch.** Check that you're patching a supported build, and if several patch sources are enabled, try HushGram alone. If it still stops, open an issue naming the patch, your Manager version and the error.
 - **Patching runs out of memory.** Turn on **Use embedded VM** in Manager's settings and patch again. Instagram's DEX index and resource table can exceed a 256 MB heap before HushGram's patches run. Desktop 1.19.1 passed with a 512 MB heap. That desktop result hasn't been verified on Android.
 - **Instagram won't stay open long enough to reach settings.** Create an empty file named `hushgram-safe-mode` in `Android/data/com.instagram.android/files` (a computer or a file manager can reach it). HushGram starts paused until you delete it.
@@ -407,12 +408,10 @@ For something that's broken, use the [bug form](https://github.com/SysAdminDoc/H
 | Field | Value |
 | --- | --- |
 | Package | `com.instagram.android` |
-| Version | `457.0.0.55.73` |
-| arm64-v8a builds | `386314341` (480-640dpi), for most phones. `386314297` (480dpi) is another build of the same release |
-| armeabi-v7a build | `386314340`, for older 32-bit phones |
-| x86_64 build | `386314286`, for 64-bit emulators |
-| x86 build | Meta hasn't published one for this version |
-| Minimum Android version | Android 9 (API 28) for every ABI |
+| Version | `458.0.0.58.163` |
+| arm64-v8a build | `386421780` (640dpi), for most phones |
+| armeabi-v7a, x86 and x86_64 builds | Not checked yet for this version |
+| Minimum Android version | Android 9 (API 28) |
 | Where to get it | [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/) |
 
 Other Instagram versions haven't been checked. Meta can publish different APKs under one version name, so go by the build number too.

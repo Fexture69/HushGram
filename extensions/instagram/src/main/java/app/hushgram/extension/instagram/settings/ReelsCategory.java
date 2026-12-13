@@ -34,6 +34,7 @@ import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragme
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelCapCountRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelSeekGapRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelSkipLengthRow;
+import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelTabBarGapRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.scrollBreakLengthRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.scrollBreakRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.toggle;
@@ -390,6 +391,7 @@ final class ReelsCategory {
                     L10n.t("A reel plays up behind the clock instead of under a black strip, with a soft shade at the "
                             + "top so the clock stays easy to read. The Reels top bar sits below the clock. When Full "
                             + "screen Reels hides the status bar, that comes first.")));
+            reels.add(reelTabBarGapRow(context));
         }
         if (build.contains(PatchFamily.KEEP_REEL_SPEED)) {
             reels.add(toggle(context, Settings.KEEP_REEL_SPEED, L10n.t("Keep the reel speed"),
@@ -536,6 +538,12 @@ final class ReelsCategory {
                     L10n.t("A reel you open in Reels from your saved posts or a collection, with Watch more reels "
                             + "or a tap, swipes through the reels you saved there instead of ones Instagram picks, "
                             + "and stops at the last one.")));
+        }
+        if (build.contains(PatchFamily.LIKED_REELS_SWIPE)) {
+            reels.add(toggle(context, Settings.SWIPE_LIKED_REELS, L10n.t("Swipe through liked reels"),
+                    L10n.t("A reel you open from Likes swipes through the reels you liked, in the order Likes "
+                            + "shows them, instead of ones Instagram picks, and stops at the last one it has "
+                            + "loaded.")));
         }
         if (build.contains(PatchFamily.SWIPE_TO_PROFILE)) {
             reels.add(toggle(context, Settings.REEL_SWIPE_TO_PROFILE, L10n.t("Swipe left to open the profile"),
