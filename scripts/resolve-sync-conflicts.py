@@ -208,6 +208,12 @@ def resolve_readme_conflicts():
             head_part = m.group("ours")
             up_part = m.group("theirs")
             if "Fexture69" in head_part and "SysAdminDoc/HushGram" in up_part:
+                head_lines = head_part.splitlines()
+                up_lines = up_part.splitlines()
+                ig_step = next((l for l in up_lines if l.startswith("3. Get Instagram ")), None)
+                if ig_step is not None and any(l.startswith("3. Get Instagram ") for l in head_lines):
+                    merged = [ig_step if l.startswith("3. Get Instagram ") else l for l in head_lines]
+                    return "\n".join(merged) + "\n"
                 return head_part + "\n"
             fork_markers = ("| `Open developer options`", "| `Spoof device`")
             if any(m in head_part or m in up_part for m in fork_markers):
@@ -509,6 +515,22 @@ def resolve_blocked_posts_test_conflicts():
     lines are the ones to keep.
     """
     path = "extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/BlockedPostsSettingsTest.java"
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+    if "<<<<<<<" not in content:
+        return
+    new_content = CONFLICT_BLOCK.sub(keep_upstream_side, content)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(new_content)
+    subprocess.run(["git", "add", path], check=True)
+    print(f"Resolved conflicts in {path} by taking upstream implementation")
+
+
+def resolve_modifier_switch_report_test_conflicts():
+    """Take upstream's nested-family expectation in ModifierSwitchReportTest.java."""
+    path = "extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/ModifierSwitchReportTest.java"
     if not os.path.exists(path):
         return
     with open(path, "r", encoding="utf-8") as f:
@@ -830,6 +852,7 @@ def main():
     resolve_configuration_backup_conflicts()
     resolve_issue_template_conflicts()
     resolve_blocked_posts_test_conflicts()
+    resolve_modifier_switch_report_test_conflicts()
     resolve_changelog_conflicts()
     resolve_generic_conflicts()
     post_sync()

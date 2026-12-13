@@ -356,6 +356,39 @@ class SyncConflictTests(unittest.TestCase):
         self.assertEqual(use, self.read("extensions/instagram/src/test/java/app/hushgram/"
                                         "extension/instagram/settings/SomeTest.java"))
 
+    def test_readme_keeps_fork_source_while_taking_upstream_instagram_step(self):
+        self.write("README.md",
+                   "1. Install Morphe Manager 2.11.0 or newer.\n"
+                   "<<<<<<< HEAD\n"
+                   "2. Add this fork (`Fexture69/HushGram`).\n"
+                   "3. Get Instagram 457.0.0.55.73 from APKMirror.\n"
+                   "=======\n"
+                   "2. Add HushGram (`SysAdminDoc/HushGram`).\n"
+                   "3. Get Instagram 458.0.0.58.163 from APKMirror.\n"
+                   ">>>>>>> upstream/main\n")
+
+        resolver.resolve_readme_conflicts()
+
+        self.assert_resolved("README.md", [
+            "2. Add this fork (`Fexture69/HushGram`).",
+            "3. Get Instagram 458.0.0.58.163 from APKMirror.",
+        ])
+        self.assertNotIn("457.0.0.55.73", self.read("README.md"))
+
+    def test_modifier_switch_report_test_takes_upstream_families(self):
+        path = "extensions/instagram/src/test/java/app/hushgram/extension/instagram/settings/ModifierSwitchReportTest.java"
+        self.write(path,
+                   "assertEquals(EnumSet.of(\n"
+                   "<<<<<<< HEAD\n"
+                   "    PatchFamily.STORY_FONTS, PatchFamily.STOP_LOOPING),\n"
+                   "=======\n"
+                   "    PatchFamily.STORY_FONTS, PatchFamily.SHARE_SHEET, PatchFamily.STOP_LOOPING),\n"
+                   ">>>>>>> upstream/main\n")
+
+        resolver.resolve_modifier_switch_report_test_conflicts()
+
+        self.assert_resolved(path, ["PatchFamily.STORY_FONTS, PatchFamily.SHARE_SHEET, PatchFamily.STOP_LOOPING),"])
+
 
 if __name__ == "__main__":
     sys.exit(unittest.main(verbosity=2))

@@ -237,18 +237,20 @@ jobs:
           ./gradlew :patches:test \
             --tests "app.morphe.patches.*" \
             --tests "app.morphe.util.*" \
+            --tests app.morphe.ConstantReturnSourceTest \
             --tests app.morphe.DefaultSelectionPolicyTest \
             --tests app.morphe.ExtensionHostsTest \
             --tests app.morphe.FirstMatchFingerprintSourceTest \
             --tests app.morphe.GuavaPatchSourceGuardTest \
+            --tests app.morphe.MergedReturnSourceTest \
             --tests app.morphe.ObfuscatedIdentityTest \
-            --tests app.morphe.OriginNoticeMirrorsTest \
             --tests app.morphe.PatchCategoriesTest \
-            --tests app.morphe.ReadmePatchNamesTest \
+            --tests app.morphe.ProvenanceTest \
             --tests app.morphe.SourceNoticeTest \
             --no-daemon --dependency-verification=lenient
           STATUS1=$?
           ./gradlew :extensions:instagram:testDebugUnitTest \
+            --tests app.hushgram.extension.instagram.settings.ModifierSwitchReportTest \
             --tests app.hushgram.extension.instagram.settings.SettingsDialogBoundaryTest \
             --tests app.hushgram.extension.instagram.settings.SettingsCardsTest \
             --tests app.hushgram.extension.instagram.settings.SettingsRedesignTest \
@@ -286,6 +288,8 @@ jobs:
           VER="${BASE_VER}.${{ github.run_number }}"
           echo "VERSION=$VER" >> $GITHUB_OUTPUT
           echo "Detected version: $VER (base: $BASE_VER)"
+          TARGET_VER=$(sed -n 's/.*INSTAGRAM_TARGET_VERSION = "\([^"]*\)".*/\1/p' patches/src/main/kotlin/app/morphe/patches/shared/compat/AppCompatibilities.kt | head -n 1)
+          echo "TARGET_VERSION=${TARGET_VER:-458.0.0.58.163}" >> $GITHUB_OUTPUT
           # The sync step may have advanced HEAD past github.sha, so the release notes name what
           # was actually built.
           echo "RELEASE_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
@@ -392,7 +396,7 @@ jobs:
             - **Developer Options Unlocked:** Full MetaConfig flags editor & settings menu.
             - **Custom Overrides:** Import, export, reset, and restore custom MetaConfig overrides.
             - **Mapping File Support:** Import custom flag name mappings (`id_name_mapping.json` / text format).
-            - **Pinned Instagram Build:** Checked against Instagram 457.0.0.55.73.
+            - **Pinned Instagram Build:** Checked against Instagram ${{ steps.version.outputs.TARGET_VERSION }}.
             - **Latest Upstream Sync:** Automatically merged upstream fixes and features.
 
             ### Assets:
