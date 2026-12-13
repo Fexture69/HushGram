@@ -285,7 +285,7 @@ internal fun BytecodePatchContext.addFeedPostRows(page: PageIndex) {
                 return-object p0
             """,
         )
-        // The record's post when it's a post, and null for no record or anything else it holds.
+        // Answers an Object: the record's post when it's a post, and null for no record or anything else it holds.
         rewriteStub(
             rows, stub("mediaRun"), 1,
             """

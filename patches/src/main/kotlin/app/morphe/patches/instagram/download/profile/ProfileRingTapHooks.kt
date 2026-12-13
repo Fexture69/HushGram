@@ -446,12 +446,10 @@ private fun BytecodePatchContext.coinSideIn(method: Method, side: Field): CoinSi
     if (ringTaps.size != 1) return null
     val avatarTaps = code.callsFrom(other).filter { call ->
         val parameters = call.parameterTypes.map(CharSequence::toString)
-        COIN_FLIP_VIEW in parameters && parameters.last().startsWith("LX/")
+        COIN_FLIP_VIEW in parameters && ringStateFields(parameters.last()).isNotEmpty()
     }
     val ringType = avatarTaps.singleOrNull()?.parameterTypes?.last()?.toString() ?: return null
-    val state = classDefByOrNull(ringType)?.fields?.filter { field ->
-        !AccessFlags.STATIC.isSet(field.accessFlags) && classDefByOrNull(field.type)?.namesNoStory() == true
-    }?.singleOrNull() ?: return null
+    val state = ringStateFields(ringType).singleOrNull() ?: return null
     // Every read of the ring is the same field off the same register, which nothing writes before the first.
     val ringReads = code.indices.filter { at ->
         code[at].opcode == Opcode.IGET_OBJECT && ((code[at] as ReferenceInstruction).reference as FieldReference).type == ringType
@@ -475,6 +473,12 @@ private fun BytecodePatchContext.coinSideIn(method: Method, side: Field): CoinSi
         holder, ringFields.single(), "${state.definingClass}->${state.name}:${state.type}", free,
     )
 }
+
+/** Instance fields on [ringType] whose enum static initializer names [NO_STORY_STATE]. */
+private fun BytecodePatchContext.ringStateFields(ringType: String): List<Field> =
+    classDefByOrNull(ringType)?.fields?.filter { field ->
+        !AccessFlags.STATIC.isSet(field.accessFlags) && classDefByOrNull(field.type)?.namesNoStory() == true
+    }.orEmpty()
 
 /** Whether this class is an enum whose static initializer names [NO_STORY_STATE]: the ring's state. */
 private fun ClassDef.namesNoStory(): Boolean =
