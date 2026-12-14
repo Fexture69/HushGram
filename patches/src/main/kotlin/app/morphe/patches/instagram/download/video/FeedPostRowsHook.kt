@@ -285,7 +285,8 @@ internal fun BytecodePatchContext.addFeedPostRows(page: PageIndex) {
                 return-object p0
             """,
         )
-        // Answers an Object: the record's post when it's a post, and null for no record or anything else it holds.
+        // The record's post when it's a post, and null for no record or anything else it holds.
+        // Answers an Object (FeedPostRows.mediaRun), so the no-record path may share the last return.
         rewriteStub(
             rows, stub("mediaRun"), 1,
             """
