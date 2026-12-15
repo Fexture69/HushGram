@@ -81,11 +81,14 @@ Every HushGram release, newest first.
 
 ### Improvements
 
+* HushGram now patches Instagram 459.0.0.47.68 instead of 458.0.0.58.163. Get APKMirror's arm64-v8a bundle, build 386513489. 32-bit phones take build 386513438 (armeabi-v7a) and x86 emulators build 386513440.
 * Diagnostics says when a chat with disappearing messages keeps its reel viewer to the one reel you tapped, which Instagram does on purpose there. Reported in #738.
 * Tab bar now says that `Tab order` and `Show the Activity tab` come with the `Hide the Reels tab` patch when your build doesn't have it. Asked for in #971.
 * `See-through top bar` now also blurs softly under the top bars of the Messages inbox, Explore and profiles, the way Activity does. Asked for in #1070.
 * Online history rows show the profile picture profile history kept for each account, so the list is easier to scan. Asked for in discussion #966.
 * `Hide AI labels under names` also takes the Translate with AI offer off captions on reels and feed posts. Asked for in #787.
+* **Tooling:** Built with the Morphe patches plugin 2.3.1.
+* **Tooling:** The core patch tests now run first, and the area test runs follow even when a core test fails, so one failing area can't hide a core failure.
 
 ## 0.0.25 (2026-12-13)
 
@@ -190,6 +193,14 @@ Every HushGram release, newest first.
 * **Tooling:** The release checks no longer run the README patch name test, the mirror link test or the release notes parser copy. All three only checked docs and tooling.
 * **Tooling:** The preflight no longer scans test texts against the sources. It flagged texts the tests build at run time, and the tests themselves already say when a text moved.
 * **Tooling:** Built on Gradle 9.9.4 and the Morphe patches plugin 2.3.0 (now `software.morphe.patches` from the Gradle Plugin Portal), with Guava 33.8.0, Bouncy Castle 1.87, Netty 4.1.141 and Commons Lang 3.22.0. Gradle 9.8.2 had GHSA-3cfg-jpcr-gfp3 and four high advisories.
+* **Tooling:** The dependency audit has a reviewed exception for HttpClient 4.5.6 (GHSA-7r82-7xv7-xcpj). Only Android Lint's own tool classpath carries it, and lint never sends it a URI from outside the build.
+* **Tooling:** The release walk taps the tabs on Instagram 458's floating tab bar. It used to count the shade Instagram draws over the bottom of the bar as covering them, so it sent no tap.
+* **Tooling:** The release walk no longer mistakes the Settings gear on Home's header for open HushGram settings.
+* **Tooling:** The release walk counts a reel playing in Instagram's clear mode as loaded. Clear mode fades the author row and buttons, and the walk used to call that reel empty.
+* **Tooling:** The release walk reads the settings overview in category-page mode, where the first screen shows only the category rows.
+* **Tooling:** The release walk knows a category's own page by its selected chip, since 0.0.24 left the bar above it empty.
+* **Tooling:** The dependency audit reads the advisory exception lists from the tree it audits, so its own contract tests no longer trip over the repository's reviewed exceptions.
+* **Tooling:** Two font file tests that only mean something on Android 10 and newer now run there alone. They used to skip on Android 9, and the release check counts a skip as a gap.
 * **Tooling:** Morphe Desktop 2.7.0 has its reviewed advisory exceptions. Its Bouncy Castle files are the same ones 2.6.3 carried, so that review moved over to the new JAR.
 * **Tooling:** The story header tests size their long name to the test run's fonts, so they pass in the whole runtime suite. The profile row's leak check runs the main looper first, since Android 17 keeps a closed window until then.
 * **Tooling:** The direct and download patch tests no longer run out of memory. Copied fixture classes kept their whole dex through lists of type names, the model class cache kept every patch context, and fingerprints kept their last match.
