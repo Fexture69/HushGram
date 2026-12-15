@@ -57,6 +57,25 @@ class WhitehatSettingsTest {
         assertBridge(patch, found)
     }
 
+    /** 459's editor factory is a constructor of the navigation object; the Whitehat stub builds it the same way. */
+    @Test fun theScreenOpensThroughAConstructorFactory() {
+        val patch = PatchContexts.of(classes())
+        val found = patch.findWhitehatScreen()
+        val constructorEditor = editor.copy(
+            factory = "Lfixture/Navigation;-><init>(Landroidx/fragment/app/FragmentActivity;Lfixture/Session;)V",
+            factoryIsConstructor = true,
+        )
+        patch.putStubs(patch.prepareWhitehatScreen(constructorEditor, found))
+        val code = patch.bridge().implementation!!.instructions.toList()
+        val references = code.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+        assertEquals(3, patch.bridge().implementation!!.registerCount)
+        assertEquals(listOf("Lfixture/Navigation;", constructorEditor.factory, found, "$found-><init>()V", constructorEditor.present),
+            references.drop(6))
+        assertEquals("Lcom/instagram/common/session/UserSession;", references[5])
+        assertEquals(Opcode.NEW_INSTANCE, code[code.indexOfFirst { (it as? ReferenceInstruction)?.reference?.toString() == "Lfixture/Navigation;" }].opcode)
+        assertEquals(2, code.count { it.opcode == Opcode.RETURN })
+    }
+
     @Test fun theScreenOpensWithVirtualPresenterThroughTheCheckedNativeNavigation() {
         val patch = PatchContexts.of(classes())
         val found = patch.findWhitehatScreen()
@@ -68,7 +87,7 @@ class WhitehatSettingsTest {
         patch.putStubs(patch.prepareWhitehatScreen(virtualEditor, found))
         val code = patch.bridge().implementation!!.instructions.toList()
         val references = code.mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
-        assertEquals(listOf(virtualEditor.factory, found, "$found-><init>()V", virtualEditor.present), references.drop(5))
+        assertEquals(listOf("Lcom/instagram/common/session/UserSession;", virtualEditor.factory, found, "$found-><init>()V", virtualEditor.present), references.drop(5))
     }
 
     @Test fun anythingButTheNativeDaySwitchLeavesTheBridgeAlone() {
@@ -140,7 +159,7 @@ class WhitehatSettingsTest {
         assertEquals(listOf("Lcom/instagram/mainactivity/InstagramMainActivity;", "Lcom/instagram/modal/ModalActivity;",
             "Lcom/instagram/base/activity/IgFragmentActivity;", editor.getter, "Lcom/instagram/common/session/UserSession;"),
             references.take(5))
-        assertEquals(listOf(editor.factory, found, "$found-><init>()V", editor.present), references.drop(5))
+        assertEquals(listOf("Lcom/instagram/common/session/UserSession;", editor.factory, found, "$found-><init>()V", editor.present), references.drop(5))
         assertTrue("the screen takes no arguments", references.none { it.contains("setArguments") })
         assertEquals(2, code.count { it.opcode == Opcode.RETURN })
         assertEquals("unavailable return", Opcode.CONST_4, code[code.size - 2].opcode)

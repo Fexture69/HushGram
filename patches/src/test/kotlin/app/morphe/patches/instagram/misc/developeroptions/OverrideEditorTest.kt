@@ -57,6 +57,24 @@ class OverrideEditorTest {
         assertEditor(patch, editor)
     }
 
+    /** 459 inlines the navigation factory into a new-instance and constructor call of the navigation object. */
+    @Test fun constructorFactoryKeepsTheOverrideArgumentsAndGuardsItsSession() {
+        val patch = PatchContexts.of(classes(constructorFactory = true))
+        val editor = patch.findOverrideEditor()
+        assertTrue(editor.factoryIsConstructor)
+        assertEquals("$navigation-><init>($activity$session)V", editor.factory)
+        patch.fillOverrideEditor(editor)
+        assertEditor(patch, editor)
+    }
+
+    @Test fun constructorFactoryRefusesWhenThePresenterTakesAnotherInstance() {
+        val show = "invoke-static { v3, v4 }, $native->present($androidFragment$navigation)V"
+        val patch = PatchContexts.of(classes(constructorFactory = true, alterBranch = { it.replace(show, show.replace("v3, v4", "v3, v1")) }))
+        val failure = runCatching { patch.fillOverrideEditor(patch.findOverrideEditor()) }.exceptionOrNull()
+        assertTrue(failure?.message?.startsWith("Open developer options: ") == true)
+        assertTrue(patch.bridge().implementation!!.instructions.none { it.opcode == Opcode.NEW_INSTANCE })
+    }
+
     @Test fun virtualPresenterRequiresCorrectRegisters() {
         val show = "invoke-virtual { v0, v1 }, $navigation->present($androidFragment)V"
         val cases = mapOf<String, (String) -> String>(
@@ -224,6 +242,7 @@ class OverrideEditorTest {
     private fun classes(title: String = OVERRIDE_TITLE, editorName: String = "QuickExperimentEditFragment",
                         constructorFlags: Int = public, factoryFlags: Int = static, modalSupport: Boolean = true,
                         extraGetter: Boolean = false, pooledKeys: Boolean = false, virtualPresenter: Boolean = false,
+                        constructorFactory: Boolean = false,
                         alterBranch: (String) -> String = { it }): List<ClassDef> = listOf(
         clazz(user, supertype = session),
         clazz(main, methods = listOf(method(main, "session", emptyList(), session, 2, public, """
@@ -236,10 +255,15 @@ class OverrideEditorTest {
         clazz(fragment, methods = listOf(method(fragment, "<init>", emptyList(), "V", 1, constructorFlags, "return-void")),
             fields = listOf(ImmutableField(fragment, "__redex_internal_original_name", "Ljava/lang/String;", static,
                 ImmutableStringEncodedValue(editorName), null, null))),
-        clazz(navigation, methods = if (virtualPresenter) listOf(
+        clazz(navigation, methods = if (constructorFactory) listOf(
+            method(navigation, "<init>", listOf(activity, session), "V", 3, public or AccessFlags.CONSTRUCTOR.value, "return-void")
+        ) else if (virtualPresenter) listOf(
             method(navigation, "present", listOf(androidFragment), "V", 2, public, "return-void")
         ) else emptyList()),
-        clazz(native, methods = listOf(
+        clazz(native, methods = if (constructorFactory) listOf(
+            constructorBranch(native, title) { code -> alterBranch(if (pooledKeys) poolKeys(code) else code) },
+            method(native, "present", listOf(androidFragment, navigation), "V", 2, static, "return-void"),
+        ) else listOf(
             branch(native, title, virtualPresenter) { code -> alterBranch(if (pooledKeys) poolKeys(code) else code) },
             method(native, "factory", listOf(activity, session), navigation, 3, factoryFlags, "const/4 v0, 0x0\nreturn-object v0"),
         ) + if (!virtualPresenter) listOf(
@@ -288,6 +312,26 @@ class OverrideEditorTest {
         invoke-virtual { v2, v3, v4 }, Landroid/os/BaseBundle;->putBoolean(Ljava/lang/String;Z)V
         invoke-virtual { v1, v2 }, $androidFragment->setArguments(Landroid/os/Bundle;)V
         ${if (virtualPresenter) "invoke-virtual { v0, v1 }, $navigation->present($androidFragment)V" else "invoke-static { v1, v0 }, $native->present($androidFragment$navigation)V"}
+        return-void
+    """.trimIndent()))
+
+    /** 459's branch: the navigation object is built with new-instance and its constructor instead of a static factory. */
+    private fun constructorBranch(owner: String, title: String = OVERRIDE_TITLE, alter: (String) -> String = { it }) =
+        method(owner, "branch", emptyList(), "V", 5, static, alter("""
+        new-instance v4, $navigation
+        invoke-direct { v4, v0, v1 }, $navigation-><init>($activity$session)V
+        new-instance v3, $fragment
+        invoke-direct { v3 }, $fragment-><init>()V
+        new-instance v2, Landroid/os/Bundle;
+        invoke-direct { v2 }, Landroid/os/Bundle;-><init>()V
+        const-string v1, "TITLE_KEY"
+        const-string v0, "$title"
+        invoke-virtual { v2, v1, v0 }, Landroid/os/BaseBundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+        const-string v1, "IS_OVERRIDE_KEY"
+        const/4 v0, 0x1
+        invoke-virtual { v2, v1, v0 }, Landroid/os/BaseBundle;->putBoolean(Ljava/lang/String;Z)V
+        invoke-virtual { v3, v2 }, $androidFragment->setArguments(Landroid/os/Bundle;)V
+        invoke-static { v3, v4 }, $native->present($androidFragment$navigation)V
         return-void
     """.trimIndent()))
 

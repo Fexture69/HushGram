@@ -137,6 +137,12 @@ internal fun BytecodePatchContext.prepareWhitehatScreen(editor: OverrideEditor, 
     } else {
         "invoke-static { v0, v1 }, ${editor.present}"
     }
+    val factoryCall = if (editor.factoryIsConstructor) {
+        val type = editor.factory.substringBefore("->")
+        "            new-instance v1, $type\n            invoke-direct { v1, p0, v0 }, ${editor.factory}"
+    } else {
+        "            invoke-static { p0, v0 }, ${editor.factory}\n            move-result-object v1"
+    }
     return prepareStubs(listOf(whitehatStub()), listOf(3 to """
             instance-of v0, p0, $MAIN_HOST
             if-nez v0, :session
@@ -148,8 +154,8 @@ internal fun BytecodePatchContext.prepareWhitehatScreen(editor: OverrideEditor, 
             move-result-object v0
             instance-of v1, v0, $SIGNED_IN
             if-eqz v1, :unavailable
-            invoke-static { p0, v0 }, ${editor.factory}
-            move-result-object v1
+            check-cast v0, $SIGNED_IN
+$factoryCall
             new-instance v0, $screen
             invoke-direct { v0 }, $screen-><init>()V
             $presentCall
