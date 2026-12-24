@@ -36,6 +36,11 @@ Every HushGram release, newest first.
 * **Open developer options:** Import overrides goes through again on Instagram 457. A file that sets a value over an override left set to nothing, or that holds one, no longer refuses the whole import, and an override of the type Instagram's own decoder doesn't answer for is no longer taken for a different type. When an import still can't run, the toast now names the part that refused instead of saying the overrides were invalid or unavailable.
 * **Import overrides takes a big backup:** a phone with tens of thousands of overrides set exports a file of megabytes, and only that file was refused as too large. A file is now read up to 8 MB, holding up to 65,536 overrides, each record up to 64 KB, and the store gets longer to show so many writes before an import is taken for failed.
 * With `Ask before a refresh` on, tapping the Reels tab again no longer refreshes Reels behind the question. Cancel leaves the reel where it was. Reported in #1037.
+* The diagnostics report shows where Instagram froze or crashed when a crash leaves HushGram nothing of its own to keep, and lists the last five times it closed. It used to say only that a crash happened. Reported in #1193.
+* Fix a reel you open from a chat turning into a different one with `Hide reels with few views` or another reel filter on, in chats Instagram opens without saying which chat it is. `Swipe through a chat's reels` works in those chats too. Reported in #1230 and #1242.
+* Holding Share and letting go on someone sends the post again with `Full screen Home`, Reels or Messages on. The row of faces was drawn a little lower than where Instagram looked for your finger, so the bottom half of a face did nothing. Reported in #1231.
+* `Recent unfollowers` no longer lists people who still follow you. When Instagram's list comes up a few names short, someone has to be missing from two lists at least an hour apart before they count as gone. Reported in #1240.
+* `Export a chat as text`, `Jump to the first message or a date` and Select messages find a chat's messages when Instagram keeps an empty list beside them. They sat at 0 older messages before. Reported in #1151.
 * Photos and carousels with a song no longer show black in Reels with `Hide the cover before a reel plays` on. Reported in #1028.
 * A reel's sound no longer carries on under a photo in the reels window with `Photos and carousels in the reels window` on. Reported in #1006.
 * `Ambient light` now glows around photo reels with a song too. Reported in #1006.
@@ -69,6 +74,7 @@ Every HushGram release, newest first.
 * Fix the Activity tab's reply box ending up under some Samsung keyboards when nothing is hidden and the glass pill is off. Reported in #1081.
 * Fix a chat opened under the floating pill putting its message box too low at first. It gets the navigation bar's height right away now. Reported in #1086.
 * Fix the glass pill going see-through on phones where the blur draws nothing, seen on Android 17. It falls back to its firmer frosted tint. Reported in #1083.
+* Fix see-through top bars, chat bars, frosted edges, frosted seek bars and `Blur the chat behind a held message` on those same phones. Each one uses its firmer tint there instead of a blur that never shows. Reported in #1210.
 * Fix the comments button on stories missing its frosted disc, and neighboring discs touching. Each disc now sits a little in from its button. Reported in #1083.
 * Fix `Hide Meta AI in the share sheet` leaving a blank in the share sheet's app row. Reported in #899.
 * In Russian and Ukrainian, a count like 21 no longer shows the line meant for exactly one, and Ukrainian gets the right word for 2 to 4 on nine more counted lines ("3 сповіщення", "3 акаунти"). Thanks to MANCrimSon for the translations in #978.
@@ -86,6 +92,7 @@ Every HushGram release, newest first.
 * `See-through top bar` now also blurs softly under the top bars of the Messages inbox, Explore and profiles, the way Activity does. Asked for in #1070.
 * Online history rows show the profile picture profile history kept for each account, so the list is easier to scan. Asked for in discussion #966.
 * `Hide AI labels under names` also takes the Translate with AI offer off captions on reels and feed posts. Asked for in #787.
+* **Tooling:** The diagnostics report counts each time another view sits over an open story and the tab bar stays up for it, and the debug log names the view. Refs #1236.
 * **Tooling:** The extension's unit test runs empty their temp folder first. Test JVMs left their extracted class files there on every run, and over 16,000 had piled up.
 
 ## 0.0.26 (2026-12-15)
