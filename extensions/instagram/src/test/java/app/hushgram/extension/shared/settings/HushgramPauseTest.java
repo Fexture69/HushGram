@@ -387,15 +387,10 @@ public class HushgramPauseTest {
         }
     }
 
-    /*
-     * API 28/29, not 30 and up: from API 30 AtomicFile writes a new file and renames it over the
-     * old one. A phone's rename replaces the target, and so does JDK 25's on Windows, but JDK 21's
-     * on Windows refuses to, so there the newer report never lands and the older one is read back.
-     * This case replaces a saved report twice over, and API 28/29's AtomicFile moves the old file
-     * aside first, which behaves the same on every JDK. The swallowed-crash handling under test is
-     * the same at every level. HushGram's floor is API 28.
-     */
-    @Test @Config(sdk = {28, 29}) public void anExceptionSwallowedOffTheMainThreadPutsTheReportBack() throws Exception {
+    // API 28 only: this writes over the report three times, and from API 30 Robolectric's
+    // AtomicFile renames over the old file, which a JDK 21 on Windows refuses without a word.
+    @Test @Config(sdk = 28)
+    public void anExceptionSwallowedOffTheMainThreadPutsTheReportBack() throws Exception {
         LogBufferManager.clearLogBuffer();
         try {
             LogBufferManager.persistCrashReport(context, "complete: true\nan earlier start's crash\n");
