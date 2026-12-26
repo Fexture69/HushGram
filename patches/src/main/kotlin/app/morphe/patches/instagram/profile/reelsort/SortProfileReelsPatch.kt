@@ -69,7 +69,9 @@ private fun BytecodePatchContext.loading(string: String): Method {
  * answer from one lazy field whenever the tab comes up or its title is tapped. The patch passes each
  * of those reads through the extension, which says yes while the switch is on. Picking a sort is
  * still Instagram's own request with its own sort_by_views flag, and what comes back is the server's
- * answer. In the default selection with its switch off.
+ * answer. With Most viewed picked, the reels that have loaded then show by their own view counts
+ * (#1263, in [reelsSortSwitch]), and a reel opened from the tab swipes through them in that order,
+ * asking for no more ([findReelsViewer]). In the default selection with its switch off.
  */
 @Suppress("unused")
 val sortProfileReelsPatch = bytecodePatch(
@@ -82,8 +84,27 @@ val sortProfileReelsPatch = bytecodePatch(
     compatibleWith(*AppCompatibilities.instagram())
     execute {
         requireStatusMethod("profileReelSort")
+        requireStatusMethod(LOADED_ORDER_STATUS)
+        requireStatusMethod(LOADED_SEARCH_STATUS)
+        requireStatusMethod(SAVED_SEARCH_STATUS)
         applyReelSort(findReelSort())
         enableStatus("profileReelSort")
+        // Search loaded posts (#1095) rides on the order's list hooks, so it's found before they go in.
+        val search = loadedSearch()
+        // Search in Saved (#1098) hooks Saved's grid itself. Saved's Reels ride on the two parts below.
+        val saved = savedSearch()
+        if (saved != null) {
+            saved()
+            enableStatus(SAVED_SEARCH_STATUS)
+        }
+        // Order of loaded posts on profiles (#1096) is a part of its own: a build where a grid moved goes without it.
+        if (addLoadedOrder()) {
+            enableStatus(LOADED_ORDER_STATUS)
+            if (search != null) {
+                search()
+                enableStatus(LOADED_SEARCH_STATUS)
+            }
+        }
     }
 }
 

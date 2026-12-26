@@ -25,6 +25,7 @@ import app.morphe.patches.instagram.misc.extension.heldGetter
 import app.morphe.patches.instagram.misc.extension.instagramExtensionPatch
 import app.morphe.patches.instagram.misc.extension.patchLog
 import app.morphe.patches.instagram.misc.extension.requireStatusMethod
+import app.morphe.patches.instagram.misc.openedlink.openedLinkPatch
 import app.morphe.patches.instagram.misc.settings.settingsPatch
 import app.morphe.patches.instagram.profile.friendship.FRIENDSHIP_STATUS_KEY
 import app.morphe.patches.instagram.profile.friendship.RELATIONSHIP
@@ -78,7 +79,8 @@ internal val SHOPPING_UNITS = listOf("SHOPPING_RECOMMENDATION_UNIT", "PRODUCT_PI
 val hideSuggestedPostsPatch = bytecodePatch(
     name = "Hide suggested posts",
     description = "Removes posts from accounts you don't follow, suggested accounts, surveys and shopping rows " +
-        "from Home. It also takes shop tiles out of Explore and the shopping bag off posts with tagged products. " +
+        "from Home. It also takes shop tiles out of Explore, the shopping bag, product labels and View shop bar off posts, " +
+        "and the Shop button off profiles. " +
         "Posts from accounts you follow stay. Extra switches can also hide the 'Are you interested in this post?' " +
         "question on Home and Reels, the caught up card, the Join bar on channel posts, rows of stories about to expire, all videos, photos, carousels, posts " +
         "you've liked, posts from business and creator accounts or posts from accounts you pick. A post's menu has Hide posts from this account to add one " +
@@ -88,11 +90,12 @@ val hideSuggestedPostsPatch = bytecodePatch(
     category("Feed")
     dependsOn(settingsPatch)
     compatibleWith(*AppCompatibilities.instagram())
-    dependsOn(instagramExtensionPatch, emptiedFeedEndPatch, emptiedPageHeaderPatch)
+    dependsOn(instagramExtensionPatch, emptiedFeedEndPatch, emptiedPageHeaderPatch, openedLinkPatch)
 
     execute {
         requireStatusMethod(FEED_TYPES_STATUS)
         requireStatusMethod(FAVORITES_SOURCE_STATUS)
+        requireStatusMethod(HOME_POST_AGE_STATUS)
         // Found before anything changes, so a build where Explore's sections or the products
         // indicator moved stops the patch with Home's filter not yet written.
         val exploreShops = findExploreShopSections()
@@ -114,6 +117,11 @@ val hideSuggestedPostsPatch = bytecodePatch(
         val caughtUpCard = hideCaughtUpCardOrWarn()
         // Hide the Join bar on channel posts (#625). A build without it keeps the bar.
         val channelJoinBar = hideChannelJoinBarOrWarn()
+        // What else Hide shopping takes away: the products a tap on a post shows, the View shop bar
+        // under it and the Shop button on profiles. A build without one of them keeps that one.
+        val productTagLists = productTagListsOrWarn()
+        val shopBar = shopBarBranchOrWarn()
+        val profileShop = profileButtonSplitOrWarn()
         filterSuggestedFeedItems()
         endFollowingAtItsCard()
         // The Older Posts page's loading row, a separate builder; a build without it keeps Instagram's row.
@@ -126,6 +134,10 @@ val hideSuggestedPostsPatch = bytecodePatch(
         channelJoinBar?.write(this)
         exploreShops.write(this)
         productTags.forEach { it.write(this) }
+        // Each reads its method again as it is now, so the writes above don't move it.
+        productTagLists?.write(this)
+        shopBar?.write(this)
+        profileShop?.write(this)
         interest.write(this)
         groupedInterest.write(this)
         reelsInterest?.write(this)
@@ -142,7 +154,10 @@ val hideSuggestedPostsPatch = bytecodePatch(
             val following = professional?.let { homeFollowingOrWarn() }
             // The marks of a suggestion on a post, which Following loses with the author unfollowed (#989).
             val marks = homeSuggestionMarksOrWarn()
+            // Hide older posts (#1047) reads when each post was posted.
+            val age = homePostAgeOrWarn()
             it.write()
+            age?.write()
             professional?.write()
             following?.write()
             marks?.write()
@@ -154,6 +169,7 @@ val hideSuggestedPostsPatch = bytecodePatch(
             enableStatus(FEED_TYPES_STATUS)
             if (requestSource != null) enableStatus(FAVORITES_SOURCE_STATUS)
             if (professional != null) enableStatus(FEED_PROFESSIONAL_STATUS)
+            if (age != null) enableStatus(HOME_POST_AGE_STATUS)
         }
         enableStatus("feedSuggestions")
     }
@@ -162,6 +178,30 @@ val hideSuggestedPostsPatch = bytecodePatch(
 internal const val FEED_TYPES_STATUS = "feedTypes"
 internal const val FAVORITES_SOURCE_STATUS = "favoritesSource"
 internal const val FEED_PROFESSIONAL_STATUS = "feedProfessional"
+internal const val HOME_POST_AGE_STATUS = "homePostAge"
+
+/** Fills FeedSuggestions.takenAt with a post's taken_at, which Hide older posts reads (#1047). */
+internal class HomePostAge(private val stub: MutableMethod, private val getter: Method) {
+    fun write() {
+        stub.addInstructions(
+            0,
+            """
+                check-cast p0, ${getter.definingClass}
+                invoke-virtual { p0 }, ${getter.definingClass}->${getter.name}()${getter.returnType}
+                move-result-object p0
+                return-object p0
+            """,
+        )
+    }
+}
+
+/** Finds what Hide older posts needs, or answers null after the patch log says why, and Hide suggested posts goes in without it. */
+internal fun BytecodePatchContext.homePostAgeOrWarn(): HomePostAge? = try {
+    HomePostAge(staticStub(FEED_SUGGESTIONS, "takenAt", "Ljava/lang/Long;"), publicGetter(MEDIA, "taken_at", "Ljava/lang/Long;"))
+} catch (moved: PatchException) {
+    patchLog.info("${moved.message}. Hide suggested posts goes in without Hide older posts.")
+    null
+}
 internal const val FEED_SUGGESTIONS = "$EXTENSION_PACKAGE/feed/FeedSuggestions;"
 internal const val HOME_TYPES_FILTER = "$FEED_SUGGESTIONS->homeItem(Ljava/lang/Object;)Ljava/lang/Object;"
 
@@ -344,7 +384,7 @@ internal fun BytecodePatchContext.homeProfessionalOrWarn(): HomeProfessional? = 
         publicGetter(USER, "account_type", "Ljava/lang/Integer;"),
     )
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested posts goes in without Hide posts from business and creator accounts.")
+    patchLog.info("${moved.message}. Hide suggested posts goes in without Hide posts from business and creator accounts.")
     null
 }
 
@@ -420,7 +460,7 @@ internal fun BytecodePatchContext.homeFollowingOrWarn(): HomeFollowing? = try {
     val id = userIdGetter { throw PatchException("$PATCH: $it") }
     HomeFollowing(stub, friendship, following, staticStub(FEED_SUGGESTIONS, "userId", STRING), id)
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested posts goes in without Only accounts you follow's post filter.")
+    patchLog.info("${moved.message}. Hide suggested posts goes in without Only accounts you follow's post filter.")
     null
 }
 
@@ -480,12 +520,12 @@ internal fun BytecodePatchContext.homeSuggestionMarksOrWarn(): HomeSuggestionMar
     val flag = try {
         publicGetter(MEDIA, "is_ayf_media", "Ljava/lang/Boolean;")
     } catch (moved: PatchException) {
-        patchLog.warning("${moved.message}. Following reads a post's inventory source alone for the mark of a suggestion.")
+        patchLog.info("${moved.message}. Following reads a post's inventory source alone for the mark of a suggestion.")
         null
     }
     HomeSuggestionMarks(sourceStub, flagStub, source, flag)
 } catch (moved: PatchException) {
-    patchLog.warning(
+    patchLog.info(
         "${moved.message}. Hide suggested posts and Start Home on Following leave posts Instagram marks as suggestions in Following.",
     )
     null
@@ -567,12 +607,12 @@ internal fun BytecodePatchContext.homeFeedTypesOrWarn(): HomeFeedTypes? = try {
     val story = try {
         exploreStoryPosts(reads.itemType)
     } catch (moved: PatchException) {
-        patchLog.warning("${moved.message}. Hide videos, Hide photos, Hide carousels, Hide posts you've liked and Hidden accounts leave suggested posts on Home.")
+        patchLog.info("${moved.message}. Hide videos, Hide photos, Hide carousels, Hide posts you've liked and Hidden accounts leave suggested posts on Home.")
         null
     }
     HomeFeedTypes(reads, post, story, stubs, mediaType, hasLiked, owner, username, postAuthorStub)
 } catch (moved: PatchException) {
-    patchLog.warning(
+    patchLog.info(
         "${moved.message}. Hide suggested posts goes in without Hide videos, Hide photos, Hide carousels, " +
             "Hide posts you've liked and Hidden accounts.",
     )

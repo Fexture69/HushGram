@@ -269,7 +269,7 @@ class CommentPhotoHookTest {
                 it.parameters() == listOf(STRING, STRING, "F", "Z") && it.returnType == "V" }
             val patch = PatchContexts.of(native + extension())
             var found: GifPickPlan? = null
-            val warnings = PatchLogCapture.warnings {
+            val warnings = PatchLogCapture.notes {
                 found = discovering(PHOTO_PATCH) { patch.gifPickOrNull(pickReply(select), patch.classPool()) }
             }
             assertEquals(label, emptyList<String>(), warnings)
@@ -605,7 +605,7 @@ class CommentPhotoHookTest {
 
     private fun extension() = listOf(COMMENT_NATIVE, COPY_ROW, COMMENT_COPY, COMMENT_ACTIONS,
         PHOTO_NATIVE, PHOTO_ROW, COMMENT_PHOTO, INSTAGRAM_MEDIA, GIF_REPLY_NATIVE, GIF_REPLY_ROW, COMMENT_GIF_REPLY,
-        COMMENT_GIF_PICK)
+        COMMENT_GIF_PICK, GIF_INSTAGRAM_NATIVE)
         .map(ExtensionDex::classDef)
 
     /**

@@ -16,6 +16,8 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Parcel;
 import android.util.TypedValue;
 
@@ -175,7 +177,31 @@ public class AccentColorTest {
         AccentHue purple = AccentHue.PURPLE;
         assertEquals(AccentColor.Role.LINK_ON_DARK, AccentColor.role(0xff7595ff));
         assertEquals(0xff000000 | purple.linkOnDark, AccentColor.color(0xff7595ff));
-        assertEquals("its indigo_01 neighbor isn't a link", 0xffa1bbff, AccentColor.color(0xffa1bbff));
+        assertEquals("its indigo_01 neighbor is a faded button, not a link", AccentColor.Role.PALE, AccentColor.role(0xffa1bbff));
+    }
+
+    /**
+     * #1238: 460's indigo Follow button on a profile, as its light screen's list has it, takes the color in
+     * every state: pressed indigo_04, faded indigo_01 and Instagram's indigo. Prism's strong and weak links
+     * on both screens and its weaker button on a dark one go along.
+     */
+    @Test
+    public void theIndigoFollowButtonTakesTheColorInEveryState() {
+        Settings.ACCENT_COLOR.save(true);
+        AccentHue purple = AccentHue.PURPLE;
+        ColorStateList follow = new ColorStateList(new int[][] {PRESSED_STATE, DISABLED, {}},
+                new int[] {0xff4d64ff, 0xffa1bbff, INDIGO});
+        ColorStateList swapped = AccentColor.list(follow);
+        assertEquals(0xff000000 | purple.pressed, swapped.getColorForState(PRESSED_STATE, 0));
+        assertEquals(0xff000000 | purple.pale, swapped.getColorForState(DISABLED, 0));
+        assertEquals(0xff000000 | purple.fill, swapped.getDefaultColor());
+        for (int link : new int[] {0xff2536d0, 0xff1f28ad}) {
+            assertEquals(Integer.toHexString(link), 0xff000000 | purple.linkOnLight, AccentColor.color(link));
+        }
+        for (int link : new int[] {0xffa3bcff, 0xffb8cdff}) {
+            assertEquals(Integer.toHexString(link), 0xff000000 | purple.linkOnDark, AccentColor.color(link));
+        }
+        assertEquals(0xff000000 | purple.dim, AccentColor.color(0xff18208b));
     }
 
     /** No other color changes: text, backgrounds, grays and Instagram's other pale blues stay as they are. */
@@ -270,18 +296,64 @@ public class AccentColorTest {
             return;
         }
         Context context = RuntimeEnvironment.getApplication();
-        int fill = context.getColor(android.R.color.system_accent1_500) & 0xffffff;
-        int pressed = context.getColor(android.R.color.system_accent1_600) & 0xffffff;
+        // #1223: the role tokens from Android 14, the accent family's steps on 12 and 13.
+        int[] system = MaterialYou.colors(Build.VERSION.SDK_INT);
+        int fill = context.getColor(system[0]) & 0xffffff;
+        int pressed = context.getColor(system[1]) & 0xffffff;
         assertEquals(0xff000000 | fill, AccentColor.color(BLUE));
         assertEquals(0xff000000 | fill, AccentColor.color(INDIGO));
         assertEquals("a see-through step keeps its alpha", 0x4d000000 | fill, AccentColor.color(0x4d0095f6));
         assertEquals(0xff000000 | pressed, AccentColor.color(PRESSED));
-        assertEquals(context.getColor(android.R.color.system_accent1_800) | 0xff000000, AccentColor.color(DIM));
-        assertEquals(0xff000000 | pressed, AccentColor.color(LINK_LIGHT));
-        assertEquals(context.getColor(android.R.color.system_accent1_200) | 0xff000000, AccentColor.color(LINK_DARK));
-        assertEquals(context.getColor(android.R.color.system_accent1_50) | 0xff000000, AccentColor.color(PALE_BLUE));
+        assertEquals(context.getColor(system[2]) | 0xff000000, AccentColor.color(DIM));
+        assertEquals(context.getColor(system[3]) | 0xff000000, AccentColor.color(LINK_LIGHT));
+        assertEquals(context.getColor(system[4]) | 0xff000000, AccentColor.color(LINK_DARK));
+        assertEquals(context.getColor(system[5]) | 0xff000000, AccentColor.color(PALE_BLUE));
         assertEquals(PRISM_BLACK, AccentColor.color(PRISM_BLACK));
         assertEquals(0xff000000 | pressed, AccentColor.list(button).getColorForState(PRESSED_STATE, 0));
+    }
+
+    /**
+     * #1223: Android 14 and newer take the scheme's role tokens, so a theme or contrast setting that
+     * moves them moves the accent too. Android 12 and 13 keep the first accent family's steps, older
+     * Android has no palette, and from Android 17 the glass of the bars takes inverse primary, the
+     * primary made to stand out against the bar under it.
+     */
+    @Test
+    public void eachAndroidBandTakesItsOwnSystemColors() {
+        assertNull("no palette before Android 12", MaterialYou.colors(30));
+        int[] tones = {
+                android.R.color.system_accent1_500, android.R.color.system_accent1_600, android.R.color.system_accent1_800,
+                android.R.color.system_accent1_600, android.R.color.system_accent1_200, android.R.color.system_accent1_50,
+        };
+        assertArrayEquals(tones, MaterialYou.colors(31));
+        assertArrayEquals(tones, MaterialYou.colors(33));
+        int[] roles = {
+                android.R.color.system_primary_light, android.R.color.system_on_primary_fixed_variant,
+                android.R.color.system_primary_container_dark, android.R.color.system_primary_light,
+                android.R.color.system_primary_dark, android.R.color.system_primary_container_light,
+        };
+        assertArrayEquals(roles, MaterialYou.colors(34));
+        assertArrayEquals(roles, MaterialYou.colors(37));
+
+        assertEquals(0, MaterialYou.glass(30, true));
+        assertEquals(android.R.color.system_accent1_700, MaterialYou.glass(33, true));
+        assertEquals(android.R.color.system_accent1_200, MaterialYou.glass(33, false));
+        assertEquals(android.R.color.system_primary_container_dark, MaterialYou.glass(34, true));
+        assertEquals(android.R.color.system_primary_fixed_dim, MaterialYou.glass(36, false));
+        assertEquals(android.R.color.system_inverse_primary_dark, MaterialYou.glass(37, true));
+        assertEquals(android.R.color.system_inverse_primary_light, MaterialYou.glass(37, false));
+
+        // As the phone reads them: the bar's own color before Android 12, the band's system color after.
+        Context context = RuntimeEnvironment.getApplication();
+        int dark = GlassTabBar.glassColor(context, Color.BLACK, GlassTint.WALLPAPER, null);
+        int light = GlassTabBar.glassColor(context, Color.WHITE, GlassTint.WALLPAPER, null);
+        if (!MaterialYou.available()) {
+            assertEquals(Color.BLACK, dark);
+            assertEquals(Color.WHITE, light);
+            return;
+        }
+        assertEquals(context.getColor(MaterialYou.glass(Build.VERSION.SDK_INT, true)) | 0xff000000, dark);
+        assertEquals(context.getColor(MaterialYou.glass(Build.VERSION.SDK_INT, false)) | 0xff000000, light);
     }
 
     /**

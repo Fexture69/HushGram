@@ -81,13 +81,14 @@ internal enum class AccentRole { FILL, PRESSED, DIM, LINK_ON_LIGHT, LINK_ON_DARK
 internal val ACCENT_BLUES: Map<Int, AccentRole> = mapOf(
     0x0095f6 to AccentRole.FILL, 0x4a5df9 to AccentRole.FILL, 0x5c77ff to AccentRole.FILL,
     0x5465fe to AccentRole.FILL, 0x4150f7 to AccentRole.FILL,
-    0x3b52e7 to AccentRole.PRESSED,
-    0x232e67 to AccentRole.DIM,
+    0x3b52e7 to AccentRole.PRESSED, 0x4d64ff to AccentRole.PRESSED,
+    0x232e67 to AccentRole.DIM, 0x18208b to AccentRole.DIM,
     0x3143e3 to AccentRole.LINK_ON_LIGHT, 0x3849da to AccentRole.LINK_ON_LIGHT, 0x00376b to AccentRole.LINK_ON_LIGHT,
+    0x2536d0 to AccentRole.LINK_ON_LIGHT, 0x1f28ad to AccentRole.LINK_ON_LIGHT,
     0x85a1ff to AccentRole.LINK_ON_DARK, 0x8593ff to AccentRole.LINK_ON_DARK, 0x708dff to AccentRole.LINK_ON_DARK,
-    0x7595ff to AccentRole.LINK_ON_DARK,
+    0x7595ff to AccentRole.LINK_ON_DARK, 0xa3bcff to AccentRole.LINK_ON_DARK, 0xb8cdff to AccentRole.LINK_ON_DARK,
     0xe0f1ff to AccentRole.PALE, 0xeff1ff to AccentRole.PALE, 0xebf1ff to AccentRole.PALE,
-    0xdbdfff to AccentRole.PALE, 0xccddff to AccentRole.PALE,
+    0xdbdfff to AccentRole.PALE, 0xccddff to AccentRole.PALE, 0xa1bbff to AccentRole.PALE,
 )
 
 /**
@@ -182,6 +183,18 @@ internal const val WALLPAPER = "WALLPAPER"
 internal fun wallpaperColor(shade: String): String = "hushgram_accent_wallpaper_$shade"
 
 internal fun systemColor(role: AccentRole): String = "@android:color/system_accent1_${WALLPAPER_STEPS.getValue(role)}"
+
+/**
+ * The role token each part takes from Android 14 (#1223), in values-v34, as MaterialYou.java's Roles
+ * list them: a theme or contrast setting moves the roles off the accent family's steps.
+ */
+internal val WALLPAPER_ROLES: Map<AccentRole, String> = mapOf(
+    AccentRole.FILL to "system_primary_light", AccentRole.PRESSED to "system_on_primary_fixed_variant",
+    AccentRole.DIM to "system_primary_container_dark", AccentRole.LINK_ON_LIGHT to "system_primary_light",
+    AccentRole.LINK_ON_DARK to "system_primary_dark", AccentRole.PALE to "system_primary_container_light",
+)
+
+internal fun roleColor(role: AccentRole): String = "@android:color/${WALLPAPER_ROLES.getValue(role)}"
 
 internal const val WALLPAPER_PALETTE_STYLE = "HushGramAccentPalette_$WALLPAPER"
 
@@ -321,6 +334,40 @@ internal fun subtextColor(palette: String, theme: IconTheme): String =
 
 internal fun subtextStyle(palette: String, theme: IconTheme): String =
     "HushGramAccentSubtext_${palette}_${theme.name.lowercase(Locale.ROOT)}"
+
+/**
+ * The colors typed for parts of the theme (#1223): Text color, Link color and Divider color. They're
+ * named after [CUSTOM_COLOR_PREFIX], so their names go into the custom colors' stub with the typed
+ * color's, and the extension's CustomAccent gives them the typed colors (AccentParts.java reads the
+ * names the same way). Each holds [PART_STAND_IN] until then, and its style goes on only once it has.
+ */
+internal const val PART_COLOR_PREFIX = "${CUSTOM_COLOR_PREFIX}part_"
+
+/** What a part's color holds until the extension gives it the typed one. */
+internal const val PART_STAND_IN = 0x808080
+
+internal const val PART_TEXT_COLOR = "${PART_COLOR_PREFIX}text"
+internal const val PART_SUBTEXT_COLOR = "${PART_COLOR_PREFIX}subtext"
+internal const val PART_DIVIDER_COLOR = "${PART_COLOR_PREFIX}divider"
+internal const val PART_TEXT_STYLE = "HushGramPartText"
+internal const val PART_SUBTEXT_STYLE = "HushGramPartSubtext"
+internal const val PART_LINK_STYLE = "HushGramPartLink"
+internal const val PART_DIVIDER_STYLE = "HushGramPartDivider"
+
+/** The color Link color gives a link [shade], such as `link_on_dark_ff`, with that shade's alpha (#1223). */
+internal fun partLinkColor(shade: String): String = "$PART_COLOR_PREFIX$shade"
+
+/**
+ * The attributes Divider color sets (#1223): Instagram's separator lines, plain and on a raised panel,
+ * and its divider. Its borders and strokes keep their gray.
+ */
+internal val DIVIDER_ATTRIBUTES = listOf("igds_color_separator", "igds_color_divider", "igds_color_elevated_separator")
+
+/** Each of [DIVIDER_ATTRIBUTES] that [attrs] declares. */
+private fun dividerAttributes(attrs: Document): List<String> {
+    val declared = attrs.children("attr").mapTo(HashSet()) { it.getAttribute("name") }
+    return DIVIDER_ATTRIBUTES.filter { it in declared }
+}
 
 /**
  * The gradient attributes Instagram's story rings read through `GradientPatternStyle`, with the shade
@@ -593,7 +640,12 @@ internal fun accentUses(styles: List<Document>, colors: Map<String, Set<Int>>): 
  *   dark theme and a style setting each declared one of [BACKGROUND_ATTRIBUTES] to them,
  *   `HushGramAccentBackgrounds_PURPLE_dark`, for Backgrounds in the accent color (#187), and the same
  *   for Instagram's older look, [classicBackground] in [classicColor] and `HushGramClassicBackgrounds_dark`,
- *   for Classic colors (#639).
+ *   for Classic colors (#639);
+ * - for Text color, Link color and Divider color (#1223), a stand-in color each and a style pointing
+ *   their attributes at it: [PART_TEXT_STYLE] for the text attributes the text styles set,
+ *   [PART_SUBTEXT_STYLE] for the gray text ones, at [SUBTEXT_ALPHA], [PART_LINK_STYLE] for the shade
+ *   attribute of each link shade the uses need, at that shade's alpha, and [PART_DIVIDER_STYLE] for
+ *   each of [DIVIDER_ATTRIBUTES] declared.
  *
  * The extension lays a color's style and the styles for whatever its theme's attributes hold onto the
  * theme. The shade attributes stand between them because a part and alpha is the same whatever color
@@ -614,6 +666,9 @@ internal fun addAccentResources(uses: Set<AccentUse>, attrs: Document, colors: D
     val ringRoles = ringRoles(rings)
     val backgrounds = backgroundAttributes(attrs)
     val backgroundSteps = backgrounds.values.distinct()
+    val dividers = dividerAttributes(attrs)
+    val linkRoles = IconTheme.entries.map { it.role }
+    val linkShades = shades.filter { shade -> uses.first { it.shade == shade }.role in linkRoles }
     val adding = shades.map(::shadeAttribute) +
         ACCENT_PALETTES.flatMap { palette -> shades.map { paletteColor(palette, it) } + paletteStyle(palette) } +
         uses.map { it.style } +
@@ -627,6 +682,10 @@ internal fun addAccentResources(uses: Set<AccentUse>, attrs: Document, colors: D
         (if (subtextAttributes.isNotEmpty()) ACCENT_PALETTES.flatMap { palette ->
             IconTheme.entries.flatMap { listOf(subtextColor(palette.name, it), subtextStyle(palette.name, it)) }
         } else emptyList()) +
+        (if (textAttributes.isNotEmpty()) listOf(PART_TEXT_COLOR, PART_TEXT_STYLE) else emptyList()) +
+        (if (subtextAttributes.isNotEmpty()) listOf(PART_SUBTEXT_COLOR, PART_SUBTEXT_STYLE) else emptyList()) +
+        (if (linkShades.isNotEmpty()) linkShades.map(::partLinkColor) + PART_LINK_STYLE else emptyList()) +
+        (if (dividers.isNotEmpty()) listOf(PART_DIVIDER_COLOR, PART_DIVIDER_STYLE) else emptyList()) +
         (if (rings.isNotEmpty()) ACCENT_PALETTES.flatMap { palette ->
             ringRoles.map { ringColor(palette.name, it) } + ringStyle(palette.name) + solidRingStyle(palette.name) +
                 (if (palette.set != null) rings.values.distinct().map { ringStopColor(palette.name, it) } else emptyList())
@@ -709,6 +768,29 @@ internal fun addAccentResources(uses: Set<AccentUse>, attrs: Document, colors: D
             }
         }
     }
+    // Text color, Link color and Divider color (#1223): stand-ins the extension fills in, and styles pointing at them.
+    fun partColor(name: String, alpha: Int) {
+        colors.documentElement.appendChild(colors.createElement("color").apply {
+            setAttribute("name", name)
+            textContent = "#%02x%06x".format(alpha, PART_STAND_IN)
+        })
+    }
+    if (textAttributes.isNotEmpty()) {
+        partColor(PART_TEXT_COLOR, 0xff)
+        styles.documentElement.appendChild(styles.colorStyle(PART_TEXT_STYLE, textAttributes, PART_TEXT_COLOR))
+    }
+    if (subtextAttributes.isNotEmpty()) {
+        partColor(PART_SUBTEXT_COLOR, SUBTEXT_ALPHA)
+        styles.documentElement.appendChild(styles.colorStyle(PART_SUBTEXT_STYLE, subtextAttributes, PART_SUBTEXT_COLOR))
+    }
+    if (linkShades.isNotEmpty()) {
+        for (shade in linkShades) partColor(partLinkColor(shade), uses.first { it.shade == shade }.alpha)
+        styles.documentElement.appendChild(styles.colorsStyle(PART_LINK_STYLE, linkShades.associate { shadeAttribute(it) to partLinkColor(it) }))
+    }
+    if (dividers.isNotEmpty()) {
+        partColor(PART_DIVIDER_COLOR, 0xff)
+        styles.documentElement.appendChild(styles.colorStyle(PART_DIVIDER_STYLE, dividers, PART_DIVIDER_COLOR))
+    }
     fun color(name: String, rgb: Int) {
         colors.documentElement.appendChild(colors.createElement("color").apply {
             setAttribute("name", name)
@@ -772,10 +854,16 @@ internal fun addAccentResources(uses: Set<AccentUse>, attrs: Document, colors: D
  * A see-through shade gets none: a plain color can't give a system color another alpha, and a color
  * state list reads back as a file name to Instagram's own reads, so the extension leaves those
  * attributes on Instagram's blue for its color hooks to swap. Refuses if any name it adds is there.
+ * [colorsV34], when given, points each color a part holds at that part's role token for Android 14
+ * and newer (#1223); the gray text and the backgrounds keep values-v31's steps there.
  */
-internal fun addWallpaperResources(uses: Set<AccentUse>, attrs: Document, colors: Document, colorsV31: Document, styles: Document) {
+internal fun addWallpaperResources(
+    uses: Set<AccentUse>, attrs: Document, colors: Document, colorsV31: Document, styles: Document,
+    colorsV34: Document? = null,
+) {
     val opaque = uses.filter { it.alpha == 0xff }.distinctBy { it.shade }.sortedBy { it.shade }
-    val taken = (colors.children("color") + colorsV31.children("color") + styles.children("style"))
+    val taken = (colors.children("color") + colorsV31.children("color") + colorsV34?.children("color").orEmpty()
+        + styles.children("style"))
         .mapTo(HashSet()) { it.getAttribute("name") }
     val badges = attrs.children("attr").any { it.getAttribute("name") == BADGE_ATTRIBUTE }
     val iconAttributes = iconAttributes(attrs)
@@ -809,7 +897,14 @@ internal fun addWallpaperResources(uses: Set<AccentUse>, attrs: Document, colors
         })
     }
 
-    fun color(name: String, role: AccentRole) = color(name, WALLPAPER_FALLBACK.getValue(role), systemColor(role))
+    fun color(name: String, role: AccentRole) {
+        color(name, WALLPAPER_FALLBACK.getValue(role), systemColor(role))
+        // A part with a role takes it from Android 14; the gray text and backgrounds keep values-v31's.
+        if (colorsV34 != null) colorsV34.documentElement.appendChild(colorsV34.createElement("color").apply {
+            setAttribute("name", name)
+            textContent = roleColor(role)
+        })
+    }
 
     val style = styles.createElement("style").apply { setAttribute("name", WALLPAPER_PALETTE_STYLE) }
     for (use in opaque) {
@@ -867,6 +962,8 @@ internal fun addWallpaperResources(uses: Set<AccentUse>, attrs: Document, colors
 
 private const val COLORS_V31 = "res/values-v31/colors.xml"
 
+private const val COLORS_V34 = "res/values-v34/colors.xml"
+
 private const val EMPTY_RESOURCES = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n</resources>\n"
 
 /**
@@ -886,17 +983,21 @@ internal fun ResourcePatchContext.addAccentTheme(): String {
     for (needed in listOf("igds_color_link", "igds_color_primary_button_indigo")) {
         if (uses.none { it.attribute == needed }) refuse("no style sets $needed to one of Instagram's blues")
     }
-    get(COLORS_V31, false).takeIf { !it.exists() }?.let { file ->
-        file.parentFile.mkdirs()
-        file.writeText(EMPTY_RESOURCES)
+    for (folder in listOf(COLORS_V31, COLORS_V34)) {
+        get(folder, false).takeIf { !it.exists() }?.let { file ->
+            file.parentFile.mkdirs()
+            file.writeText(EMPTY_RESOURCES)
+        }
     }
     return document("res/values/attrs.xml").use { attrs ->
         document("res/values/colors.xml").use { colors ->
             document(COLORS_V31).use { colorsV31 ->
-                document("res/values/styles.xml").use { styles ->
-                    addAccentResources(uses, attrs, colors, styles).also {
-                        accentCustomColors = customColorNames(colors)
-                        addWallpaperResources(uses, attrs, colors, colorsV31, styles)
+                document(COLORS_V34).use { colorsV34 ->
+                    document("res/values/styles.xml").use { styles ->
+                        addAccentResources(uses, attrs, colors, styles).also {
+                            accentCustomColors = customColorNames(colors)
+                            addWallpaperResources(uses, attrs, colors, colorsV31, styles, colorsV34)
+                        }
                     }
                 }
             }
@@ -1031,12 +1132,12 @@ internal class HeaderIconColor(val method: MutableMethod, val index: Int, val co
  * where an if-eqz lands and hands straight to ImageView.setColorFilter(I), after at most a goto, that
  * the constructor stores from Context.getColor's answer. The color over media is read on the fall
  * through, and on 32-bit builds it comes from getColor too. Read from the header as it stands, since
- * the logo's long press adds to the same constructor. Answers null with a warning when there's no such
+ * the logo's long press adds to the same constructor. Answers null with a note when there's no such
  * header or not exactly one such store: the other icons still take the color.
  */
 internal fun BytecodePatchContext.findHeaderIconColor(): HeaderIconColor? {
     if (classDefByOrNull(MERGED_LOGO_BAR) == null) {
-        patchLog.warning("$PATCH: no $MERGED_LOGO_BAR, so Home's newer header keeps its icon color")
+        patchLog.info("$PATCH: no $MERGED_LOGO_BAR, so Home's newer header keeps its icon color")
         return null
     }
     if (extensionMethod(HEADER_ICONS) == null) refuse("the extension has no public static $HEADER_ICONS")
@@ -1047,7 +1148,7 @@ internal fun BytecodePatchContext.findHeaderIconColor(): HeaderIconColor? {
         code.indices.mapNotNull { at -> colorStore(method, code, at, tints) }
     }
     if (stores.size != 1) {
-        patchLog.warning("$PATCH: ${stores.size} places keep Home's newer header's icon color, not one, so its heart stays Instagram's color")
+        patchLog.info("$PATCH: ${stores.size} places keep Home's newer header's icon color, not one, so its heart stays Instagram's color")
     }
     return stores.singleOrNull()
 }
@@ -1139,12 +1240,12 @@ internal class HeaderIconDrawable(val method: MutableMethod, val index: Int, val
  * Instagram's own drawables from a Context and a resource: the heart, and Create and the other plain
  * buttons (#8). That drawable reads the primary text color as it's made and bakes it into its bitmap,
  * so no theme attribute reaches it. Reels' header over media builds the same drawable, so the hook
- * goes at this header's own calls rather than in the drawable. Answers none, with a warning, when
+ * goes at this header's own calls rather than in the drawable. Answers none, with a note, when
  * there's no such header or call.
  */
 internal fun BytecodePatchContext.findHeaderIconDrawables(): List<HeaderIconDrawable> {
     if (classDefByOrNull(MAIN_FEED_ACTION_BAR) == null) {
-        patchLog.warning("$PATCH: no $MAIN_FEED_ACTION_BAR, so Home's older header keeps its icon color")
+        patchLog.info("$PATCH: no $MAIN_FEED_ACTION_BAR, so Home's older header keeps its icon color")
         return emptyList()
     }
     if (extensionMethod(HEADER_ICON) == null) refuse("the extension has no public static $HEADER_ICON")
@@ -1152,7 +1253,7 @@ internal fun BytecodePatchContext.findHeaderIconDrawables(): List<HeaderIconDraw
         val code = method.code()
         code.indices.mapNotNull { at -> iconDrawable(method, code[at], at) }
     }
-    if (sites.isEmpty()) patchLog.warning("$PATCH: Home's older header builds no icon of its own, so its heart stays Instagram's color")
+    if (sites.isEmpty()) patchLog.info("$PATCH: Home's older header builds no icon of its own, so its heart stays Instagram's color")
     return sites
 }
 
@@ -1207,7 +1308,7 @@ private val TAB_ICON_PARAMETERS = listOf("I", "Ljava/lang/Integer;")
  * int to [TAB_ICON_VIEW]'s setActiveColor and the Integer's value to its setNormalColor (`LX/02a0;->A0A`
  * on 386014758). Opening Reels calls it on every tab with a color resource made for the black bar, and
  * leaving Reels with the theme's text color, so neither the icon style nor the color reads reach the
- * icons, and they went white on Reels with Icons in the accent color on. Answers null with a warning
+ * icons, and they went white on Reels with Icons in the accent color on. Answers null with a note
  * when there's no one such method or something jumps onto its start.
  */
 internal fun BytecodePatchContext.findTabIconColors(): MutableMethod? {
@@ -1215,7 +1316,7 @@ internal fun BytecodePatchContext.findTabIconColors(): MutableMethod? {
         type.methods.filter { it.recolorsTabIcon() }.map { type.type to it }
     }
     if (found.size != 1) {
-        patchLog.warning("$PATCH: ${found.size} methods recolor a tab's icon, not one, so the tab bar keeps Instagram's colors on Reels")
+        patchLog.info("$PATCH: ${found.size} methods recolor a tab's icon, not one, so the tab bar keeps Instagram's colors on Reels")
         return null
     }
     for (needed in listOf(TAB_ICONS, TAB_ICONS_BOXED)) {
@@ -1223,7 +1324,7 @@ internal fun BytecodePatchContext.findTabIconColors(): MutableMethod? {
     }
     val (type, method) = found.single()
     if (0 in method.jumpTargets()) {
-        patchLog.warning("$PATCH: ${method.where()} jumps onto its own start, so the tab bar keeps Instagram's colors on Reels")
+        patchLog.info("$PATCH: ${method.where()} jumps onto its own start, so the tab bar keeps Instagram's colors on Reels")
         return null
     }
     return mutableClassDefBy(type).methods.single { it.name == method.name && it.recolorsTabIcon() }
@@ -1264,7 +1365,7 @@ private const val RESOURCES = "Landroid/content/res/Resources;"
  * Context's Resources as well. Every color a Litho tree reads from a theme attribute comes from that
  * Theme, the feed's post buttons' glyphColorPrimary among them (`LX/01LA;->A05`), and the Context a tree
  * is built on isn't always one the overrides or the theme util reached, so with Icons in the accent
- * color on those buttons stayed black (#724). Answers null with a warning when there's not exactly one.
+ * color on those buttons stayed black (#724). Answers null with a note when there's not exactly one.
  */
 internal fun BytecodePatchContext.findLithoThemeHolder(): MutableMethod? {
     val found = classesCalling(CONTEXT, "getTheme").flatMap { type ->
@@ -1272,7 +1373,7 @@ internal fun BytecodePatchContext.findLithoThemeHolder(): MutableMethod? {
         type.methods.filter { it.keepsItsTheme(type.type) }.map { type.type to it }
     }
     if (found.size != 1) {
-        patchLog.warning("$PATCH: ${found.size} constructors keep a Context's theme for Litho, not one, so the feed's post buttons keep Instagram's icon color")
+        patchLog.info("$PATCH: ${found.size} constructors keep a Context's theme for Litho, not one, so the feed's post buttons keep Instagram's icon color")
         return null
     }
     if (extensionMethod(LITHO_ICONS) == null) refuse("the extension has no public static $LITHO_ICONS")

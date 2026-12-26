@@ -46,7 +46,7 @@ extensions.getByType<com.android.build.api.variant.ApplicationAndroidComponentsE
     variant.sources.java?.addGeneratedSourceDirectory(generateLicenseNotice, GenerateLicenseNotice::outputDir)
 }
 
-// Robolectric 4.17 asks for Bouncy Castle 1.85 twice: by name, through the bc-jdk18on-bom it
+// Robolectric 4.18.1 asks for Bouncy Castle 1.86.2 twice: by name, through the bc-jdk18on-bom it
 // imports, and with no version of its own for the bcprov module that BOM governs. Every request
 // in this module is rewritten to the reviewed release so related test libraries cannot resolve
 // at mixed versions. No production configuration contains this group, so none of it reaches
@@ -57,16 +57,16 @@ extensions.getByType<com.android.build.api.variant.ApplicationAndroidComponentsE
 // is worth failing on, is the request underneath it. When Robolectric moves to a version nobody
 // has looked at, this build stops instead of quietly rewriting it away.
 val safeBouncyCastleVersion = libs.versions.bouncycastle.get()
-// 1.85 was checked on 2026-09-15 against the six advisories the catalog names: CVE-2025-8916
-// ends at 1.78, CVE-2026-5588 at 1.83, CVE-2025-14813 and CVE-2026-0636 at 1.84, and
-// CVE-2026-8763 and CVE-2026-13506 at 1.85. It is rewritten
+// 1.86.2 was checked on 2026-12-25 against the seven advisories settings.gradle.kts names:
+// CVE-2025-8916 reaches 1.78 and CVE-2026-5588 1.83, CVE-2025-14813 and CVE-2026-0636 are fixed
+// in 1.84, CVE-2026-8763 and CVE-2026-13506 in 1.85, and CVE-2026-97873 in 1.86. It is rewritten
 // all the same, because one reviewed release in the graph is easier to hold than two.
 // Resolving every graph also reaches AGP's device-test tooling, which requests 1.79.
 // Its known affected range is reviewed in settings.gradle.kts; the common override
 // selects 1.87 here too. This records the request without permitting the old result.
 // Lint in the same run brings AGP 9.5.3's own tools, which ask for 1.80.2, reviewed in
 // settings.gradle.kts as well and rewritten the same way.
-val reviewedBouncyCastleRequests = setOf("1.79", "1.80.2", "1.85", safeBouncyCastleVersion)
+val reviewedBouncyCastleRequests = setOf("1.79", "1.80.2", "1.86.2", safeBouncyCastleVersion)
 // Modules Robolectric declares with no version of its own, because the BOM it imports carries
 // the version for them. Reviewing that BOM is what covers these, so they are named here rather
 // than by a version: the BOM's own request is reviewed above, and a module that turns up here
@@ -1063,6 +1063,14 @@ tasks.register("verifyAndroidBoundaries") {
             "app.hushgram.extension.instagram.settings.CommentKeyboardSettingsTest" to listOf(
                 "missingPatchHasNoSwitch", "aloneItStillGetsComments", "switchStartsOffUnderCommentsAndHonorsPause"
             ).flatMap { listOf("$it[28]", "$it[37]") },
+            "app.hushgram.extension.instagram.settings.CommentLineBreaksSettingsTest" to listOf(
+                "missingPatchHasNoSwitch", "aloneItStillGetsComments", "switchStartsOffRightUnderTheKeyboardSwitch"
+            ).flatMap { listOf("$it[28]", "$it[37]") },
+            "app.hushgram.extension.instagram.feed.CommentLineBreaksTest" to listOf(
+                "offToStartKeepsSend", "onTheCommentBoxShowsReturn", "otherFieldsStay", "offAgainGivesSendBack",
+                "pausedKeepsSend", "nothingThrowsIntoInstagram", "eachResumedActivityListensOnce",
+                "theKeyboardInfoGetsReturnForTheCommentBox", "otherKeyboardInfoStays"
+            ).flatMap { listOf("$it[28]", "$it[37]") },
             "app.hushgram.extension.instagram.profile.ProfileTabsTest" to listOf(
                 "nothingPickedLeavesInstagramsListAlone", "eachPickedTabGoesByItsKey", "allThreePickedLeavesTheGrid",
                 "aProfileWithFewerTabsWorksToo", "otherTabsAndOrderDontMatter", "theGridIsNeverDropped",
@@ -1462,7 +1470,7 @@ dependencies {
     compileOnly(libs.kotlin.stdlib)
     testImplementation(libs.kotlin.stdlib)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 extension {
@@ -1496,10 +1504,16 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
-            // Each SDK and graphics mode a test asks for gets its own sandbox in this one JVM (six SDKs
-            // so far). At 3877 tests 1g ran out loading SDK 32's resources for the last class to ask for it,
-            // at 10644 so did 1536m, and at about 13800 (the 0.0.24 gate, in SettingsRelockTest) so did 2g.
-            it.maxHeapSize = "3g"
+            // Robolectric builds a sandbox (about 35 MB of heap and 45 MB of metaspace) for each SDK,
+            // graphics mode and set of shadows a test class asks for, and keeps every one until its JVM
+            // ends (from SDK 35 up each loads Robolectric's native runtime, whose JNI references hold it
+            // for good). In one JVM for the whole suite the heap grew with the test count: at 3877 tests
+            // 1g ran out, at 10644 1536m, and at about 13800 (the 0.0.24 gate, in SettingsRelockTest) 2g.
+            // A new JVM every 50 classes holds each one to what its 50 classes need (under 500 MB after a
+            // full GC over the first 120 classes, where one JVM reached 620 MB and kept growing), for
+            // about 10 s per new JVM. 1536m leaves room for that, and fails a run whose heap grows again.
+            it.maxHeapSize = "1536m"
+            it.setForkEvery(50L)
             // LicenseNoticeTest holds NOTICE against the copy generated into the payload, and
             // NOTICE is outside this module, so without this Gradle calls the task up to date
             // after NOTICE changes and the comparison never runs.

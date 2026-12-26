@@ -134,13 +134,16 @@ def resolve_gen_l10n_conflicts():
 
 def resolve_l10n_translations():
     target = "extensions/shared/library/src/main/java/app/hushgram/extension/shared/L10nTranslations.java"
+    table_dir = "extensions/shared/library/src/main/java/app/hushgram/extension/shared/l10n"
     if os.path.exists(target):
-        subprocess.run(["git", "checkout", "--ours", target], check=False)
+        subprocess.run(["git", "checkout", "--theirs", target], check=False)
     sync_missing_translation_keys()
     print("Regenerating L10nTranslations.java...")
     subprocess.run([sys.executable, "scripts/gen-l10n.py"], check=True)
     if os.path.exists(target):
         subprocess.run(["git", "add", target], check=True)
+    if os.path.isdir(table_dir):
+        subprocess.run(["git", "add", "-A", table_dir], check=True)
 
 def resolve_bundle_conflicts():
     """Keep fork release/source URLs in patches-bundle.json if upstream modified it."""

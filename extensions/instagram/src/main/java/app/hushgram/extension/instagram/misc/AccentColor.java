@@ -108,7 +108,7 @@ public final class AccentColor {
             AccentHue hue = picked();
             if (hue == null) return color;
             HookStatus.counted(FamilyNames.ACCENT_COLOR, COLOR);
-            return swap(color, hue);
+            return answer(color, hue);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.ACCENT_COLOR, "theme color", failure);
             return color;
@@ -145,7 +145,7 @@ public final class AccentColor {
             AccentHue hue = picked();
             if (hue == null) return value;
             HookStatus.counted(FamilyNames.ACCENT_COLOR, COMPOSE);
-            return (long) swap(argb, hue) << 32;
+            return (long) answer(argb, hue) << 32;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.ACCENT_COLOR, "Compose color", failure);
             return value;
@@ -300,6 +300,12 @@ public final class AccentColor {
      *
      * <p>Prism's indigo_02 (#7595ff) is the link on a dark screen too, Home's "Older posts" over its
      * suggested posts (#187).
+     *
+     * <p>460's indigo Follow button on a profile is pressed in indigo_04 (#4d64ff) and faded to indigo_01
+     * (#a1bbff) on a light screen (#1238). Its strong and weak links and borderless buttons are
+     * indigo_1300 (#2536d0) and indigo_1400 (#1f28ad) on a light screen and indigo_0500 (#a3bcff) and
+     * indigo_0400 (#b8cdff) on a dark one, and its weaker button background on a dark screen is
+     * indigo_1500 (#18208b).
      */
     static Role role(int color) {
         switch (color & 0xffffff) {
@@ -310,23 +316,30 @@ public final class AccentColor {
             case 0x4150f7:
                 return Role.FILL;
             case 0x3b52e7:
+            case 0x4d64ff:
                 return Role.PRESSED;
             case 0x232e67:
+            case 0x18208b:
                 return Role.DIM;
             case 0x3143e3:
             case 0x3849da:
             case 0x00376b:
+            case 0x2536d0:
+            case 0x1f28ad:
                 return Role.LINK_ON_LIGHT;
             case 0x85a1ff:
             case 0x8593ff:
             case 0x708dff:
             case 0x7595ff:
+            case 0xa3bcff:
+            case 0xb8cdff:
                 return Role.LINK_ON_DARK;
             case 0xe0f1ff:
             case 0xeff1ff:
             case 0xebf1ff:
             case 0xdbdfff:
             case 0xccddff:
+            case 0xa1bbff:
                 return Role.PALE;
             default:
                 return Role.NONE;
@@ -371,6 +384,20 @@ public final class AccentColor {
     }
 
     /**
+     * [color] as {@link #swap(int, AccentHue)} answers it, except that a link blue takes Link color when
+     * one is typed (#1223, {@link AccentParts}). For the hooks answering Instagram's own colors.
+     * HushGram's own reads of the link shade, the icons' among them, keep {@link #swap}.
+     */
+    static int answer(int color, AccentHue hue) {
+        Role role = role(color);
+        if (role == Role.LINK_ON_LIGHT || role == Role.LINK_ON_DARK) {
+            Integer link = AccentParts.link();
+            if (link != null) return (color & 0xff000000) | link;
+        }
+        return swap(color, hue);
+    }
+
+    /**
      * A new list with [list]'s states and its colors swapped, or null when none of its colors is an
      * accent blue or it can't be read (see {@link #read(ColorStateList)}).
      */
@@ -387,7 +414,7 @@ public final class AccentColor {
         int[] colors = read.colors;
         boolean changed = false;
         for (int i = 0; i < colors.length; i++) {
-            int swapped = swap(colors[i], hue);
+            int swapped = answer(colors[i], hue);
             changed |= swapped != colors[i];
             colors[i] = swapped;
         }

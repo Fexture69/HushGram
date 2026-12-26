@@ -66,6 +66,10 @@ internal const val QUICK_SEND_KEPT = "$EXTENSION_PACKAGE/share/QuickSend;->keptR
 internal const val QUICK_SEND_UPDATE = "$EXTENSION_PACKAGE/share/QuickSend;->updateDialog(I)I"
 internal const val QUICK_SEND_AWAY = "$EXTENSION_PACKAGE/share/QuickSend;->pageAway(I)I"
 internal const val QUICK_SEND_FETCHED = "$EXTENSION_PACKAGE/share/QuickSend;->fetched(I)Z"
+internal const val QUICK_SEND_LAYOUT = "$EXTENSION_PACKAGE/share/QuickSend;->fetchedLayout(I)Z"
+internal const val QUICK_SEND_STARTS = "$EXTENSION_PACKAGE/share/QuickSend;->startsAt(Landroid/widget/PopupWindow;I)I"
+internal const val QUICK_SEND_TOP = "$EXTENSION_PACKAGE/share/QuickSend;->rowTop(Landroid/widget/PopupWindow;I)I"
+private const val MOTION_EVENT = "Landroid/view/MotionEvent;"
 
 /**
  * The server test the row's builder reads to pick where its faces come from (#889): yes fetches
@@ -164,6 +168,7 @@ val hideShareSheetGroupPatch = bytecodePatch(
         val quickSendKept = findQuickSendKeptOrWarn()
         val quickSendChecks = quickSendTest?.let { findQuickSendChecksOrWarn(it) }
         val quickSendFetch = findQuickSendFetchOrWarn()
+        val quickSendTouch = findQuickSendTouchOrWarn()
         val heights = findSheetHeightsOrWarn()
         // The reveals first: where the build sits inside a method, they follow it there.
         guardGroupAction(sheet.reveals)
@@ -181,7 +186,12 @@ val hideShareSheetGroupPatch = bytecodePatch(
         }
         quickSend?.let { askQuickSendPeople(it) }
         // Each of these goes in above the ones before it in the same method, so their indexes hold.
-        quickSendFetch?.let { answerFlagReads(listOf(it), QUICK_SEND_FETCHED) }
+        quickSendFetch?.let {
+            answerFlagReads(listOf(it), QUICK_SEND_FETCHED)
+            // Found again: the most faces went in above it.
+            answerFlagReads(listOf(findQuickSendLayout(it)), QUICK_SEND_LAYOUT)
+        }
+        quickSendTouch?.let { placeQuickSendTouch(it) }
         quickSendTest?.let { answerFlagReads(it, QUICK_SEND_ON) }
         quickSendChecks?.let { tellQuickSendChecks(it) }
         quickSendKept?.let { askAboutKeptRow(it) }
@@ -505,11 +515,11 @@ private fun Instruction.isPickerCall(): Boolean {
     return call.returnType == "Ljava/util/List;" && (withMetadata || withHolder) && booleans.all { it == "Z" }
 }
 
-/** The row's list of button names, or null with a warning, so the group buttons still go in. */
+/** The row's list of button names, or null with a note, so the group buttons still go in. */
 internal fun BytecodePatchContext.findActionListOrWarn(): ActionListSite? = try {
     findActionList()
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the share sheet button picker.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the share sheet button picker.")
     null
 }
 
@@ -554,11 +564,11 @@ internal fun BytecodePatchContext.findSearchBox(): SearchBoxSite {
     return SearchBoxSite(method.site(SHARE_SHEET), at, keep.registerA, keep.registerB)
 }
 
-/** Where the sheet keeps its search box, or null with a warning, so the group buttons still go in. */
+/** Where the sheet keeps its search box, or null with a note, so the group buttons still go in. */
 internal fun BytecodePatchContext.findSearchBoxOrWarn(): SearchBoxSite? = try {
     findSearchBox()
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the switch hiding the search bar.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the switch hiding the search bar.")
     null
 }
 
@@ -601,11 +611,11 @@ internal fun BytecodePatchContext.findPeople(search: SearchBoxSite): PeopleSite 
     return PeopleSite(search, list)
 }
 
-/** Where the people's hook goes, or null with a warning, so the rest still goes in. */
+/** Where the people's hook goes, or null with a note, so the rest still goes in. */
 internal fun BytecodePatchContext.findPeopleOrWarn(search: SearchBoxSite): PeopleSite? = try {
     findPeople(search)
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the switch hiding the people until you search.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the switch hiding the people until you search.")
     null
 }
 
@@ -838,11 +848,11 @@ private fun Method.readsIntField(type: String, name: String) = implementation?.i
     field.definingClass == type && field.name == name && field.type == "I"
 } == true
 
-/** The row a long press on Share opens, or null with a warning, so the rest still goes in. */
+/** The row a long press on Share opens, or null with a note, so the rest still goes in. */
 internal fun BytecodePatchContext.findQuickSendOrWarn(): QuickSendSites? = try {
     findQuickSend()
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the switch filling the row a long press on Share opens.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the switch filling the row a long press on Share opens.")
     null
 }
 
@@ -866,7 +876,7 @@ internal fun BytecodePatchContext.findQuickSendTest(): List<FlagRead> {
 internal fun BytecodePatchContext.findQuickSendTestOrWarn(): List<FlagRead>? = try {
     findQuickSendTest()
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the switch turning on the row a long press on Share opens.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the switch turning on the row a long press on Share opens.")
     null
 }
 
@@ -932,7 +942,7 @@ internal fun BytecodePatchContext.findQuickSendKept(): QuickSendKept {
 internal fun BytecodePatchContext.findQuickSendKeptOrWarn(): QuickSendKept? = try {
     findQuickSendKept()
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without the switch retrying a hold whose row never opened.")
+    patchLog.info("${refusal.message}. $PATCH goes in without the switch retrying a hold whose row never opened.")
     null
 }
 
@@ -1019,7 +1029,7 @@ internal fun BytecodePatchContext.findQuickSendChecks(reads: List<FlagRead>): Qu
 internal fun BytecodePatchContext.findQuickSendChecksOrWarn(reads: List<FlagRead>): QuickSendChecks? = try {
     findQuickSendChecks(reads)
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without Diagnostics saying what stopped a hold on a post's Share.")
+    patchLog.info("${refusal.message}. $PATCH goes in without Diagnostics saying what stopped a hold on a post's Share.")
     null
 }
 
@@ -1042,8 +1052,8 @@ internal fun BytecodePatchContext.tellQuickSendChecks(checks: QuickSendChecks) {
 
 /**
  * Where the row's builder ([findRowBuilder]) reads [QUICK_SEND_FETCH_FLAG] (#889). Its answer picks where the row's faces come from, people fetched
- * after the hold or the share sheet's app buttons, so the extension answers it. The same server test
- * is read in the row's constructor too; that read isn't touched.
+ * after the hold or the share sheet's app buttons, so the extension answers it. The row's constructor
+ * reads the same test again for its layout ([findQuickSendLayout]), and has to get the same answer.
  */
 internal fun BytecodePatchContext.findQuickSendFetch(): FlagRead {
     val (type, method) = findRowBuilder()
@@ -1079,11 +1089,98 @@ internal fun BytecodePatchContext.findQuickSendFetch(): FlagRead {
     )
 }
 
+/**
+ * Where the row's constructor reads [QUICK_SEND_FETCH_FLAG] to pick its layout (`LX/0M7Z;-><init>` on
+ * 386614099): `quick_send_v2` for people on a yes, `quick_send_external` for app buttons on a no. The
+ * builder makes a row of people or one of apps from its own read ([findQuickSendFetch], given as
+ * [fetch]), and a row of people casts each face to `GradientSpinnerAvatarView`, which only the people's
+ * layout has. So with only the builder answered, holding Share crashed Instagram on an account whose
+ * test says no (#889). Fails unless the constructor's is the one read left besides the builder's.
+ */
+internal fun BytecodePatchContext.findQuickSendLayout(fetch: FlagRead): FlagRead {
+    val others = findFlagReads(PATCH, listOf(QUICK_SEND_FETCH_FLAG))
+        .filterNot { it.type == fetch.type && it.name == fetch.name && it.parameters == fetch.parameters }
+    val read = others.singleOrNull()?.takeIf { it.name == "<init>" } ?: refuse(
+        "expected the row's constructor to hold the one other read of ${QUICK_SEND_FETCH_FLAG.toString(16)}, found ${others.map { "${it.type}->${it.name}" }}",
+    )
+    if (classDefBy(read.type).methods.none { it.inflatesALayout() }) refuse("${read.type} reads ${QUICK_SEND_FETCH_FLAG.toString(16)} and inflates no layout")
+    return read
+}
+
+private fun Method.inflatesALayout() = name == "<init>" && implementation?.instructions?.any { it.calls(LAYOUT_INFLATER, "inflate") || it.calls("$EXTENSION_PACKAGE/share/QuickSend;", "inflate") } == true
+
+/** Both reads of the test or neither: one without the other mixes a row of one kind with the other's layout. */
 internal fun BytecodePatchContext.findQuickSendFetchOrWarn(): FlagRead? = try {
-    findQuickSendFetch()
+    findQuickSendFetch().also { findQuickSendLayout(it) }
 } catch (refusal: PatchException) {
-    patchLog.warning("${refusal.message}. $PATCH goes in without Diagnostics saying where the row's people come from.")
+    patchLog.info("${refusal.message}. $PATCH goes in without filling the row a long press on Share opens with people.")
     null
+}
+
+/**
+ * Where a finger over the row is matched to a face (#1181, #1231). The builder's class has one
+ * `(MotionEvent, String)V` method, which follows the finger and sends on release. It takes [field], the
+ * status bar's height the row's constructor kept, off the finger's height on the screen and compares
+ * that with where the face sits in the popup's window, so it only fits while the popup starts right
+ * under the status bar. [read] is that field's read, into [top] from the row in [row]. [build] is the
+ * row's constructor, which places the row on the screen with the same field.
+ */
+internal class QuickSendTouch(val touch: SheetMethod, val read: Int, val top: Int, val row: Int, val field: String, val build: SheetMethod)
+
+internal fun BytecodePatchContext.findQuickSendTouch(): QuickSendTouch {
+    val (type, _) = findRowBuilder()
+    val touches = classDefBy(type).methods.filter { it.parameters() == listOf(MOTION_EVENT, "Ljava/lang/String;") && it.returnType == "V" }
+    val touch = touches.singleOrNull() ?: refuse("expected one method of $type following the finger, found ${touches.size}")
+    val where = "$type->${touch.name}"
+    val code = touch.implementation!!.instructions.toList()
+    if (code.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.toString() == QUICK_SEND_TOP }) refuse("$where already asks $QUICK_SEND_TOP")
+    val height = code.indices.filter { code[it].calls(MOTION_EVENT, "getRawY") }.singleOrNull() ?: refuse("$where doesn't read the finger's height once")
+    val read = (height + 1..minOf(height + 3, code.lastIndex)).firstOrNull { code[it].opcode == Opcode.IGET }
+        ?: refuse("$where takes nothing off the finger's height")
+    val pair = code[read] as TwoRegisterInstruction
+    val next = code.getOrNull(read + 1)
+    if (next?.opcode != Opcode.INT_TO_FLOAT || (next as TwoRegisterInstruction).registerB != pair.registerA) refuse("$where doesn't take a height in pixels off the finger's")
+    if (read + 1 in touch.jumpTargets()) refuse("a branch enters $where right after the height it takes off")
+    if (pair.registerA > 15 || pair.registerB > 15) refuse("$where keeps the row past v15")
+    val field = (code[read] as ReferenceInstruction).reference as FieldReference
+    val builds = classDefBy(field.definingClass).methods.filter { method ->
+        method.name == "<init>" && method.implementation?.instructions?.any {
+            it.opcode == Opcode.IPUT && (it as ReferenceInstruction).reference.toString() == field.toString()
+        } == true
+    }
+    val build = builds.singleOrNull() ?: refuse("expected one constructor of ${field.definingClass} keeping $field, found ${builds.size}")
+    if (build.implementation!!.instructions.count { it.opcode == Opcode.RETURN_VOID } != 1) refuse("${field.definingClass}'s constructor returns in more than one place")
+    if (build.locals() !in 1..15) refuse("${field.definingClass}'s constructor keeps this out of reach")
+    return QuickSendTouch(touch.site(type), read, pair.registerA, pair.registerB, field.toString(), build.site(field.definingClass))
+}
+
+internal fun BytecodePatchContext.findQuickSendTouchOrWarn(): QuickSendTouch? = try {
+    findQuickSendTouch()
+} catch (refusal: PatchException) {
+    patchLog.info("${refusal.message}. $PATCH goes in without lining the hold row up with your finger while the status bar is hidden.")
+    null
+}
+
+/** Places the row where its popup will really start, at the end of its constructor, and matches the finger from where it did. */
+internal fun BytecodePatchContext.placeQuickSendTouch(site: QuickSendTouch) {
+    mutableMethod(site.touch).addInstructions(
+        site.read + 1,
+        """
+            invoke-static { v${site.row}, v${site.top} }, $QUICK_SEND_TOP
+            move-result v${site.top}
+        """,
+    )
+    val build = mutableMethod(site.build)
+    val end = build.implementation!!.instructions.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+    build.addInstructionsAtControlFlowLabel(
+        end,
+        """
+            iget v0, p0, ${site.field}
+            invoke-static { p0, v0 }, $QUICK_SEND_STARTS
+            move-result v0
+            iput v0, p0, ${site.field}
+        """,
+    )
 }
 
 /**

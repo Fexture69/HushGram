@@ -194,6 +194,12 @@ final class MessagesCategory {
                 messages.addPreference(toggle(context, Settings.MARK_VIEW_ONCE, L10n.t("Mark one-time photos and videos"),
                         L10n.t("Puts a border and Instagram's view once icon on a one-time photo or video in a chat, "
                                 + "so you can tell it from the rest before you open it. Only how the chat looks changes.")));
+                // Its hook can miss a build the rest of the patch fits (#1132).
+                if (PatchFamily.viewOnceZoomInBuild()) {
+                    messages.addPreference(toggle(context, Settings.ZOOM_VIEW_ONCE, L10n.t("Zoom view once photos"),
+                            L10n.t("Two fingers zoom into a view once or replayable photo you opened. Drag with one "
+                                    + "finger to look around. A tap lets it go back. Nothing is saved or kept.")));
+                }
             }
             if (build.contains(PatchFamily.CHAT_REELS)) {
                 messages.addPreference(toggle(context, Settings.SWIPE_CHAT_REELS, L10n.t("Swipe through a chat's reels"),
@@ -238,6 +244,9 @@ final class MessagesCategory {
                 messages.addPreference(toggle(context, Settings.ASK_BEFORE_CALL, L10n.t("Ask before a call"),
                         L10n.t("Tapping a call button in a chat asks first, so a stray tap doesn't ring anyone. "
                                 + "Call starts it, Cancel doesn't.")));
+                messages.addPreference(toggle(context, Settings.ASK_BEFORE_VOICE, L10n.t("Ask before sending a voice message"),
+                        L10n.t("A voice message you've finished recording asks before it goes to the chat, so it doesn't "
+                                + "go out by mistake. Send sends it, Cancel throws it away.")));
                 messages.addPreference(toggle(context, Settings.HIDE_CALL_BUTTONS, L10n.t("Hide the call buttons in chats"),
                         L10n.t("Takes the voice and video call buttons off the top of a chat. The name keeps its room. "
                                 + "Turn it off and they're back the next time a chat opens.")));

@@ -14,11 +14,14 @@ import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.instagram.misc.extension.classesCalling
 import app.morphe.patches.instagram.misc.extension.classesLoading
 import app.morphe.patches.instagram.misc.extension.freeLocalsAt
+import app.morphe.patches.instagram.misc.extension.jumpTargets
 import app.morphe.patches.instagram.misc.extension.localRegisterCount
 import app.morphe.patches.instagram.misc.extension.parameterRegisterNumber
 import app.morphe.patches.instagram.misc.extension.patchLog
 import app.morphe.patches.instagram.misc.extension.requireLocals
 import app.morphe.patches.instagram.misc.settings.EXTENSION_ROOT
+import app.morphe.patches.instagram.reels.origin.TileBind
+import app.morphe.patches.instagram.reels.origin.findTileBind
 import app.morphe.patches.instagram.share.findFeedUfiSite
 import app.morphe.util.ControlFlow
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -707,13 +710,13 @@ internal class RowIconBounds(val iconType: String, val wrapperType: String)
 
 /**
  * The drawable behind the icons of the row Save's icon spec [specType] is in, and the bounds change
- * the glyph's size is kept in. Null, with a warning, when the spec makes no such drawable or its
+ * the glyph's size is kept in. Null, with a note, when the spec makes no such drawable or its
  * superclass passes the bounds on some other way: the patch goes in all the same, and the icons
  * are drawn as Instagram draws them.
  */
 internal fun BytecodePatchContext.findRowIconBounds(specType: String): RowIconBounds? {
     fun skip(detail: String): RowIconBounds? {
-        patchLog.warning("$PATCH: $detail. Download button on feed posts goes in, but Instagram's row icons can stretch to fill their boxes.")
+        patchLog.info("$PATCH: $detail. Download button on feed posts goes in, but Instagram's row icons can stretch to fill their boxes.")
         return null
     }
     val spec = classDefByOrNull(specType) ?: return skip("$specType is missing")
@@ -764,6 +767,96 @@ internal fun BytecodePatchContext.keepRowIconsAtTheirSize(icons: RowIconBounds) 
             move-result-object p1
         """,
     )
+}
+
+// The saved dot on a component row's Download icon (#792).
+
+internal const val ROW_ICON_DRAWN =
+    "$EXTENSION_PACKAGE/download/FeedDownloadButton;->rowIcon(Ljava/lang/Object;Landroid/graphics/drawable/Drawable;)Landroid/graphics/drawable/Drawable;"
+private const val DRAWABLE = "Landroid/graphics/drawable/Drawable;"
+
+/**
+ * Where Save's icon spec hands the drawable it made from its glyph id to what mounts it: in
+ * [method], the render, the mount is made at [at] and its constructor, right after, takes the
+ * drawable in register [drawable] and the spec's modifier in register [modifier].
+ */
+internal class RowIconMount(val method: Method, val at: Int, val drawable: Int, val modifier: Int)
+
+/**
+ * The one place in Save's icon spec that makes a mount from a drawable, its scale type, the spec's
+ * modifier and a flag, made and returned with nothing between. Null, with a note, when it can't
+ * be told: the patch goes in all the same, and the Download icon on Home shows no saved dot.
+ */
+internal fun BytecodePatchContext.findRowIconMount(site: LithoSaveSite): RowIconMount? {
+    fun skip(detail: String): RowIconMount? {
+        patchLog.info("$PATCH: $detail. Download button on feed posts goes in, but its icon on Home shows no saved dot.")
+        return null
+    }
+    val spec = classDefByOrNull(site.specType) ?: return skip("${site.specType} is missing")
+    val found = spec.methods.flatMap { method ->
+        val code = method.implementation?.instructions?.toList() ?: return@flatMap emptyList<Pair<Method, Int>>()
+        code.indices.filter { index ->
+            index > 0 && code[index].opcode == Opcode.INVOKE_DIRECT && code[index].calls()?.let {
+                it.name == "<init>" && it.takes(DRAWABLE, SCALE_TYPE, site.modifierType, "Z")
+            } == true
+        }.map { method to it }
+    }
+    val (method, call) = found.singleOrNull()
+        ?: return skip("expected ${site.specType} to make one mount of a drawable, its scale type, the modifier and a flag, found ${found.size}")
+    val code = method.implementation!!.instructions.toList()
+    val invoke = code[call] as FiveRegisterInstruction
+    val made = code[call - 1]
+    if (made.opcode != Opcode.NEW_INSTANCE || (made as OneRegisterInstruction).registerA != invoke.registerC) {
+        return skip("the mount isn't made right before its constructor")
+    }
+    val (drawable, modifier) = invoke.registerD to invoke.registerF
+    if (invoke.registerC == drawable || invoke.registerC == modifier) return skip("the mount is made over its drawable or its modifier")
+    if (drawable > 15 || modifier > 15) return skip("the drawable or the modifier sits past v15")
+    val after = code.getOrNull(call + 1)
+    if (after?.opcode != Opcode.RETURN_OBJECT || (after as OneRegisterInstruction).registerA != invoke.registerC) {
+        return skip("the mount isn't returned right after it's made")
+    }
+    if ((call - 1) in method.jumpTargets()) return skip("something jumps onto the making of the mount")
+    classDefByOrNull(FEED_BUTTON_CLASS)?.methods?.singleOrNull {
+        it.name == "rowIcon" && it.returnType == DRAWABLE && it.parameters() == listOf("Ljava/lang/Object;", DRAWABLE) &&
+            AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags)
+    } ?: return skip("the extension has no public static rowIcon")
+    return RowIconMount(method, call - 1, drawable, modifier)
+}
+
+/**
+ * Hands the drawable and the modifier to FeedDownloadButton.rowIcon right before the mount is made,
+ * and the mount takes the drawable it answers. Nothing branches, and the drawable's register is
+ * read only by the mount's constructor after.
+ */
+internal fun BytecodePatchContext.markRowIcons(mount: RowIconMount) {
+    val method = mutableClassDefBy(mount.method.definingClass).methods.single {
+        it.name == mount.method.name && it.parameters() == mount.method.parameters() && it.returnType == mount.method.returnType
+    }
+    method.addInstructions(
+        mount.at,
+        """
+            invoke-static { v${mount.modifier}, v${mount.drawable} }, $ROW_ICON_DRAWN
+            move-result-object v${mount.drawable}
+        """,
+    )
+}
+
+// The saved dot on a profile's posts grid (#1097).
+
+internal const val SAVED_TILES = "$EXTENSION_PACKAGE/download/SavedTiles;"
+internal const val SAVED_TILE = "$SAVED_TILES->tileBound(Ljava/lang/Object;Ljava/lang/Object;)V"
+
+/**
+ * The posts grid's tile binder, the one Find the reel you came from names tiles in, for the saved
+ * dot on each tile. Null, with a note, when it can't be told: the patch goes in all the same,
+ * and the grid's tiles show no dot.
+ */
+internal fun BytecodePatchContext.findSavedTiles(): TileBind? = try {
+    findTileBind(PATCH, SAVED_TILES, "tileBound")
+} catch (unknown: PatchException) {
+    patchLog.info("${unknown.message}. $PATCH goes in, but posts in a profile's grid show no saved dot.")
+    null
 }
 
 /**

@@ -5,11 +5,15 @@
 package app.morphe.patches.instagram.reels.abovecomments
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.instagram.download.reel.rewriteStub
+import app.morphe.patches.instagram.media.taptoplay.reelsPlayerPause
 import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.instagram.misc.extension.classesLoadingString
 import app.morphe.patches.instagram.misc.extension.classesReadingType
@@ -41,11 +45,12 @@ internal const val LIKES_OPENING = "$REEL_ABOVE_SHEETS->likesOpening(Ljava/lang/
 internal const val MORE_OPENING = "$REEL_ABOVE_SHEETS->moreOpening(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V"
 internal const val MORE_SHEET_TOP = "$REEL_ABOVE_SHEETS->moreSheetTop(Ljava/lang/Object;I)I"
 internal const val MORE_GROWING = "$REEL_ABOVE_SHEETS->moreGrowing(Ljava/lang/Object;D)D"
+internal const val MORE_PAUSING = "$REEL_ABOVE_SHEETS->morePausing(Ljava/lang/String;)Z"
 internal const val SHARE_STARTING = "$REEL_ABOVE_SHEETS->shareStarting(Ljava/lang/Object;)V"
 internal const val SHARE_ROUTE = "$REEL_ABOVE_SHEETS->shareRoute(I)I"
 internal const val SHARE_OPENING = "$REEL_ABOVE_SHEETS->shareOpening(Ljava/lang/Object;Ljava/lang/Object;)V"
 
-/** The switch, for warnings. */
+/** The switch, for notes. */
 internal const val SHEETS_SWITCH = "Keep the reel above other sheets"
 
 /** The argument the Likes and plays list is opened with. The clips viewer's openers of the list load it. */
@@ -161,8 +166,9 @@ internal class MoreGrowth(val call: SheetCall, val share: Int)
  * The More menu's hook, in front of the clips viewer's More helper's show of a menu, handed the menu,
  * the context and the helper. The helper keeps the viewer's buttons in [helperChrome], and the menu
  * its builder in [menuBuilder]. [cap] is what the menu's sheet is sized by, [pause] the menu's
- * listener's pause, null where it doesn't fit, and [growth] the calls moving the menu's sheet to fit
- * its rows, empty where they don't.
+ * listener's pause, null where it doesn't fit, [growth] the calls moving the menu's sheet to fit
+ * its rows, empty where they don't, and [player] the Reels player's pause, where a sheet's pause
+ * under the menu goes through the extension first (#1060), null where it doesn't fit.
  */
 internal class MoreSites(
     val show: SheetCall,
@@ -173,6 +179,7 @@ internal class MoreSites(
     val cap: SheetCap,
     val pause: MorePause?,
     val growth: List<MoreGrowth>,
+    val player: Method?,
 )
 
 /** Every place Keep the reel above other sheets goes in, each sheet's null where it doesn't fit. */
@@ -185,7 +192,7 @@ internal class ReelAboveSheetsSites(
 
 /**
  * Keep the reel above other sheets (#939), found before anything changes. Each sheet that doesn't
- * fit stays out with a warning naming it, and the rest of Control the reel above comments goes in.
+ * fit stays out with a note naming it, and the rest of Control the reel above comments goes in.
  *
  * The Reels share opener is the one static void method taking the button's View first that loads
  * [SHARE_ARGUMENT] (a string pool and a merged lambda asking it for the string load it too). Its
@@ -240,6 +247,12 @@ internal class ReelAboveSheetsSites(
  * fifth of the screen. The helper and the top go to the extension right before the check, and its
  * answer takes the top's place. Where the listener doesn't fit, the menu still opens under the reel.
  *
+ * The menu also gets the clips viewer's own sheet listener, which pauses the reel once a sheet is all
+ * the way open, and a short menu, as tall as its rows, is that as it shows (#1060). The Reels player's
+ * pauseCurrentPlayer, the one method loading its trace, hands the extension the pause's reason first
+ * thing, and returns at once when the extension answers true: a sheet's pause right after a menu
+ * opened under the reel. Where it doesn't fit, the reel pauses under the menu as Instagram has it.
+ *
  * The comments sheet's factory class builds the comments sheet's builder in its static method
  * answering the builder, and sets it up for its media-pinned mode right after a Math.max of the
  * height: no dimming, a mode number, the height and the media-pinned flag, the builder's fields of
@@ -268,7 +281,7 @@ internal fun BytecodePatchContext.findReelAboveSheets(): ReelAboveSheetsSites {
 internal fun BytecodePatchContext.reelAboveSheets(sites: ReelAboveSheetsSites) {
     val pins = sites.pins ?: return
     // Each site is checked again first: a site something moved since it was found is left out with a
-    // warning, and a hook missing its partner does nothing (a sheet hook with no hide before it, a
+    // note, and a hook missing its partner does nothing (a sheet hook with no hide before it, a
     // Share sheet show with no opener handed over).
     sites.share?.let { shareHooks(it) }
     val hooks = buildList {
@@ -281,7 +294,7 @@ internal fun BytecodePatchContext.reelAboveSheets(sites: ReelAboveSheetsSites) {
         val code = method.code()
         inOwner.sortedByDescending { it.first.at }.forEach { (call, hook) ->
             if (code.getOrNull(call.at)?.methodReference()?.text() != call.called) {
-                return@forEach patchLog.warning("$SHEETS_SWITCH: ${call.called} moved in ${owner.text()}, so no hook goes in front of it")
+                return@forEach patchLog.info("$SHEETS_SWITCH: ${call.called} moved in ${owner.text()}, so no hook goes in front of it")
             }
             val invoke = if (call.range) "invoke-static/range" else "invoke-static"
             method.addInstructionsAtControlFlowLabel(call.at, "$invoke ${call.registers}, $hook")
@@ -289,6 +302,7 @@ internal fun BytecodePatchContext.reelAboveSheets(sites: ReelAboveSheetsSites) {
     }
     sites.more?.pause?.let { morePauseHook(it) }
     sites.more?.growth?.let { moreGrowthHooks(it) }
+    sites.more?.player?.let { morePlayerHook(it) }
     fillSheetStubs(pins, sites.likes?.fragment, sites.share, sites.more)
 }
 
@@ -300,7 +314,7 @@ private fun BytecodePatchContext.moreGrowthHooks(growth: List<MoreGrowth>) {
         inMethod.sortedByDescending { it.call.at }.forEach { site ->
             val call = site.call
             if (method.code().getOrNull(call.at)?.methodReference()?.text() != call.called) {
-                return@forEach patchLog.warning("$SHEETS_SWITCH: ${call.called} moved in ${owner.text()}, so the More menu grows there as Instagram has it")
+                return@forEach patchLog.info("$SHEETS_SWITCH: ${call.called} moved in ${owner.text()}, so the More menu grows there as Instagram has it")
             }
             val invoke = if (call.range) "invoke-static/range" else "invoke-static"
             method.addInstructionsAtControlFlowLabel(
@@ -319,7 +333,7 @@ private fun BytecodePatchContext.morePauseHook(pause: MorePause) {
     val check = pause.check
     val method = mutable(check.method)
     if (method.code().getOrNull(check.at)?.methodReference()?.text() != check.called) {
-        return patchLog.warning("$SHEETS_SWITCH: ${check.called} moved in ${check.method.text()}, so the More menu pauses the reel as Instagram has it")
+        return patchLog.info("$SHEETS_SWITCH: ${check.called} moved in ${check.method.text()}, so the More menu pauses the reel as Instagram has it")
     }
     val invoke = if (check.range) "invoke-static/range" else "invoke-static"
     method.addInstructionsAtControlFlowLabel(
@@ -331,13 +345,35 @@ private fun BytecodePatchContext.morePauseHook(pause: MorePause) {
     )
 }
 
+/**
+ * The pause's reason through the extension first thing in the Reels player's pause, read before anything
+ * writes it, and a true answer returns at once, so the reel keeps playing. At the top no local is live yet,
+ * so v0 takes the answer.
+ */
+private fun BytecodePatchContext.morePlayerHook(player: Method) {
+    val method = mutable(player)
+    if (0 in method.jumpTargets()) {
+        return patchLog.info("$SHEETS_SWITCH: something jumps back to the start of ${player.text()}, so a More menu's sheet pauses the reel as Instagram has it")
+    }
+    method.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static/range { p1 .. p1 }, $MORE_PAUSING
+            move-result v0
+            if-eqz v0, :pause
+            return-void
+        """,
+        ExternalLabel("pause", method.getInstruction(0)),
+    )
+}
+
 /** The share opener's three hooks, all or none: the show's, the route's and the first, in that order so each index still holds. */
 private fun BytecodePatchContext.shareHooks(share: ShareSites) {
     val method = mutable(share.opener)
     val code = method.code()
     val routed = code.getOrNull(share.route)?.opcode == Opcode.MOVE_RESULT && code[share.route - 1].methodReference()?.text() == share.routeCall
     if (!routed || code.getOrNull(share.show.at)?.methodReference()?.text() != share.show.called) {
-        return patchLog.warning("$SHEETS_SWITCH: the Share sheet's route moved in ${share.opener.text()}, so it stays as Instagram has it")
+        return patchLog.info("$SHEETS_SWITCH: the Share sheet's route moved in ${share.opener.text()}, so it stays as Instagram has it")
     }
     val invoke = if (share.show.range) "invoke-static/range" else "invoke-static"
     method.addInstructionsAtControlFlowLabel(share.show.at, "$invoke ${share.show.registers}, $SHARE_OPENING")
@@ -355,7 +391,7 @@ private fun BytecodePatchContext.shareHooks(share: ShareSites) {
 private fun <T> soft(what: String, find: () -> T): T? = try {
     find()
 } catch (unknown: PatchException) {
-    patchLog.warning("${unknown.message}. Control the reel above comments goes in without $SHEETS_SWITCH for $what.")
+    patchLog.info("${unknown.message}. Control the reel above comments goes in without $SHEETS_SWITCH for $what.")
     null
 }
 
@@ -691,7 +727,26 @@ private fun BytecodePatchContext.moreSites(pins: SheetPins): MoreSites {
     val cap = sheetCap(pins)
     val pause = soft("the More menu's playback") { morePause(pins, helper.type, method) }
     val growth = soft("the More menu's height") { moreGrowth(pins, menu, method) }.orEmpty()
-    return MoreSites(method.hookCall(show, method.code()[show].registers() + register), helper.type, chrome, menu, keeps(menu, pins.builder)!!, cap, pause, growth)
+    val player = soft("the More menu's sheet pauses") { morePlayer() }
+    return MoreSites(method.hookCall(show, method.code()[show].registers() + register), helper.type, chrome, menu, keeps(menu, pins.builder)!!, cap, pause, growth, player)
+}
+
+/**
+ * The Reels player's pauseCurrentPlayer (#1060): the one method loading its trace ([reelsPlayerPause]),
+ * an instance (String, boolean, boolean) void method taking the pause's reason first, with a local for the
+ * extension's answer and nothing jumping back to its start. Every pause of a reel goes through it, the one
+ * the viewer's sheet listener makes when a sheet over the reel is all the way open (0Bia.Feb on 386614099,
+ * "bottom_sheet") among them.
+ */
+private fun BytecodePatchContext.morePlayer(): Method {
+    val pause = reelsPlayerPause { stop(it) }
+    if (AccessFlags.STATIC.isSet(pause.accessFlags) || pause.returnType != "V" || pause.parameterTypes.map(Any::toString) != listOf(STRING, "Z", "Z")) {
+        stop("${pause.text()}, the Reels player's pause, isn't an instance (String, boolean, boolean) void method")
+    }
+    val registers = pause.implementation?.registerCount ?: stop("${pause.text()} has no body")
+    if (registers <= 4) stop("${pause.text()} has no local for the extension's answer")
+    if (0 in pause.jumpTargets()) stop("something in ${pause.text()} jumps back to its start")
+    return pause
 }
 
 /**

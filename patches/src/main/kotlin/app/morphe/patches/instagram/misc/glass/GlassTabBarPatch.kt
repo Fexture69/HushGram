@@ -14,8 +14,15 @@ import app.morphe.patches.instagram.misc.extension.classesLoadingString
 import app.morphe.patches.instagram.misc.extension.enableStatus
 import app.morphe.patches.instagram.misc.extension.instagramExtensionPatch
 import app.morphe.patches.instagram.misc.extension.loadsString
+import app.morphe.patches.instagram.misc.extension.patchLog
 import app.morphe.patches.instagram.misc.extension.requireStatusMethod
 import app.morphe.patches.instagram.misc.settings.settingsPatch
+import app.morphe.patches.instagram.misc.theme.sideTabBarPatch
+import app.morphe.patches.instagram.reels.profiletabbar.findTabHosts
+import app.morphe.patches.instagram.reels.profiletabbar.findTabRootCheck
+import app.morphe.patches.instagram.reels.profiletabbar.keepProfileAsTabRoot
+import app.morphe.patches.instagram.reels.profiletabbar.requirePublic
+import app.morphe.patches.instagram.reels.profiletabbar.writeFragmentList
 import app.morphe.patches.instagram.reels.fullscreen.CAMERA_STATUS_BAR_HEIGHT_HOOK
 import app.morphe.patches.instagram.reels.fullscreen.FULL_SCREEN_BARS_PATCH
 import app.morphe.patches.instagram.reels.fullscreen.barHeightStores
@@ -39,6 +46,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 internal const val GLASS_TAB_BAR = "$EXTENSION_PACKAGE/misc/GlassTabBar;"
 internal const val CAMERA_NAV_BAR_HEIGHT_HOOK = "$GLASS_TAB_BAR->cameraNavBarHeight(I)I"
 internal const val SOLID_BAR_HOOK = "$GLASS_TAB_BAR->solidBarForReels(I)Z"
+internal const val HOME_REEL_PILL_HOOK = "$EXTENSION_PACKAGE/reels/HomeReelPill;->keepTabRoot(ILjava/lang/Object;)I"
+internal const val HOME_REEL_PILL_TARGETS = "$EXTENSION_PACKAGE/reels/HomeReelPillTargets;"
 
 /** What Instagram's helper that turns the window dark for Reels traces its work as (09QO on 386614099). */
 internal const val DARK_WINDOW_THEME = "DarkWindowThemeHelper.setDarkTheme"
@@ -61,7 +70,10 @@ internal const val CAMERA_LAYOUT =
  * first, which answers 0 while a floating pill shows, so the screens run down behind the gesture
  * handle and the pill keeps itself above it (#144). The camera's layout asks again for the height it
  * read ([giveTheCameraTheNavBar], #646), and Reels asks before it makes Instagram's own bar solid
- * ([askBeforeTheSolidBar], #1187). In the default selection with its switch off.
+ * ([askBeforeTheSolidBar], #1187). The tab hosts let the extension keep the pill on a reel opened from a
+ * Home post ([keepThePillOnHomeReelsOrWarn], #1063). Instagram's own toasts go through the extension for
+ * `Instagram's messages too` under Toasts above the tab bar ([routeInstagramToasts], #1084). In the
+ * default selection with its switch off.
  */
 @Suppress("unused")
 val glassTabBarPatch = bytecodePatch(
@@ -75,14 +87,20 @@ val glassTabBarPatch = bytecodePatch(
         "Starts off. Turn it on in HushGram settings > Tab bar, then restart Instagram.",
 ) {
     category("Interface")
-    dependsOn(settingsPatch, instagramExtensionPatch, barHeightsPatch, videoSurfacePatch)
+    dependsOn(settingsPatch, instagramExtensionPatch, barHeightsPatch, videoSurfacePatch, sideTabBarPatch)
     compatibleWith(*AppCompatibilities.instagram())
 
     execute {
         requireStatusMethod("glassTabBar")
         giveTheCameraTheNavBar(findBarHeights().barHeightStores()[1].field)
         askBeforeTheSolidBar()
+        keepThePillOnHomeReelsOrWarn()
         enableStatus("glassTabBar")
+    }
+
+    // Once every patch has made its changes: Instagram's own toasts (#1084).
+    finalize {
+        routeInstagramToasts()
     }
 }
 
@@ -207,8 +225,30 @@ internal fun BytecodePatchContext.askBeforeTheSolidBar() {
     )
 }
 
+/**
+ * A reel or video opened from a Home post plays in the Reels viewer put on Home's tab, and on accounts whose
+ * tab hosts hide the bar for anything put on a tab, the pill went with it (#1063, #1210). Each host's method
+ * deciding on the bar lets [HOME_REEL_PILL_HOOK] answer its root check, as Keep the tab bar on reel links does,
+ * and the stub lists a host's screens the way the check does. A build where the hosts aren't as expected
+ * keeps the rest of the glass and logs why. Answers whether it's in.
+ */
+internal fun BytecodePatchContext.keepThePillOnHomeReelsOrWarn(): Boolean = try {
+    val check = findTabRootCheck()
+    val hosts = findTabHosts(check.method)
+    val manager = hosts.map { it.manager }.distinctBy { it.toString() }.singleOrNull()
+        ?: throw PatchException("Glass tab bar: the tab hosts get their fragment manager differently")
+    requirePublic(listOf(manager, check.fragments))
+    check.store?.let { requirePublic(it) }
+    hosts.forEach { keepProfileAsTabRoot(it, HOME_REEL_PILL_HOOK) }
+    writeFragmentList(manager, check, HOME_REEL_PILL_TARGETS)
+    true
+} catch (refused: PatchException) {
+    patchLog.warning("${refused.message}. Glass tab bar goes in, and a reel opened from a Home post may hide the pill.")
+    false
+}
+
 /** The field each of this enum's names is kept in, read from the setup that builds them: a name, an ordinal, and the store. */
-private fun ClassDef.enumFieldNames(): Map<String, String> {
+internal fun ClassDef.enumFieldNames(): Map<String, String> {
     val code = methods.singleOrNull { it.name == "<clinit>" }?.implementation?.instructions?.toList() ?: return emptyMap()
     val held = HashMap<Int, String>()
     val built = HashMap<Int, String>()

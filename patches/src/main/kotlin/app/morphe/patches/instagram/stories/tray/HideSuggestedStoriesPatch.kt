@@ -53,8 +53,11 @@ import app.morphe.patches.instagram.misc.extension.modelUser
 
 private const val PATCH = "Hide suggested stories"
 internal const val HIDE_TRAY = "$EXTENSION_PACKAGE/stories/StoriesTray;->hideTray()Z"
-/** Asked where Instagram floats the tray over the feed: yes while the tray is hidden or kept in the feed (#357). */
-internal const val FLOAT_TRAY = "$EXTENSION_PACKAGE/stories/StoriesTray;->keepTrayOutOfOverlay()Z"
+/**
+ * Asked where Instagram floats the tray over the feed, with why: yes while the tray is hidden or kept in the feed
+ * (#357), and on a return while Keep your place in Home is on (#1163).
+ */
+internal const val FLOAT_TRAY = "$EXTENSION_PACKAGE/stories/StoriesTray;->keepTrayOutOfOverlay(Ljava/lang/String;)Z"
 internal const val TRAY_FILTER = "$EXTENSION_PACKAGE/stories/StoriesTray;->filter(Ljava/lang/Object;)Ljava/lang/Object;"
 internal const val TRAY_REMAINING_FILTER = "$EXTENSION_PACKAGE/stories/StoriesTray;->remaining(Ljava/util/ArrayList;)Ljava/util/ArrayList;"
 /** Each live broadcast the tray parser reads goes past it: null while Hide lives in the Stories tray is on (#886). */
@@ -137,14 +140,15 @@ internal val MADE_REELS = listOf(
 
 /**
  * Asks [FLOAT_TRAY] first thing in the floating tray's show. It has no switch of its own: Hide suggested stories
- * names it for its tray switches (#357), and Keep Home's top bar names it because a kept header never slides the
- * floating tray away (#677). Declared before the patches naming it, which read it as they're built.
+ * names it for its tray switches (#357), Keep Home's top bar names it because a kept header never slides the
+ * floating tray away (#677), and Keep your place in Home names it because a kept feed is the one Instagram floats
+ * the tray over on a return (#1163). Declared before the patches naming it, which read it as they're built.
  */
 internal val floatingTrayGuardPatch = bytecodePatch {
     dependsOn(settingsPatch, instagramExtensionPatch)
 
     execute {
-        guardTray(findFloatingTrayShow(), FLOAT_TRAY)
+        guardFloatingTray(findFloatingTrayShow())
     }
 }
 
@@ -317,12 +321,32 @@ internal fun BytecodePatchContext.findFloatingTrayShow(): MethodSite {
     return MethodSite(type, method.name, parameters)
 }
 
-/** Asks [hook] ([HIDE_TRAY] unless named) first thing in the method at [site], and on a yes returns before it shows the tray. */
-internal fun BytecodePatchContext.guardTray(site: MethodSite, hook: String = HIDE_TRAY) {
+/** Asks [HIDE_TRAY] first thing in the method at [site], and on a yes returns before it shows the tray. */
+internal fun BytecodePatchContext.guardTray(site: MethodSite) {
     mutableMethod(site).addInstructions(
         0,
         """
-            invoke-static { }, $hook
+            invoke-static { }, $HIDE_TRAY
+            move-result v0
+            if-eqz v0, :show
+            return-void
+            :show
+            nop
+        """,
+    )
+}
+
+/**
+ * Asks [FLOAT_TRAY] first thing in the floating tray's show at [site] ([findFloatingTrayShow]), handing it the
+ * show's reason, its third parameter ("warm_start" as you come back to Instagram, "in_session" on a quick scroll
+ * up), and on a yes returns before it moves the tray. The reason is read at the method's entry, by a range call
+ * so its register's number doesn't matter.
+ */
+internal fun BytecodePatchContext.guardFloatingTray(site: MethodSite) {
+    mutableMethod(site).addInstructions(
+        0,
+        """
+            invoke-static/range { p3 .. p3 }, $FLOAT_TRAY
             move-result v0
             if-eqz v0, :show
             return-void
@@ -374,11 +398,11 @@ internal fun BytecodePatchContext.findTrayLiveParse(site: MethodSite): TrayItemP
     return readUnderKey(site, method, TRAY_BROADCASTS, "live broadcast", TRAY_BROADCAST_INTF).first
 }
 
-/** [findTrayLiveParse], or null with a warning: the patch goes in, and Hide lives in the Stories tray keeps every live. */
+/** [findTrayLiveParse], or null with a note: the patch goes in, and Hide lives in the Stories tray keeps every live. */
 internal fun BytecodePatchContext.findTrayLiveParseOrWarn(site: MethodSite): TrayItemParse? = try {
     findTrayLiveParse(site)
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested stories goes in without Hide lives in the Stories tray.")
+    patchLog.info("${moved.message}. Hide suggested stories goes in without Hide lives in the Stories tray.")
     null
 }
 
@@ -530,11 +554,11 @@ internal fun BytecodePatchContext.findTrayCacheRead(): TrayCacheRead {
     return TrayCacheRead(MethodSite(TRAY_CACHE, method.name, method.parameterTypes.map(CharSequence::toString)), cast, (code[cast] as OneRegisterInstruction).registerA)
 }
 
-/** [findTrayCacheRead], or null with a warning: the patch goes in, and a stored tray shows as Instagram kept it. */
+/** [findTrayCacheRead], or null with a note: the patch goes in, and a stored tray shows as Instagram kept it. */
 internal fun BytecodePatchContext.findTrayCacheReadOrWarn(): TrayCacheRead? = try {
     findTrayCacheRead()
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested stories goes in without filtering the tray stored on the phone.")
+    patchLog.info("${moved.message}. Hide suggested stories goes in without filtering the tray stored on the phone.")
     null
 }
 
@@ -577,11 +601,11 @@ internal fun BytecodePatchContext.findTrayOwner(): TrayOwner {
     return TrayOwner(owner, verified, userIdGetter(::refuse))
 }
 
-/** [findTrayOwner], or null with a warning: the patch goes in, and the verified filter keeps every story. */
+/** [findTrayOwner], or null with a note: the patch goes in, and the verified filter keeps every story. */
 internal fun BytecodePatchContext.findTrayOwnerOrWarn(): TrayOwner? = try {
     findTrayOwner()
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested stories goes in without Filter the Stories tray by verified accounts.")
+    patchLog.info("${moved.message}. Hide suggested stories goes in without Filter the Stories tray by verified accounts.")
     null
 }
 
@@ -778,11 +802,11 @@ internal fun BytecodePatchContext.findViewerNextReel(): ViewerNextReel {
     )
 }
 
-/** [findViewerNextReel], or null with a warning: the patch goes in, and the story viewer closes on reels with no stories as Instagram has it. */
+/** [findViewerNextReel], or null with a note: the patch goes in, and the story viewer closes on reels with no stories as Instagram has it. */
 internal fun BytecodePatchContext.findViewerNextReelOrWarn(): ViewerNextReel? = try {
     findViewerNextReel()
 } catch (moved: PatchException) {
-    patchLog.warning("${moved.message}. Hide suggested stories goes in without going past reels with no stories in the story viewer.")
+    patchLog.info("${moved.message}. Hide suggested stories goes in without going past reels with no stories in the story viewer.")
     null
 }
 

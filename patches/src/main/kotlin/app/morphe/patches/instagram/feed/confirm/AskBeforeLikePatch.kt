@@ -87,7 +87,9 @@ private fun BytecodePatchContext.likeButtonFingerprint(): Fingerprint = object :
 val askBeforeLikePatch = bytecodePatch(
     name = "Ask before a like",
     description = "Asks you to confirm before the Like button under a post, on a reel or on a comment likes or " +
-        "unlikes it, so a stray tap doesn't do it for you. Starts off. Turn it on in HushGram settings > Feed.",
+        "unlikes it, so a stray tap doesn't do it for you, and, with a switch of its own, before your answer on a " +
+        "poll, quiz or slider sticker in a story or reel goes. Both start off. Turn them on in HushGram settings > Feed and " +
+        "HushGram settings > Stories.",
     default = true,
 ) {
     category("Interaction")
@@ -96,11 +98,23 @@ val askBeforeLikePatch = bytecodePatch(
 
     execute {
         requireStatusMethod("askBeforeLike")
+        requireStatusMethod(PEEK_ITEMS_STATUS)
         val reels = findReelLikeButton()
         val comments = findCommentLikeButton()
+        // A post held up from a grid (#603): its Like asks too, and its menu can leave items out.
+        val peekLike = findPeekLikeOrWarn()
+        val peekItems = findPeekItemsOrWarn()
+        // A sticker's answer has a switch of its own, and its handlers refuse before any code changes.
+        val stickers = findStickerHandlers()
         askBeforeLike()
+        askBeforeStickers(stickers)
         askBeforeReelLike(reels)
         askBeforeCommentLike(comments)
+        peekLike?.let(::askBeforePeekLike)
+        peekItems?.let {
+            leavePeekItemsOut(it)
+            enableStatus(PEEK_ITEMS_STATUS)
+        }
         enableStatus("askBeforeLike")
     }
 }

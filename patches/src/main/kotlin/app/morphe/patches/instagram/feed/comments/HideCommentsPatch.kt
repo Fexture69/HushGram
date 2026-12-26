@@ -43,8 +43,12 @@ internal const val COMMENT_COUNT_LABEL = ", shouldShowCommentCountInUfi="
  * heart when the row's like column doesn't match, for the AI label when the name line's read
  * of it doesn't, and for the row of comments from Facebook (#869) when the comment list's adds of
  * it don't. On the view comment sheet the comment box changes no code: the extension sets its row
- * gone while a screen shows it. 457's Compose sheet (#850) has no view to set gone, so the box's
- * two hosts there ask the extension before composing it, when both are found.
+ * gone while a screen shows it. The Meta AI search suggestion goes the same way, and from 460 the
+ * runnable making it asks first (#1170), so the list's scroll-away header never slides the comments
+ * for a hidden one. 457's Compose sheet (#850) has no view to set gone, so the box's
+ * two hosts there ask the extension before composing it, when both are found. With Keep the counts
+ * on (#1082), the reply icon, which shows how many replies a comment has, stays on the line, and
+ * each place the Reply button starts a reply asks the extension first, so a tap on it does nothing.
  */
 @Suppress("unused")
 val hideCommentsPatch = bytecodePatch(
@@ -69,6 +73,7 @@ val hideCommentsPatch = bytecodePatch(
         val state = findFeedCommentState()
         val reply = findCommentReplyOrWarn()
         val rowReply = findCommentRowReplyOrWarn()
+        val replyTaps = findReplyTapsOrWarn()
         val rowLikes = findCommentRowLikesOrWarn()
         val composedLikes = findComposedRowLikesOrWarn()
         val actionRowLikes = findComposedActionRowLikesOrWarn()
@@ -77,9 +82,11 @@ val hideCommentsPatch = bytecodePatch(
         val about = findCommentAboutOrWarn()
         val aboutRow = findCommentAboutRowOrWarn()
         val facebookRow = findCommentFacebookRowOrWarn()
+        val searchPrompt = findCommentSearchPromptOrWarn()
         prepareFeedComments(state)()
         reply?.let { hideCommentReply(it) }
         rowReply?.let { hideCommentRowReply(it) }
+        replyTaps?.let { leaveReplyTapsOut(it) }
         rowLikes?.let { hideCommentRowLikes(it) }
         composedLikes?.let { hideComposedRowLikes(it) }
         actionRowLikes?.let { hideComposedActionRowLikes(it) }
@@ -88,6 +95,7 @@ val hideCommentsPatch = bytecodePatch(
         about?.let { hideCommentAbout(it) }
         aboutRow?.let { hideCommentAboutRow(it) }
         facebookRow?.let { hideCommentFacebookRow(it) }
+        searchPrompt?.write()
         if (reply != null || rowReply != null) enableStatus(COMMENT_REPLY_STATUS)
         if (rowLikes != null || composedLikes != null || actionRowLikes != null) enableStatus(COMMENT_LIKES_STATUS)
         if (aiLabel != null) enableStatus(COMMENT_AI_LABEL_STATUS)

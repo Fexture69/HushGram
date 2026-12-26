@@ -179,6 +179,10 @@ private fun refuse(detail: String): Nothing = throw PatchException("$PATCH: $det
  * IgFragmentActivity goes to the extension first, which notes one that lands on the icon (#554).
  * The same touches tell the extension when each gesture ended, so a long press on a reel that
  * arrives after its finger lifted or moved away returns before Instagram acts on it (#992).
+ * Instagram's read of its own Captions setting asks the extension first, which answers on while the
+ * reel on screen plays with its sound off and the switch for that is on (#1185, [findCaptionsRead]).
+ * The feed's sound setter tells the extension each time a feed video's sound goes off or on, and the
+ * extension turns that video's captions on or off through its player ([findFeedCaptionsSite]).
  *
  * Found and checked before anything changes: a build that differs stops the patch naming what it
  * couldn't find.
@@ -207,6 +211,12 @@ val reelTapAndVolumePatch = bytecodePatch(
         val longPressPause = if (longPress != null && speakerSite != null) findLongPressPause() else null
         // A reel's long press is checked against the finger (#992) only where the touch hook sees every gesture.
         val longPresses = if (touch != null) findReelLongPress() else null
+        // Sliding onto a row of Instagram's long press sheet (#1126) needs the touch hook's moves and lift too.
+        val sheetSlide = if (touch != null) findLongPressSheetView() else null
+        // Captions while the sound is off (#1185) read the sound through the stub the speaker icon's hook fills.
+        val captionsRead = if (speakerSite != null) findCaptionsRead() else null
+        // Feed videos (#1185) read that switch only as they bind, so the feed's sound setter turns their captions.
+        val feedCaptions = if (captionsRead != null) findFeedCaptionsSite() else null
         applyReelTap(tapSite)
         applyKeepMuted(volumeSite)
         speakerSite?.let { applySpeaker(it) }
@@ -214,6 +224,9 @@ val reelTapAndVolumePatch = bytecodePatch(
         longPress?.let { applyLongPressButtons(it) }
         longPressPause?.let { applyLongPressPause(it) }
         longPresses?.let { applyReelLongPress(it) }
+        sheetSlide?.let { applyLongPressSheetSlide(it) }
+        captionsRead?.let { applyMutedCaptions(it) }
+        if (captionsRead != null && feedCaptions != null) applyFeedCaptions(feedCaptions, captionsRead)
         enableStatus("reelTapAndVolume")
     }
 }
@@ -493,7 +506,7 @@ private fun BytecodePatchContext.findAudioState(run: Method, runCode: List<Instr
 }
 
 /** Whether code in [from]'s class can use a member of [type] with [flags]: same package, or public in a public class. */
-private fun BytecodePatchContext.opensTo(from: String, type: String, flags: Int): Boolean =
+internal fun BytecodePatchContext.opensTo(from: String, type: String, flags: Int): Boolean =
     type.substringBeforeLast('/') == from.substringBeforeLast('/') ||
         (AccessFlags.PUBLIC.isSet(flags) && classDefByOrNull(type)?.let { AccessFlags.PUBLIC.isSet(it.accessFlags) } == true)
 
@@ -822,12 +835,12 @@ internal class SpeakerSite(
  * method of its own, so a hook first thing there hands the extension the controller of the reel on
  * screen. The icon's tap calls the controller's audio toggle from the extension, so the controller
  * must be public (the toggle already is), and the icon reads the sound state the way the volume key's
- * hook does, through whichever of its two routes the extension can reach. Null with a warning when any
+ * hook does, through whichever of its two routes the extension can reach. Null with a note when any
  * of it isn't so: the tap and the volume keys still go in.
  */
 internal fun BytecodePatchContext.findSpeakerSite(tap: ReelTapSite, volume: VolumeSite): SpeakerSite? {
     fun leftOut(why: String): SpeakerSite? {
-        patchLog.warning("$PATCH: $why. The speaker icon beside a reel does nothing in this build.")
+        patchLog.info("$PATCH: $why. The speaker icon beside a reel does nothing in this build.")
         return null
     }
     val controller = tap.controller
@@ -852,7 +865,7 @@ internal fun BytecodePatchContext.findSpeakerSite(tap: ReelTapSite, volume: Volu
     val audio = volume.audio
     val playerOpen = playerReachable(REEL_TAP_AND_VOLUME, audio.player)
     val sessionOpen = sessionReachable(REEL_TAP_AND_VOLUME, controller, audio)
-    if (!playerOpen && !sessionOpen) patchLog.warning("$PATCH: the extension can't read the Reels sound state, so the speaker icon always shows sound on.")
+    if (!playerOpen && !sessionOpen) patchLog.info("$PATCH: the extension can't read the Reels sound state, so the speaker icon always shows sound on.")
     return SpeakerSite(resume, controllerParameter, tap.toggle, controller, audio, playerOpen, sessionOpen)
 }
 
@@ -941,13 +954,13 @@ internal fun BytecodePatchContext.applySpeaker(site: SpeakerSite) {
 
 /**
  * IgFragmentActivity's own dispatchTouchEvent, which every touch on the Reels viewer passes through
- * first. Null with a warning when the build has no such method or something jumps to its start: the
+ * first. Null with a note when the build has no such method or something jumps to its start: the
  * rest still goes in, and with Keep playing a tap on the play icon keeps the reel playing like any
  * other tap.
  */
 internal fun BytecodePatchContext.findPlayIconTouch(): Method? {
     fun leftOut(why: String): Method? {
-        patchLog.warning("$PATCH: $why. With Keep playing, a tap on the play icon over a reel doesn't pause it in this build.")
+        patchLog.info("$PATCH: $why. With Keep playing, a tap on the play icon over a reel doesn't pause it in this build.")
         return null
     }
     val activity = classDefByOrNull(FRAGMENT_ACTIVITY) ?: return leftOut("this build has no $FRAGMENT_ACTIVITY")

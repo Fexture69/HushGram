@@ -52,7 +52,8 @@ val groupNotificationsPatch = bytecodePatch(
     name = "Group Instagram's notifications",
     description = "Puts Instagram's notifications in one group, or in a group for each type, so they don't fill " +
         "your notification shade. Tapping one still opens it. You can also mute the types you pick, like promo " +
-        "pushes. Starts off. Turn it on in HushGram settings > Notifications.",
+        "pushes, and the notification when someone reacts to your message in a chat. Starts off. Turn it on " +
+        "in HushGram settings > Notifications.",
     default = true,
 ) {
     category("Interface")
@@ -61,7 +62,14 @@ val groupNotificationsPatch = bytecodePatch(
 
     execute {
         requireStatusMethod("notificationGroups")
+        requireStatusMethod(REACTION_PUSHES_STATUS)
+        // Optional (#1248): without Instagram's check of a push, the patch goes in without the reaction switch.
+        val reactions = findReactionPushesOrWarn()
         groupNotifications()
+        reactions?.let {
+            applyReactionPushes(it)
+            enableStatus(REACTION_PUSHES_STATUS)
+        }
         enableStatus("notificationGroups")
     }
 }
@@ -84,7 +92,7 @@ private fun Instruction.managerCall(name: String, shapes: List<String>): String?
  * Sends every notify and cancel call in Instagram's code to NotificationGroups, on the same
  * registers in the same order, the manager first, so nothing after a call moves. Answers how many
  * of each it sent. No notify call fails the patch, since then the switch would do nothing. No
- * cancel call only leaves a warning: notifications still group, and a summary is counted again at
+ * cancel call only leaves a note: notifications still group, and a summary is counted again at
  * the next post. The extension's own calls are the real ones the stand-ins make, so they stay, or
  * each stand-in would call itself.
  */
@@ -93,7 +101,7 @@ internal fun BytecodePatchContext.groupNotifications(): Sent {
     if (posts == 0) throw PatchException("$PATCH: Instagram posts no notification through NotificationManager.notify")
     val cancels = send("cancel") { it.cancelCall()?.let(::cancelStandIn) }
     if (cancels == 0) {
-        patchLog.warning("$PATCH: Instagram takes no notification down through NotificationManager.cancel, so a summary is only counted again when something is posted")
+        patchLog.info("$PATCH: Instagram takes no notification down through NotificationManager.cancel, so a summary is only counted again when something is posted")
     }
     return Sent(posts, cancels)
 }

@@ -18,6 +18,7 @@ import app.morphe.patches.instagram.download.MEDIA
 import app.morphe.patches.instagram.download.altTextBridge
 import app.morphe.patches.instagram.download.imageBridges
 import app.morphe.patches.instagram.download.mediaBridges
+import app.morphe.patches.instagram.download.storyLinkBridges
 import app.morphe.patches.instagram.download.storyMusicBridges
 import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.instagram.misc.extension.enableStatus
@@ -187,8 +188,9 @@ internal fun BytecodePatchContext.offerDownloadOnEveryStory(withButton: Boolean 
     } ?: throw PatchException("$PATCH: $INSTAGRAM_MEDIA has no static storyItemMedia(Object)")
     val button = if (withButton) findStoryButton(media) else null
     val listHold = if (withButton) findStoryListHold() else null
-    // Highlight cover and details (#1035) reads the highlight through the button's model of the reel.
-    val writeHighlightReads = button?.let { findHighlightReads(it.reelClass) }
+    // Highlight cover and details (#1035) reads the highlight through the button's model of the reel,
+    // and the story menu's, which holds the same model, for View the cover in a highlight's menu.
+    val writeHighlightReads = button?.let { findHighlightReads(it.reelClass, type) }
     val lookups = listeners.flatMap { it.labelLookups(type, builders) }
     val handled = handlers.map { mutable(it) }
     handled.forEach { it.requireLocals(PATCH, 2) }
@@ -196,6 +198,7 @@ internal fun BytecodePatchContext.offerDownloadOnEveryStory(withButton: Boolean 
     val writeImageBridges = imageBridges(PATCH)
     val writeMusicBridges = storyMusicBridges(PATCH)
     val writeAltTextBridge = findAltTextBridge()
+    val writeLinkBridges = findStoryLinkBridges()
     // Each builder's menu, its parameter of the menu's class, read before the body can reuse it.
     val menus = returns.keys.associateWith { builder ->
         val parameters = builder.parameterTypes.map(Any::toString)
@@ -305,6 +308,7 @@ internal fun BytecodePatchContext.offerDownloadOnEveryStory(withButton: Boolean 
     writeImageBridges()
     writeMusicBridges()
     writeAltTextBridge?.invoke()
+    writeLinkBridges?.invoke()
     if (button != null) hookStoryButton(button)
     if (listHold != null) hookStoryListHold(listHold)
     writeHighlightReads?.invoke()
@@ -631,7 +635,19 @@ internal fun Method.labelReturns(): List<Int> =
 private fun BytecodePatchContext.findAltTextBridge(): (() -> Unit)? = try {
     altTextBridge(PATCH)
 } catch (unknown: PatchException) {
-    patchLog.warning("${unknown.message}. $PATCH goes in with Copy text sending every story to Google Lens.")
+    patchLog.info("${unknown.message}. $PATCH goes in with Copy text sending every story to Google Lens.")
+    null
+}
+
+/**
+ * The bridges Links in the story menu reads a story's link stickers through ([storyLinkBridges]).
+ * Only that row needs them, so a build where they can't be told answers null, after the patch log
+ * says why, and no story's menu gets Links.
+ */
+private fun BytecodePatchContext.findStoryLinkBridges(): (() -> Unit)? = try {
+    storyLinkBridges(PATCH)
+} catch (unknown: PatchException) {
+    patchLog.warning("${unknown.message}. $PATCH goes in without Links in the story menu.")
     null
 }
 
