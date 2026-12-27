@@ -7,14 +7,16 @@
  */
 package app.morphe.patches.instagram.misc.resignedtrust
 
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.instagram.misc.extension.instagramExtensionPatch
 import app.morphe.patches.instagram.misc.extension.enableStatus
 import app.morphe.patches.instagram.misc.extension.requireLocals
 import app.morphe.patches.instagram.misc.extension.uniqueMethod
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.instagram.misc.settings.settingsPatch
@@ -25,7 +27,7 @@ private const val ORIGINAL_SIGNERS = "Lapp/hushgram/extension/instagram/misc/Ins
     "originalSigners(Landroid/content/pm/PackageInfo;)Ljava/util/List;"
 
 @Suppress("unused")
-val restoreTrustPatch = bytecodePatch(
+val restoreTrustPatch = patch(
     name = "Restore trust on re-signed builds",
     description = "Lets Instagram's own checks of who signed the app pass on a patched build, so the parts that " +
         "need them keep working. Threads, Facebook and Messenger patched with the same key work too. Facebook " +
@@ -105,7 +107,7 @@ val restoreTrustPatch = bytecodePatch(
  */
 internal fun MutableMethod.answerOriginalSigners(packageInfo: String, signers: String) {
     requireLocals("Restore trust on re-signed builds", 3)
-    addInstructionsWithLabels(
+    addInstructions(
         0,
         """
             move-object/from16 v0, p0

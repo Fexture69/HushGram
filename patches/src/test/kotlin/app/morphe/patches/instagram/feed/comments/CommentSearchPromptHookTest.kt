@@ -7,7 +7,7 @@ package app.morphe.patches.instagram.feed.comments
 import app.morphe.ExtensionDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.instagram.FixtureDex
@@ -48,7 +48,7 @@ class CommentSearchPromptHookTest {
     @Test
     fun thePromptsRunnableAsksFirst() {
         val context = PatchContexts.of(listOf(runnable()))
-        val found = context.findCommentSearchPrompt()
+        val found = findCommentSearchPrompt()
         assertEquals(RUNNABLE_TYPE, found.method.definingClass)
         val stock = found.method.code()
 
@@ -60,8 +60,8 @@ class CommentSearchPromptHookTest {
     @Test
     fun aRunnableDoingMoreThanRunIsRefused() {
         val context = PatchContexts.of(listOf(runnable(merged = true)))
-        assertThrows(PatchException::class.java) { context.findCommentSearchPrompt() }
-        assertNull(context.findCommentSearchPromptOrWarn())
+        assertThrows(PatchException::class.java) { findCommentSearchPrompt() }
+        assertNull(findCommentSearchPromptOrWarn())
     }
 
     @Test
@@ -78,7 +78,7 @@ class CommentSearchPromptHookTest {
         val loading = FixtureDex.classesLoading(bundle, COMMENT_PROMPT_HOLDER)
         val context = PatchContexts.of(loading)
         val found = try {
-            context.findCommentSearchPrompt()
+            findCommentSearchPrompt()
         } catch (failure: PatchException) {
             throw AssertionError("$name: ${failure.message}", failure)
         }
@@ -129,7 +129,7 @@ class CommentSearchPromptHookTest {
         fun method(name: String, body: String): Method =
             MutableMethod(ImmutableMethod(RUNNABLE_TYPE, name, emptyList(), "V", FINAL, null, null,
                 ImmutableMethodImplementation(3, emptyList(), null, null))).apply {
-                addInstructionsWithLabels(0, body.trimIndent().lines().map(String::trim).filter(String::isNotEmpty).joinToString("\n"))
+                addInstructions(0, body.trimIndent().lines().map(String::trim).filter(String::isNotEmpty).joinToString("\n"))
             }.let(ImmutableMethod::of)
     }
 }

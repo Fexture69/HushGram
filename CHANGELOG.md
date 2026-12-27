@@ -118,6 +118,12 @@ Every HushGram release, newest first.
 * `Hide AI-labeled posts on Home` also leaves out stories carrying Instagram's AI label, and the AI-labeled tiles in Explore's grid, which close up so their rows stay full. Asked for in #174.
 * The HushGram settings come in French. Asked for in #1265.
 * `Keep HDR on video uploads` is new under Playback. Instagram makes HDR videos SDR on some phones when it encodes them for upload. This keeps them HLG HDR on Android 13 and up. Experimental. Starts off. Asked for in #532.
+* `Hide Instants when there are none` is new under Messages: it takes the add Instants card out of your messages while no friend has an Instant for you. Instants itself stays. Starts off. Asked for in #1269.
+* `Close Instants after the last one` is new under Messages: once you have seen every friend's Instant, Instants closes instead of opening its camera, so no camera permission prompt comes up. Starts off. Asked for in #1269.
+* `Giveaway odds` is new under Comments: a line over a post's comments says how many of the loaded comments are yours, as a share, and how many comments the post has. Replies don't count, and nothing loads by itself. Starts off. Asked for in #1053.
+* `Likes feed in the profile menu` is new under Profiles. It adds a Likes feed row to the screen the three lines on your profile open, showing your liked posts and reels newest first, with older likes loading as you scroll. Starts off. Asked for in #1120.
+* `Hide the tab bar with one tab left` is new under Tab bar. When your tab switches leave a single tab, the tab bar, its glass pill and the space it took go away, and screens run to the bottom. Back still works. Starts off.
+* `Transcript in the reel menu` is new under Reels. It adds View transcript to a reel's three-dot menu, listing what the reel's captions say, each line with its time, with Copy all. It reads the captions Instagram already loaded and fetches nothing, so turn Instagram's captions on first. Starts off. Asked for in #993.
 
 ### Bug Fixes
 
@@ -274,6 +280,12 @@ Every HushGram release, newest first.
 * Seek bar on photos with music: while you drag the bar, the time on the right now shows the song's length instead of 0:00, and letting go plays from where your finger stopped. Asked for in #10.
 * Floating buttons on a long press: where Instagram plays a reel at 2x wherever you hold it, a hold in the middle third of the screen opens the buttons again, and holding a side still plays 2x. Reported in #1267.
 * `Phone layout on big screens` keeps reels across a foldable's whole inner screen again, so `Fill the screen` fills them instead of leaving black bars at the sides on Instagram 460. Reported in #1266.
+* `Keep stories playing while zooming` now keeps a story playing when you spread two fingers slowly or start with them close together. A story you hold still before adding a second finger still stays paused. Reported in #1012.
+* After you swipe through full screen reels opened from a profile's Reels tab on Most viewed, the grid keeps every reel it had loaded instead of losing them to Latest ones. Reported in #1263.
+* In the light theme, opening Instagram straight into Reels, or switching to the light theme while Reels shows, no longer leaves dark clock and navigation icons on the black bars.
+* With `Accent color` on, the + on Your story at the start of Home's stories row takes the picked color in dark and light mode instead of staying Instagram's blue. Reported in #1238.
+* `Stories priority` puts your listed accounts first as soon as Home opens and when Instagram shows its saved copy of the row. Those first draws used to keep Instagram's order until the row was drawn again. Reported in #1271.
+* `Stories priority` finds names typed on one line with spaces between them, and names copied with hidden marks or special spaces. Before, only names on their own line or after a comma were found. Reported in #1271.
 
 ### Improvements
 
@@ -330,6 +342,11 @@ Every HushGram release, newest first.
 * **Tooling:** the extension's unit tests start a fresh test process every 50 test classes, so their memory stays level on long runs instead of running out.
 * HushGram's background threads close after ten idle seconds and start again for the next task, instead of staying for the life of the app.
 * Hide shopping now also hides the product labels a tap on a post shows, the View shop bar under the photo and the Shop button on profiles, without leaving a gap.
+* The README's section for add-on authors lists every HushGram setting key southstar21's patches read, with the default a missing key means, and says when a change to one takes effect. A test keeps those names and defaults from changing by accident.
+* **Tooling:** The release preflight reads Morphe's blocklist of patch sources and stops if HushGram's source is on it, since Morphe's apps would refuse that release. When the list can't be read it warns and asks for a look in Morphe Desktop.
+* **Tooling:** `gradle/verification-metadata.xml` keeps checksums only for the versions a build resolves: 231 superseded versions are gone, among them Guava 32.0.1 to 33.7.2 and Bouncy Castle 1.79 and 1.86, which sit in published advisory ranges. Strict verification accepted any version it held a checksum for, so those entries would have let a downgrade through.
+* **Tooling:** Each area's patch tests start a new test JVM every 50 classes instead of every 10, so fewer JVMs read the fixtures again. A test class now lets go of every fingerprint match, the patcher's run and its cached reads when the next class starts, and a JVM gives back heap it no longer uses.
+* TalkBack announces the scroll break cover by its title and moves focus to it as it opens. The time left is read in minutes, once a minute, instead of every second.
 
 ## 0.0.27 (2026-12-24)
 

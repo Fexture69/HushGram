@@ -8,6 +8,7 @@ import app.morphe.ExtensionDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patches.instagram.ContractRules
 import app.morphe.patches.instagram.FixtureDex
 import app.morphe.patches.instagram.NeutralNativePath
 import app.morphe.patches.instagram.direct.lock.COLLECTION_ID_KEY
@@ -69,7 +70,7 @@ class SavedSearchHookTest {
 
     @Test
     fun anExtensionWithoutTheHooksFailsBeforeAnythingChanges() {
-        val refused = assertThrows(PatchException::class.java) { PatchContexts.of(emptyList()).findSavedSearch() }
+        val refused = assertThrows(PatchException::class.java) { PatchContexts.of(emptyList()).let { _ -> findSavedSearch() } }
         assertTrue(refused.message, refused.message!!.startsWith("$SAVED_SEARCH_PATCH: "))
         assertTrue(refused.message, refused.message!!.contains(SAVED_SEARCH))
     }
@@ -78,9 +79,9 @@ class SavedSearchHookTest {
     @Test
     fun aBuildWithoutSavedsGridGoesInWithoutTheSearch() {
         val context = PatchContexts.of(listOf(ExtensionDex.classDef(SAVED_SEARCH)))
-        val refused = assertThrows(PatchException::class.java) { context.findSavedSearch() }
+        val refused = assertThrows(PatchException::class.java) { findSavedSearch() }
         assertTrue(refused.message, refused.message!!.startsWith("$SAVED_SEARCH_PATCH: "))
-        assertNull("the optional part answers nothing rather than failing the patch", context.savedSearch())
+        assertNull("the optional part answers nothing rather than failing the patch", savedSearch())
     }
 
     @Test
@@ -104,7 +105,7 @@ class SavedSearchHookTest {
     /** The DexDiff rules holding each hook to its method are in the contracts. */
     @Test
     fun theContractHoldsTheHooks() {
-        val contracts = File("../scripts/injected-mutation-contracts.txt").takeIf { it.isFile } ?: File("scripts/injected-mutation-contracts.txt")
+        val contracts = ContractRules
         val lines = contracts.readLines().map { it.trim() }
         val grid = "pooled class-holding feed_saved_collections savedFeedMode"
         val rows = "in instance (Ljava/util/List;)Ljava/util/List; $grid"
@@ -124,7 +125,7 @@ class SavedSearchHookTest {
         val loaded = load(bundle)
         val byType = loaded.associateBy { it.type }
         val context = PatchContexts.of(loaded + ExtensionDex.classDef(SAVED_SEARCH))
-        val sites = runCatching { context.findSavedSearch() }.getOrElse { throw AssertionError("$label: ${it.message}", it) }
+        val sites = runCatching { findSavedSearch() }.getOrElse { throw AssertionError("$label: ${it.message}", it) }
 
         val grid = context.classDefBy(sites.grid)
         for (string in listOf("feed_saved_collections", "savedFeedMode")) {
@@ -159,7 +160,7 @@ class SavedSearchHookTest {
         val fetch = NeutralNativePath(of(sites.fetch))
         val options = NeutralNativePath(of(sites.options))
 
-        context.applySavedSearch(sites)
+        PatchContexts.on(context) { applySavedSearch(sites) }
 
         // The row maker hands the grid and its page of items over first, and makes rows of the answer.
         of(sites.rows).let { method ->

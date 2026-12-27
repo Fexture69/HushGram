@@ -9,7 +9,7 @@ package app.morphe.patches.instagram.media.quality
 import app.morphe.ExtensionDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -240,7 +240,7 @@ class DefaultPlaybackQualityTest {
             ExtensionDex.classDef(QUALITY_CHOICE) + ExtensionDex.classDef(QUALITY_READER) + ExtensionDex.classDef(SETTINGS_STATUS))
             .distinctBy { it.type }
         val context = PatchContexts.of(classes)
-        val anchors = context.findQualityAnchors()
+        val anchors = findQualityAnchors()
         assertEquals("$name: the evaluator", evaluatorType, anchors.evaluator.type)
         assertTrue("$name: the evaluator isn't built with an $ABR_CONFIGURATION", takesAbrConfiguration(anchors.evaluator))
         assertEquals("$name: a track's id is found only where the setter has to be written", setter == null, anchors.trackId != null)
@@ -575,7 +575,7 @@ class DefaultPlaybackQualityTest {
                 ImmutableMethodImplementation(registers, emptyList(), null, null),
             ),
         )
-        mutable.addInstructionsWithLabels(0, body.trimIndent().lines().filter { it.isNotBlank() }.joinToString("\n"))
+        mutable.addInstructions(0, body.trimIndent().lines().filter { it.isNotBlank() }.joinToString("\n"))
         return ImmutableMethod.of(mutable)
     }
 

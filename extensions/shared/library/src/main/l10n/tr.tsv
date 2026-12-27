@@ -4059,6 +4059,14 @@ Adds Likes to the top of the screen the three lines on your profile open. It ope
 Likes	Beğeniler
 # context: Toast when the Likes row couldn't open Instagram's Likes page (#1030); keep it short, two lines of 28 characters at most
 Couldn't open Likes.	Beğeniler açılamadı.
+# context: Profiles settings: title of the switch that adds a Likes feed row to the top of Settings and activity, the screen the three lines on your own profile open (#1120). The row opens the posts and reels you liked as one scrolling feed. Likes is Instagram's own page in Your activity; use the name Instagram shows for it in this language
+Likes feed in the profile menu	Profil menüsünde Beğeniler akışı
+# context: Profiles settings: help text for Likes feed in the profile menu (#1120). The three lines are the menu button at the top of your own profile; use the same name for Likes feed as its row label
+Adds Likes feed to the top of the screen the three lines on your profile open. It opens the posts and reels you liked as one feed, newest first, and older likes load as you scroll.	Profilindeki üç çizginin açtığı ekranın en üstüne Beğeniler akışını ekler. Beğendiğin gönderileri ve reels videolarını tek bir akışta, en yenisi önce olacak şekilde açar ve daha eski beğeniler kaydırdıkça yüklenir.
+# context: Label of the row HushGram adds to the top of Settings and activity that opens the posts and reels you liked as one scrolling feed, newest first (#1120); keep it short
+Likes feed	Beğeniler akışı
+# context: Toast when the Likes feed row couldn't open the feed (#1120); keep it short, two lines of 28 characters at most
+Couldn't open Likes feed.	Beğeniler akışı açılamadı.
 # context: Stories settings: title of the switch that makes a tap on a reel someone shared to their story pause the story, as Tap the middle to pause does, instead of opening the reel (#1067). Reel as Instagram names it in this language
 Tap a shared reel to pause	Duraklatmak için paylaşılan reel'e dokun
 # context: Stories settings: help text for Tap a shared reel to pause (#1067). Watch full reel is Instagram's own button on a story with a shared reel; use the label Instagram shows for it in this language
@@ -4304,6 +4312,16 @@ Shows Instagram's captions on reels and feed videos that play with the sound off
 Sort comments by likes	Yorumları beğeniye göre sırala
 # context: Comments settings > summary of Sort comments by likes; pinned comments are the ones the post's owner pinned to the top (#994)
 The comments already loaded go in order of their likes, pinned ones first. Replies stay under their comment. No more comments are loaded for it.	Zaten yüklenmiş yorumlar beğeni sayısına göre sıralanır, sabitlenenler önce gelir. Yanıtlar kendi yorumlarının altında kalır. Bunun için daha fazla yorum yüklenmez.
+# context: Comments settings, under Sort comments by likes; a line over a post's comments counts your comments among the ones loaded, for giveaways that pick a winner from the comments (#1053)
+Giveaway odds	Çekiliş şansı
+# context: Comments settings > summary of Giveaway odds; a share is a percentage, replies are answers under a comment, an entry is one chance in the giveaway (#1053)
+A line over a post's comments says how many of the comments loaded are yours, as a share, and how many the post has. Replies don't count as entries. Scroll to load more.	Bir gönderinin yorumlarının üstündeki bir satır, yüklenen yorumların kaçının senin olduğunu yüzde olarak ve gönderinin kaç yorumu olduğunu gösterir. Yanıtlar katılım sayılmaz. Daha fazlasını yüklemek için kaydır.
+# context: Giveaway odds line over a post's comments while the sheet has no comments loaded (#1053)
+No comments loaded yet.	Henüz yorum yüklenmedi.
+# context: Giveaway odds line over a post's comments; %1$s is how many loaded comments are yours, %2$s how many comments are loaded, %3$s that share as a percentage such as 12.5% (#1053)
+Your comments: %1$s of the %2$s loaded (%3$s).	Yorumların: yüklenen %2$s yorumdan %1$s tanesi (%3$s).
+# context: Giveaway odds line, after the sentence above; %1$s is the post's comment count from Instagram, replies included (#1053)
+Comments on the post: %1$s.	Gönderideki yorumlar: %1$s.
 # context: Notifications settings, under Mute notification types; keeps the push for a reaction or a like on your chat message out of the notification shade (#1248)
 Mute reaction notifications	Tepki bildirimlerini sessize al
 # context: Notifications settings > summary of Mute reaction notifications; the reaction is an emoji or a like someone puts on your message in a chat (#1248)
@@ -4438,6 +4456,21 @@ Other patch bundles in this app: %1$s	Bu uygulamadaki diğer yama paketleri: %1$
 Carousel saved	Çoklu gönderi kaydedildi
 # context: Settings backup: what the Import HushGram settings row and a toast say when the chosen file holds Instagram's flags (an override export from old HushGram or Instagram's own mc_overrides.json), which HushGram doesn't import (#825). Flags are Instagram's server experiment switches. Two lines of 28 characters at most.
 That's a file of Instagram flags. Nothing changed.	Instagram bayrak dosyası. Hiçbir şey değişmedi.
+# context: Settings > Messages, two rows under Hide Instants (#1269). The add Instants card is what the stack of Instants in Messages shows while no friend has an Instant to see. Instants is a product name, keep it in English.
+Hide Instants when there are none	Hiç yokken Instants'ı gizle
+Takes the add Instants card out of your messages while no friend has an Instant for you. The stack comes back when one does. Restart Instagram to see the change.	Hiçbir arkadaşının sana bir Instant'ı yokken mesajlarındaki Instants ekle kartını kaldırır. Biri olduğunda yığın geri gelir. Değişikliği görmek için Instagram'ı yeniden başlat.
+Close Instants after the last one	Sonuncudan sonra Instants'ı kapat
+When you've seen every friend's Instant, Instants closes instead of opening its camera, so it doesn't ask for camera access.	Her arkadaşının Instant'ını gördüğünde Instants kamerasını açmak yerine kapanır, böylece kamera erişimi istemez.
+# context: Tab bar settings, under Hide the Messages badge; the switches that hide tabs can leave one tab, and then the whole tab bar is taken away
+Hide the tab bar with one tab left	Tek sekme kalınca sekme çubuğunu gizle
+# context: Tab bar settings > summary of Hide the tab bar with one tab left; the switches above are the ones that hide tabs, the screens grow into the room the bar had, Back is the phone's back
+When the switches above leave a single tab, the tab bar goes away and screens fill its space. Back still works. Restart Instagram to see the change.	Yukarıdaki anahtarlar tek bir sekme bıraktığında sekme çubuğu kaybolur ve ekranlar onun yerini kaplar. Geri tuşu çalışmaya devam eder. Değişikliği görmek için Instagram'ı yeniden başlat.
+# context: Reels settings: a switch that adds View transcript to a reel's three-dot menu (#993). The row opens a dialog titled Transcript that lists the reel's caption lines, each with its time, and Copy all (the existing button of that name) copies them. Captions are the subtitles Instagram shows on a video when its captions setting is on. Turn on captions first. is a short toast when the reel has no caption lines loaded yet
+Transcript in the reel menu	Reel menüsünde transkript
+Adds View transcript to the menu a reel's three dots open when the reel has captions. It lists what the captions say, each line with its time, and Copy all copies them. Turn on Instagram's captions first.	Altyazısı olan bir reel'in üç noktasının açtığı menüye Transkripti görüntüle seçeneğini ekler. Altyazıların söylediklerini her satır zamanıyla listeler ve Tümünü kopyala hepsini kopyalar. Önce Instagram'ın altyazılarını aç.
+View transcript	Transkripti görüntüle
+Transcript	Transkript
+Turn on captions first.	Önce altyazıları aç.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

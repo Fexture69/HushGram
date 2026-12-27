@@ -4,7 +4,7 @@
  */
 package app.morphe.patches.instagram.misc.profilesaved
 
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.patch
 import app.morphe.patches.instagram.misc.extension.enableStatus
 import app.morphe.patches.instagram.misc.extension.instagramExtensionPatch
 import app.morphe.patches.instagram.misc.extension.requireStatusMethod
@@ -33,6 +33,11 @@ import app.morphe.patches.shared.compat.AppCompatibilities
  * extension's stub, which the Likes row on Settings and activity calls with the Likes screen's app id.
  * A build whose handler has moved keeps the stub's false and the switch isn't offered.
  *
+ * The Likes feed row (#1120, LikedFeed and LikedFeedOpener) changes no Instagram code: the extension
+ * starts ModalActivity on Instagram's own liked feed by its registry name, and the patch only checks
+ * that this build's feed is made the way the row asks for it. A build where it isn't keeps the switch
+ * hidden, with a note.
+ *
  * The unsave button in Saved (#1142, SavedUnsave and SavedTileUnsave) has each of Saved's tile binds
  * hand its picture, session, screen and post to the extension first, and writes two stubs: the
  * screen's name, and the save call Instagram's Clips template browser makes, which unsaves one post or
@@ -40,13 +45,13 @@ import app.morphe.patches.shared.compat.AppCompatibilities
  * with a note, and the switch isn't offered.
  */
 @Suppress("unused")
-val savedOnProfilePatch = bytecodePatch(
+val savedOnProfilePatch = patch(
     name = "Saved on your profile",
     description = "Adds a bookmark to the tabs on your own profile, beside posts, reels and tagged, that opens " +
         "Saved on All, a handle to drag through Saved and your collections, and switches that hide the + " +
         "for a new collection, Saved's Reels tab and the Saved bookmark on the Search tab. The same handle " +
-        "can run down Home and your chats, and a Likes row can sit at the top of the screen your profile's " +
-        "three lines open. All start off. Turn them on in HushGram settings > Profiles, " +
+        "can run down Home and your chats, and a Likes row and a Likes feed row, which shows your likes " +
+        "newest first, can sit near the top of the screen your profile's three lines open. All start off. Turn them on in HushGram settings > Profiles, " +
         "Feed and Messages. The bookmarks need an Instagram restart.",
 ) {
     category("Profiles")
@@ -60,8 +65,10 @@ val savedOnProfilePatch = bytecodePatch(
         requireStatusMethod("savedReelsTab")
         requireStatusMethod("exploreSaved")
         requireStatusMethod("likesShortcut")
+        requireStatusMethod("likedFeed")
         requireStatusMethod("savedTileUnsave")
         val likes = findLikesOpenerOrSkip()
+        val likedFeed = findLikedFeedOrSkip()
         val tiles = findSavedTileUnsaveOrSkip()
         val hooked = hookSavedHome()
         if (hooked.opensOnAll) enableStatus("savedOnAll")
@@ -72,6 +79,7 @@ val savedOnProfilePatch = bytecodePatch(
             writeLikesOpener(likes)
             enableStatus("likesShortcut")
         }
+        if (likedFeed != null) enableStatus("likedFeed")
         if (tiles != null) {
             hookSavedTileUnsave(tiles)
             enableStatus("savedTileUnsave")

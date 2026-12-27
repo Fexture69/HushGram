@@ -4058,6 +4058,14 @@ Adds Likes to the top of the screen the three lines on your profile open. It ope
 Likes	좋아요
 # context: Toast when the Likes row couldn't open Instagram's Likes page (#1030); keep it short, two lines of 28 characters at most
 Couldn't open Likes.	좋아요를 열 수 없습니다.
+# context: Profiles settings: title of the switch that adds a Likes feed row to the top of Settings and activity, the screen the three lines on your own profile open (#1120). The row opens the posts and reels you liked as one scrolling feed. Likes is Instagram's own page in Your activity; use the name Instagram shows for it in this language
+Likes feed in the profile menu	프로필 메뉴에 좋아요 피드 표시
+# context: Profiles settings: help text for Likes feed in the profile menu (#1120). The three lines are the menu button at the top of your own profile; use the same name for Likes feed as its row label
+Adds Likes feed to the top of the screen the three lines on your profile open. It opens the posts and reels you liked as one feed, newest first, and older likes load as you scroll.	프로필의 줄 세 개를 누르면 열리는 화면 맨 위에 좋아요 피드를 추가합니다. 좋아요를 누른 게시물과 릴스를 최신순으로 하나의 피드에서 열며, 스크롤하면 이전 좋아요가 계속 로드됩니다.
+# context: Label of the row HushGram adds to the top of Settings and activity that opens the posts and reels you liked as one scrolling feed, newest first (#1120); keep it short
+Likes feed	좋아요 피드
+# context: Toast when the Likes feed row couldn't open the feed (#1120); keep it short, two lines of 28 characters at most
+Couldn't open Likes feed.	좋아요 피드를 열 수 없습니다.
 # context: Stories settings: title of the switch that makes a tap on a reel someone shared to their story pause the story, as Tap the middle to pause does, instead of opening the reel (#1067). Reel as Instagram names it in this language
 Tap a shared reel to pause	공유된 릴스를 탭하여 일시정지
 # context: Stories settings: help text for Tap a shared reel to pause (#1067). Watch full reel is Instagram's own button on a story with a shared reel; use the label Instagram shows for it in this language
@@ -4303,6 +4311,16 @@ Shows Instagram's captions on reels and feed videos that play with the sound off
 Sort comments by likes	좋아요 순으로 댓글 정렬
 # context: Comments settings > summary of Sort comments by likes; pinned comments are the ones the post's owner pinned to the top (#994)
 The comments already loaded go in order of their likes, pinned ones first. Replies stay under their comment. No more comments are loaded for it.	이미 불러온 댓글을 좋아요 순으로 정렬하고, 고정된 댓글이 먼저 나와요. 답글은 해당 댓글 아래에 그대로 있어요. 이를 위해 댓글을 더 불러오지 않아요.
+# context: Comments settings, under Sort comments by likes; a line over a post's comments counts your comments among the ones loaded, for giveaways that pick a winner from the comments (#1053)
+Giveaway odds	경품 추첨 확률
+# context: Comments settings > summary of Giveaway odds; a share is a percentage, replies are answers under a comment, an entry is one chance in the giveaway (#1053)
+A line over a post's comments says how many of the comments loaded are yours, as a share, and how many the post has. Replies don't count as entries. Scroll to load more.	게시물 댓글 위에 한 줄로, 불러온 댓글 중 내 댓글이 몇 개인지 비율과 함께 보여 주고 게시물의 전체 댓글 수도 알려 줘요. 답글은 응모로 치지 않아요. 스크롤하면 더 불러와요.
+# context: Giveaway odds line over a post's comments while the sheet has no comments loaded (#1053)
+No comments loaded yet.	아직 불러온 댓글이 없어요.
+# context: Giveaway odds line over a post's comments; %1$s is how many loaded comments are yours, %2$s how many comments are loaded, %3$s that share as a percentage such as 12.5% (#1053)
+Your comments: %1$s of the %2$s loaded (%3$s).	내 댓글: 불러온 %2$s개 중 %1$s개 (%3$s).
+# context: Giveaway odds line, after the sentence above; %1$s is the post's comment count from Instagram, replies included (#1053)
+Comments on the post: %1$s.	게시물 댓글 수: %1$s개.
 # context: Notifications settings, under Mute notification types; keeps the push for a reaction or a like on your chat message out of the notification shade (#1248)
 Mute reaction notifications	반응 알림 무음
 # context: Notifications settings > summary of Mute reaction notifications; the reaction is an emoji or a like someone puts on your message in a chat (#1248)
@@ -4437,6 +4455,21 @@ Other patch bundles in this app: %1$s	이 앱의 다른 패치 번들: %1$s
 Carousel saved	캐러셀 저장됨
 # context: Settings backup: what the Import HushGram settings row and a toast say when the chosen file holds Instagram's flags (an override export from old HushGram or Instagram's own mc_overrides.json), which HushGram doesn't import (#825). Flags are Instagram's server experiment switches. Two lines of 28 characters at most.
 That's a file of Instagram flags. Nothing changed.	Instagram 플래그 파일입니다. 바뀐 것은 없습니다.
+# context: Settings > Messages, two rows under Hide Instants (#1269). The add Instants card is what the stack of Instants in Messages shows while no friend has an Instant to see. Instants is a product name, keep it in English.
+Hide Instants when there are none	Instants가 없을 때 숨기기
+Takes the add Instants card out of your messages while no friend has an Instant for you. The stack comes back when one does. Restart Instagram to see the change.	친구가 보낸 Instant가 없는 동안 메시지에서 Instants 추가 카드를 없앱니다. Instant가 생기면 묶음이 다시 나타납니다. 변경 사항을 보려면 Instagram을 다시 시작하세요.
+Close Instants after the last one	마지막 Instant 후 Instants 닫기
+When you've seen every friend's Instant, Instants closes instead of opening its camera, so it doesn't ask for camera access.	모든 친구의 Instant를 보면 카메라를 여는 대신 Instants가 닫혀서 카메라 접근 권한을 요청하지 않습니다.
+# context: Tab bar settings, under Hide the Messages badge; the switches that hide tabs can leave one tab, and then the whole tab bar is taken away
+Hide the tab bar with one tab left	탭이 하나만 남으면 탭 바 숨기기
+# context: Tab bar settings > summary of Hide the tab bar with one tab left; the switches above are the ones that hide tabs, the screens grow into the room the bar had, Back is the phone's back
+When the switches above leave a single tab, the tab bar goes away and screens fill its space. Back still works. Restart Instagram to see the change.	위의 스위치로 탭이 하나만 남으면 탭 바가 사라지고 화면이 그 자리를 채웁니다. 뒤로 가기는 그대로 작동합니다. 변경 사항을 보려면 Instagram을 다시 시작하세요.
+# context: Reels settings: a switch that adds View transcript to a reel's three-dot menu (#993). The row opens a dialog titled Transcript that lists the reel's caption lines, each with its time, and Copy all (the existing button of that name) copies them. Captions are the subtitles Instagram shows on a video when its captions setting is on. Turn on captions first. is a short toast when the reel has no caption lines loaded yet
+Transcript in the reel menu	릴스 메뉴에 스크립트 추가
+Adds View transcript to the menu a reel's three dots open when the reel has captions. It lists what the captions say, each line with its time, and Copy all copies them. Turn on Instagram's captions first.	자막이 있는 릴스의 점 세 개 메뉴에 '스크립트 보기'를 추가합니다. 자막 내용을 줄마다 시간과 함께 보여 주고, '모두 복사'로 전부 복사합니다. 먼저 Instagram 자막을 켜세요.
+View transcript	스크립트 보기
+Transcript	스크립트
+Turn on captions first.	먼저 자막을 켜세요.
 2x speed for videos in the feed	2x speed for videos in the feed
 Adds a shortcut to your saved posts in the Explore tab.	Adds a shortcut to your saved posts in the Explore tab.
 Adds a speed choice to the menu on a reel.	Adds a speed choice to the menu on a reel.

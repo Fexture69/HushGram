@@ -5,10 +5,11 @@
 package app.morphe.patches.instagram.profile.friendship
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
@@ -54,7 +55,7 @@ internal const val BIND_FULL_NAME = "bindFullName"
 
 /** The profile screen's view model, which keeps the profile's user. Instagram keeps its name. */
 internal const val VIEW_MODEL = "Lcom/instagram/profile/fragment/UserDetailViewModel;"
-internal val BytecodePatchContext.USER: String get() = modelUser
+internal val USER: String get() = modelUser
 
 /** The signed-in account, whose `getUserId()` keeps its name, so your own profile gets no label. */
 internal const val USER_SESSION = "Lcom/instagram/common/session/UserSession;"
@@ -93,7 +94,7 @@ private const val BOOLEAN = "Ljava/lang/Boolean;"
  * the end ([findFollowersParts]). Asked for in #1, for the chip #24, and for unfollowers #208.
  */
 @Suppress("unused")
-val friendshipStatusPatch = bytecodePatch(
+val friendshipStatusPatch = patch(
     name = "Show if a profile follows you",
     description = "Adds Follows you or Doesn't follow you beside the name on someone's profile. Other switches " +
         "add a chip and mark accounts on your Following list that don't follow you back, in words or as a red " +
@@ -159,7 +160,7 @@ internal class FollowMark(val row: FollowRow, val answers: FollowAnswers, val or
  * a list that moved leaves it out rather than taking the profile label down too; settings then
  * don't offer the switch.
  */
-internal fun BytecodePatchContext.followRowOrWarn(): FollowMark? = try {
+internal fun followRowOrWarn(): FollowMark? = try {
     val row = findFollowRow()
     FollowMark(row, findFollowAnswers(), findFollowOrder(row))
 } catch (moved: PatchException) {
@@ -168,7 +169,7 @@ internal fun BytecodePatchContext.followRowOrWarn(): FollowMark? = try {
 }
 
 /** The first interface above [type] that declares getValue()Object. */
-private fun BytecodePatchContext.findLiveValue(type: String): MethodReference? {
+private fun findLiveValue(type: String): MethodReference? {
     val seen = mutableSetOf<String>()
     fun find(current: String): MethodReference? {
         if (!seen.add(current)) return null
@@ -187,7 +188,7 @@ private fun BytecodePatchContext.findLiveValue(type: String): MethodReference? {
 internal fun refuse(detail: String): Nothing = throw PatchException("$PATCH: $detail")
 
 /** Where [VIEW_MODEL] keeps the profile's user, found from its own setter. */
-internal fun BytecodePatchContext.findProfileUser(refuse: (String) -> Nothing): ProfileUser {
+internal fun findProfileUser(refuse: (String) -> Nothing): ProfileUser {
     val viewModelClass = classDefByOrNull(VIEW_MODEL) ?: refuse("$VIEW_MODEL isn't in this build")
     viewModelClass.instanceFields(USER).singleOrNull()?.let { return ProfileUser(it, null, null, null, null, USER) }
     // Up to 456 the setter takes the view model and the user and wraps the user itself; 457's takes the
@@ -328,7 +329,7 @@ internal class ProfileUser(
  * hashCode() asks, against the header's [USER_SESSION]. Fails when any of them isn't there, or
  * there's more than one, since that's an update this patch hasn't seen.
  */
-internal fun BytecodePatchContext.findProfileName(): ProfileName {
+internal fun findProfileName(): ProfileName {
     val binders = mutableListOf<Pair<String, Method>>()
     val dumped = sortedMapOf<String, MutableSet<String>>()
     val naming = classesHolding(BIND_FULL_NAME).mapTo(HashSet()) { it.type }
@@ -549,7 +550,7 @@ internal fun Instruction.fieldReference(): FieldReference? = (this as? Reference
  * and right after each place it hides the slot, to [IN_PLACE_OF_PRONOUNS]. All are range calls on two
  * locals side by side that nothing reads afterwards, so the slot and the header may be in any register.
  */
-internal fun BytecodePatchContext.labelProfileName(found: ProfileName) {
+internal fun labelProfileName(found: ProfileName) {
     val method = mutableClassDefBy(found.type).methods.single {
         it.name == found.name && it.parameterTypes.map(CharSequence::toString) == found.parameters
     }
@@ -600,7 +601,7 @@ internal class FriendshipStubs(
 ) {
     fun fill(found: ProfileName) {
         // Answers an Object, so its ways out may meet at one return.
-        profileUser.addInstructionsWithLabels(
+        profileUser.addInstructions(
             0,
             """
                 check-cast p0, ${found.headerType}
@@ -613,7 +614,7 @@ internal class FriendshipStubs(
         )
         // Each way out returns on its own: joined at one return, a status and a Boolean in p0 merge
         // to Object, and ART rejects the whole class for answering that where a Boolean is declared.
-        friendshipFollowedBy.addInstructionsWithLabels(
+        friendshipFollowedBy.addInstructions(
             0,
             """
                 check-cast p0, $userType
@@ -631,7 +632,7 @@ internal class FriendshipStubs(
         // Left answering null when the build's getter can't be told, so the chip never says you
         // follow each other on a guess.
         found.relationshipFollowing?.let { following ->
-            friendshipFollowing.addInstructionsWithLabels(
+            friendshipFollowing.addInstructions(
                 0,
                 """
                     check-cast p0, $userType
@@ -648,7 +649,7 @@ internal class FriendshipStubs(
             )
         }
         fillUserFlag(found)
-        followedBy.addInstructionsWithLabels(
+        followedBy.addInstructions(
             0,
             """
                 check-cast p0, $userType
@@ -657,7 +658,7 @@ internal class FriendshipStubs(
                 return-object p0
             """,
         )
-        userId.addInstructionsWithLabels(
+        userId.addInstructions(
             0,
             """
                 check-cast p0, $userType
@@ -666,7 +667,7 @@ internal class FriendshipStubs(
                 return-object p0
             """,
         )
-        viewerId.addInstructionsWithLabels(
+        viewerId.addInstructions(
             0,
             """
                 check-cast p0, ${found.headerType}
@@ -680,7 +681,7 @@ internal class FriendshipStubs(
                 return-object p0
             """,
         )
-        slotView.addInstructionsWithLabels(
+        slotView.addInstructions(
             0,
             """
                 check-cast p0, ${found.slot}
@@ -690,7 +691,7 @@ internal class FriendshipStubs(
             """,
         )
         // The stub's own registers are its two parameters, so the plain invoke names them.
-        setSlotVisibility.addInstructionsWithLabels(
+        setSlotVisibility.addInstructions(
             0,
             """
                 check-cast p0, ${found.slot}
@@ -733,7 +734,7 @@ internal class FriendshipStubs(
             userFlag.definingClass, userFlag.name, userFlag.parameters, userFlag.returnType,
             userFlag.accessFlags, userFlag.annotations, userFlag.hiddenApiRestrictions,
             ImmutableMethodImplementation(USER_FLAG_LOCALS + 2, emptyList(), null, null),
-        ).toMutable().apply { addInstructionsWithLabels(0, body) }
+        ).toMutable().apply { addInstructions(0, body) }
         extension.methods.remove(userFlag)
         extension.methods.add(written)
     }
@@ -779,11 +780,11 @@ internal class FriendshipStubs(
             screenFriendship.definingClass, screenFriendship.name, screenFriendship.parameters, screenFriendship.returnType,
             screenFriendship.accessFlags, screenFriendship.annotations, screenFriendship.hiddenApiRestrictions,
             ImmutableMethodImplementation(SCREEN_LOCALS + 1, emptyList(), null, null),
-        ).toMutable().apply { addInstructionsWithLabels(0, body.trimIndent()) }
+        ).toMutable().apply { addInstructions(0, body.trimIndent()) }
         extension.methods.remove(screenFriendship)
         extension.methods.add(written)
         // The stub's own registers are its two parameters, so the plain invoke names them.
-        statusFlag.addInstructionsWithLabels(
+        statusFlag.addInstructions(
             0,
             """
                 check-cast p0, ${screen.tree.type}
@@ -801,7 +802,7 @@ private const val SCREEN_LOCALS = 2
 /** The register the user's flag stub has of its own: the key's hash it's compared with. */
 private const val USER_FLAG_LOCALS = 1
 
-internal fun BytecodePatchContext.friendshipStubs(): FriendshipStubs {
+internal fun friendshipStubs(): FriendshipStubs {
     val extension = mutableClassDefBy(FRIENDSHIP_STATUS)
     fun stub(name: String, parameters: List<String>, returns: String): MutableMethod = extension.methods.singleOrNull {
         it.name == name && it.returnType == returns && AccessFlags.STATIC.isSet(it.accessFlags) &&

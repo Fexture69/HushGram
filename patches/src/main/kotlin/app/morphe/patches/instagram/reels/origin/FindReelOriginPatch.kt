@@ -5,9 +5,8 @@
 package app.morphe.patches.instagram.reels.origin
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
-import app.morphe.patcher.patch.BytecodePatchContext
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.instagram.download.mediaIdBridge
 import app.morphe.patches.instagram.misc.extension.enableStatus
@@ -27,7 +26,7 @@ internal const val REEL_ORIGIN_PATCH = "Find the reel you came from"
  * In the default selection with its switch off.
  */
 @Suppress("unused")
-val findReelOriginPatch = bytecodePatch(
+val findReelOriginPatch = patch(
     name = "Find the reel you came from",
     description = "Open a creator's profile from a reel, then their Reels tab, and it scrolls to that reel and " +
         "labels it You just watched for a few seconds. A photo reel is found in their posts. Stop looking ends " +
@@ -58,7 +57,7 @@ val findReelOriginPatch = bytecodePatch(
  * extension does its work after onResume has returned. The trial reel bridge's body is written too,
  * when Media's getter of it can be told.
  */
-internal fun BytecodePatchContext.hookReelOrigin() {
+internal fun hookReelOrigin() {
     val targets = findReelOriginTargets()
     // 457 renamed Media's getId, so the extension reads a reel's id through InstagramMedia.mediaId.
     val writeMediaId = mediaIdBridge(REEL_ORIGIN_PATCH)
@@ -76,7 +75,7 @@ internal fun BytecodePatchContext.hookReelOrigin() {
         )
     } else {
         // 458: the argument holds the reel's item, which holds the media. No item hands over null.
-        mutable(targets.openProfile).addInstructionsWithLabels(
+        mutable(targets.openProfile).addInstructions(
             0,
             """
                 move-object/from16 v0, p1
@@ -103,8 +102,8 @@ internal fun BytecodePatchContext.hookReelOrigin() {
  * v0 and v1, locals nothing has written yet, or null for no item. Returns nothing, so no register
  * or branch of Instagram's changes. Another patch's call already in front stays where it is.
  */
-internal fun BytecodePatchContext.hookTileBind(tile: TileBind, hook: String) {
-    mutable(tile.method).addInstructionsWithLabels(
+internal fun hookTileBind(tile: TileBind, hook: String) {
+    mutable(tile.method).addInstructions(
         0,
         """
             move-object/from16 v0, p0
@@ -117,7 +116,7 @@ internal fun BytecodePatchContext.hookTileBind(tile: TileBind, hook: String) {
     )
 }
 
-private fun BytecodePatchContext.mutable(method: Method): MutableMethod =
+private fun mutable(method: Method): MutableMethod =
     mutableClassDefBy(method.definingClass).methods.single {
         it.name == method.name && it.parameterTypes.map(Any::toString) == method.parameterTypes.map(Any::toString) &&
             it.returnType == method.returnType

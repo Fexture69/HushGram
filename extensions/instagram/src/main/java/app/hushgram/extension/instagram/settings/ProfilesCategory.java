@@ -39,7 +39,7 @@ import java.util.Set;
 
 import app.hushgram.extension.instagram.feed.ProfileFollowCounts;
 import app.hushgram.extension.instagram.profile.FollowingExport;
-import app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.Row;
+import app.hushgram.extension.instagram.settings.SettingsRowBasics.Row;
 import app.hushgram.extension.shared.L10n;
 
 /** Builds the Profiles category of HushGram settings. */
@@ -299,6 +299,12 @@ final class ProfilesCategory {
                     profiles.addPreference(toggle(context, Settings.LIKES_SHORTCUT, L10n.t("Likes in the profile menu"),
                             L10n.t("Adds Likes to the top of the screen the three lines on your profile open. It opens "
                                     + "the posts and reels you liked, the same screen Your activity shows.")));
+                }
+                if (PatchFamily.likedFeedInBuild()) {
+                    profiles.addPreference(toggle(context, Settings.LIKED_FEED, L10n.t("Likes feed in the profile menu"),
+                            L10n.t("Adds Likes feed to the top of the screen the three lines on your profile open. It "
+                                    + "opens the posts and reels you liked as one feed, newest first, and older likes "
+                                    + "load as you scroll.")));
                 }
                 if (PatchFamily.savedTileUnsaveInBuild()) {
                     profiles.addPreference(toggle(context, Settings.SAVED_TILE_UNSAVE, L10n.t("Unsave button in Saved"),

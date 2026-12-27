@@ -4062,6 +4062,14 @@ Adds Likes to the top of the screen the three lines on your profile open. It ope
 Likes	赞
 # context: Toast when the Likes row couldn't open Instagram's Likes page (#1030); keep it short, two lines of 28 characters at most
 Couldn't open Likes.	无法打开赞。
+# context: Profiles settings: title of the switch that adds a Likes feed row to the top of Settings and activity, the screen the three lines on your own profile open (#1120). The row opens the posts and reels you liked as one scrolling feed. Likes is Instagram's own page in Your activity; use the name Instagram shows for it in this language
+Likes feed in the profile menu	个人主页菜单中的点赞动态
+# context: Profiles settings: help text for Likes feed in the profile menu (#1120). The three lines are the menu button at the top of your own profile; use the same name for Likes feed as its row label
+Adds Likes feed to the top of the screen the three lines on your profile open. It opens the posts and reels you liked as one feed, newest first, and older likes load as you scroll.	在你个人主页三条横线打开的页面顶部添加“点赞动态”。它会把你赞过的帖子和 Reels 作为一个动态打开，最新的在前，滚动时会继续加载更早的赞。
+# context: Label of the row HushGram adds to the top of Settings and activity that opens the posts and reels you liked as one scrolling feed, newest first (#1120); keep it short
+Likes feed	点赞动态
+# context: Toast when the Likes feed row couldn't open the feed (#1120); keep it short, two lines of 28 characters at most
+Couldn't open Likes feed.	无法打开点赞动态。
 # context: Stories settings: title of the switch that makes a tap on a reel someone shared to their story pause the story, as Tap the middle to pause does, instead of opening the reel (#1067). Reel as Instagram names it in this language
 Tap a shared reel to pause	点一下分享的 Reels 即可暂停
 # context: Stories settings: help text for Tap a shared reel to pause (#1067). Watch full reel is Instagram's own button on a story with a shared reel; use the label Instagram shows for it in this language
@@ -4307,6 +4315,16 @@ Shows Instagram's captions on reels and feed videos that play with the sound off
 Sort comments by likes	按赞数排序评论
 # context: Comments settings > summary of Sort comments by likes; pinned comments are the ones the post's owner pinned to the top (#994)
 The comments already loaded go in order of their likes, pinned ones first. Replies stay under their comment. No more comments are loaded for it.	已加载的评论按赞数排序，置顶评论排在最前。回复留在原评论下方。不会为此加载更多评论。
+# context: Comments settings, under Sort comments by likes; a line over a post's comments counts your comments among the ones loaded, for giveaways that pick a winner from the comments (#1053)
+Giveaway odds	抽奖概率
+# context: Comments settings > summary of Giveaway odds; a share is a percentage, replies are answers under a comment, an entry is one chance in the giveaway (#1053)
+A line over a post's comments says how many of the comments loaded are yours, as a share, and how many the post has. Replies don't count as entries. Scroll to load more.	帖子的评论上方会显示一行，说明已加载的评论中有几条是你的及所占比例，以及这条帖子共有几条评论。回复不算参与。滚动即可加载更多。
+# context: Giveaway odds line over a post's comments while the sheet has no comments loaded (#1053)
+No comments loaded yet.	尚未加载任何评论。
+# context: Giveaway odds line over a post's comments; %1$s is how many loaded comments are yours, %2$s how many comments are loaded, %3$s that share as a percentage such as 12.5% (#1053)
+Your comments: %1$s of the %2$s loaded (%3$s).	你的评论：已加载 %2$s 条中的 %1$s 条（%3$s）。
+# context: Giveaway odds line, after the sentence above; %1$s is the post's comment count from Instagram, replies included (#1053)
+Comments on the post: %1$s.	帖子评论数：%1$s。
 # context: Notifications settings, under Mute notification types; keeps the push for a reaction or a like on your chat message out of the notification shade (#1248)
 Mute reaction notifications	将表情回应通知设为静音
 # context: Notifications settings > summary of Mute reaction notifications; the reaction is an emoji or a like someone puts on your message in a chat (#1248)
@@ -4441,6 +4459,21 @@ Other patch bundles in this app: %1$s	此应用中的其他补丁包：%1$s
 Carousel saved	已保存轮播帖子
 # context: Settings backup: what the Import HushGram settings row and a toast say when the chosen file holds Instagram's flags (an override export from old HushGram or Instagram's own mc_overrides.json), which HushGram doesn't import (#825). Flags are Instagram's server experiment switches. Two lines of 28 characters at most.
 That's a file of Instagram flags. Nothing changed.	这是 Instagram 标志文件。没有任何更改。
+# context: Settings > Messages, two rows under Hide Instants (#1269). The add Instants card is what the stack of Instants in Messages shows while no friend has an Instant to see. Instants is a product name, keep it in English.
+Hide Instants when there are none	没有 Instants 时隐藏
+Takes the add Instants card out of your messages while no friend has an Instant for you. The stack comes back when one does. Restart Instagram to see the change.	在没有好友给你发 Instant 时，移除消息中的“添加 Instants”卡片。有新的 Instant 时照片堆栈会回来。请重新启动 Instagram 以应用变更。
+Close Instants after the last one	看完最后一个后关闭 Instants
+When you've seen every friend's Instant, Instants closes instead of opening its camera, so it doesn't ask for camera access.	看完每位好友的 Instant 后，Instants 会直接关闭而不打开相机，因此不会请求相机权限。
+# context: Tab bar settings, under Hide the Messages badge; the switches that hide tabs can leave one tab, and then the whole tab bar is taken away
+Hide the tab bar with one tab left	只剩一个标签时隐藏标签栏
+# context: Tab bar settings > summary of Hide the tab bar with one tab left; the switches above are the ones that hide tabs, the screens grow into the room the bar had, Back is the phone's back
+When the switches above leave a single tab, the tab bar goes away and screens fill its space. Back still works. Restart Instagram to see the change.	上方的开关只留下一个标签时，标签栏会消失，屏幕会占用它的空间。返回仍可正常使用。请重新启动 Instagram 以应用变更。
+# context: Reels settings: a switch that adds View transcript to a reel's three-dot menu (#993). The row opens a dialog titled Transcript that lists the reel's caption lines, each with its time, and Copy all (the existing button of that name) copies them. Captions are the subtitles Instagram shows on a video when its captions setting is on. Turn on captions first. is a short toast when the reel has no caption lines loaded yet
+Transcript in the reel menu	Reel 菜单中的文字稿
+Adds View transcript to the menu a reel's three dots open when the reel has captions. It lists what the captions say, each line with its time, and Copy all copies them. Turn on Instagram's captions first.	Reel 有字幕时，在三个点打开的菜单中加入“查看文字稿”。它会列出字幕内容，每行附上时间，点“全部复制”即可复制。请先打开 Instagram 的字幕。
+View transcript	查看文字稿
+Transcript	文字稿
+Turn on captions first.	请先打开字幕。
 %1$d entries left out because they repeat or don't fit.	%1$d entries left out because they repeat or don't fit.
 %1$d overrides from a different Instagram version don't fit this one and were left out.	%1$d overrides from a different Instagram version don't fit this one and were left out.
 2x speed for videos in the feed	2x speed for videos in the feed

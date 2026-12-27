@@ -280,7 +280,7 @@ class SpoofDeviceHookTest {
         )
         val context = PatchContexts.of(listOf(widthClass, helper))
         context.applyDeviceSpoofHooks()
-        val hinge = context.findHingeCheck(WidthClass("LX/Width;", "A00"))
+        val hinge = findHingeCheck(WidthClass("LX/Width;", "A00"))
         assertEquals("LX/Helper;", hinge.type)
         assertEquals(3, hinge.at)
     }

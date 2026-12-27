@@ -253,6 +253,11 @@ public final class SettingsStatus {
         return false;
     }
 
+    /** Rewritten by Download any reel when the player's loader of a caption file was found too. */
+    public static boolean reelTranscript() {
+        return false;
+    }
+
     public static boolean recentSearches() {
         return false;
     }
@@ -667,6 +672,14 @@ public final class SettingsStatus {
         return false;
     }
 
+    /**
+     * Rewritten by Search comments when, on top of the sort's places, a comment's writer, the comments
+     * screens' session and the posts Instagram keeps were found too (#1053).
+     */
+    public static boolean commentOdds() {
+        return false;
+    }
+
     public static boolean commentKeyboard() {
         return false;
     }
@@ -867,6 +880,11 @@ public final class SettingsStatus {
 
     /** Rewritten by the Saved on your profile patch once it has written the Likes screen's open (#1030). */
     public static boolean likesShortcut() {
+        return false;
+    }
+
+    /** Rewritten by the Saved on your profile patch once it has checked the liked feed the Likes feed row opens (#1120). */
+    public static boolean likedFeed() {
         return false;
     }
 

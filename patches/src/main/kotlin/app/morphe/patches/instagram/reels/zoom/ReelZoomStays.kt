@@ -4,10 +4,10 @@
  */
 package app.morphe.patches.instagram.reels.zoom
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
@@ -60,7 +60,7 @@ internal class ReelZoomLift(val handler: Method, val spring: Int, val overlay: F
  * it springs a zoom back and [ZOOM_LANDED] as a touch comes in. Answers false, with a note, when
  * the handler isn't as expected, and the patch goes in without it.
  */
-internal fun BytecodePatchContext.addReelZoomStays(): Boolean = try {
+internal fun addReelZoomStays(): Boolean = try {
     keepZoomOnLift(findReelZoomLift())
     true
 } catch (failure: PatchException) {
@@ -77,7 +77,7 @@ private fun refuse(detail: String): Nothing = throw PatchException("Keep the zoo
  * found once, when something jumps onto that read or onto the handler's first instruction, or when
  * the handler's touch or the overlay isn't in a register a call can read.
  */
-internal fun BytecodePatchContext.findReelZoomLift(): ReelZoomLift {
+internal fun findReelZoomLift(): ReelZoomLift {
     val enums = classesLoadingString(SPRINGING).filter { classDef ->
         classDef.superclass == "Ljava/lang/Enum;" && ZOOM_STATES.all { state -> classDef.methods.any { loadsString(it, state) } }
     }
@@ -133,14 +133,14 @@ internal fun BytecodePatchContext.findReelZoomLift(): ReelZoomLift {
  * way it does when a finger joins a zoom, so the next move goes from where the finger landed, not
  * from where the last one lifted. The spring back goes in first, as the top's code moves it down.
  */
-internal fun BytecodePatchContext.keepZoomOnLift(lift: ReelZoomLift) {
+internal fun keepZoomOnLift(lift: ReelZoomLift) {
     val handler = mutable(lift.handler)
     val what = "Keep the zoom"
     val event = handler.parameterHeldAt(what, 0, lift.spring)
     val overlay = handler.getInstruction<TwoRegisterInstruction>(lift.spring + 1).registerB
     if (event > 15 || overlay > 15) refuse("the touch or the overlay is in v$event or v$overlay, past what a call reads")
     val answer = handler.freeLocalsAt(what, lift.spring, 1, highest = 255).single()
-    handler.addInstructionsWithLabels(
+    handler.addInstructions(
         lift.spring,
         """
             invoke-static { v$event, v$overlay }, $KEEP_ZOOM
@@ -152,7 +152,7 @@ internal fun BytecodePatchContext.keepZoomOnLift(lift: ReelZoomLift) {
     )
     // Nothing holds a local before a method's first instruction, so the top borrows v0 and v1.
     handler.requireLocals(what, 2)
-    handler.addInstructionsWithLabels(
+    handler.addInstructions(
         0,
         """
             iget-object v0, p0, ${lift.overlay}
@@ -167,13 +167,13 @@ internal fun BytecodePatchContext.keepZoomOnLift(lift: ReelZoomLift) {
 }
 
 /** The patch's own copy of [method], to change. */
-internal fun BytecodePatchContext.mutable(method: Method): MutableMethod = mutableClassDefBy(method.definingClass).methods.single {
+internal fun mutable(method: Method): MutableMethod = mutableClassDefBy(method.definingClass).methods.single {
     it.name == method.name && it.parameterTypes.map(Any::toString) == method.parameterTypes.map(Any::toString) &&
         it.returnType == method.returnType
 }
 
 /** The static field [enum]'s initializer keeps its [SPRINGING] value in. */
-private fun BytecodePatchContext.springingField(enum: ClassDef): String? {
+private fun springingField(enum: ClassDef): String? {
     val init = enum.methods.singleOrNull { it.name == "<clinit>" } ?: return null
     val code = init.implementation?.instructions?.toList() ?: return null
     val named = code.indices.firstOrNull { stringLoadedAt(code, it) == SPRINGING } ?: return null

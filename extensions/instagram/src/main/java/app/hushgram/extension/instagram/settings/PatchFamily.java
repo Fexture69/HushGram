@@ -208,7 +208,8 @@ public enum PatchFamily {
     INBOX_SUGGESTIONS(FamilyNames.INBOX_SUGGESTIONS, "inboxSuggestions", null, Settings.HIDE_INBOX_SUGGESTIONS),
     NEW_MESSAGE(FamilyNames.NEW_MESSAGE, "newMessage", null, Settings.HIDE_NEW_MESSAGE_BUTTON,
             Settings.HIDE_NEW_MESSAGE_SUGGESTIONS),
-    INSTANTS(FamilyNames.INSTANTS, "instants", null, Settings.HIDE_INSTANTS),
+    INSTANTS(FamilyNames.INSTANTS, "instants", null, Settings.HIDE_INSTANTS, Settings.HIDE_EMPTY_INSTANTS,
+            Settings.CLOSE_INSTANTS_AT_END),
     SHARE_SHEET(FamilyNames.SHARE_SHEET, "shareSheet", null, Settings.HIDE_SHARE_SHEET_GROUP, Settings.HIDE_SHARE_SHEET_SEARCH,
             Settings.HIDE_SHARE_SHEET_PEOPLE, Settings.SHARE_SHEET_PEOPLE_AFTER_SEARCH, Settings.QUICK_SEND,
             Settings.MORE_QUICK_SEND_PEOPLE),
@@ -236,7 +237,7 @@ public enum PatchFamily {
     SAVED_ON_PROFILE(FamilyNames.SAVED_ON_PROFILE, "savedOnProfile", null, Settings.SAVED_ON_PROFILE,
             Settings.SAVED_FAST_SCROLL, Settings.FAST_SCROLL_HOME, Settings.FAST_SCROLL_CHATS,
             Settings.HIDE_SAVED_NEW_COLLECTION, Settings.HIDE_SAVED_REELS_TAB, Settings.HIDE_EXPLORE_SAVED,
-            Settings.LIKES_SHORTCUT, Settings.SAVED_TILE_UNSAVE),
+            Settings.LIKES_SHORTCUT, Settings.LIKED_FEED, Settings.SAVED_TILE_UNSAVE),
     STOP_HEARTBEAT(FamilyNames.STOP_HEARTBEAT, "stopHeartbeat", null, Settings.STOP_HEARTBEAT,
             Settings.STOP_UPLOAD_ALARM, Settings.STOP_BACKGROUND_FETCH, Settings.STOP_GALLERY_SCAN,
             Settings.STOP_LEAVE_PREFETCH, Settings.ANSWER_ACCOUNT_CHECKS, Settings.STOP_BACKGROUND_HELPERS),
@@ -316,7 +317,7 @@ public enum PatchFamily {
     COMMENT_TRANSLATE(FamilyNames.COMMENT_TRANSLATE, "autoTranslateComments", null, Settings.AUTO_TRANSLATE_COMMENTS),
     COMMENT_GIFS(FamilyNames.COMMENT_GIFS, "commentGifs", null, Settings.HIDE_COMMENT_GIFS),
     COMMENT_SEARCH(FamilyNames.COMMENT_SEARCH, "commentSearch", null, Settings.COMMENT_SEARCH, Settings.COMMENT_KEEP_PLACE,
-            Settings.COMMENT_SORT_LIKES),
+            Settings.COMMENT_SORT_LIKES, Settings.COMMENT_GIVEAWAY_ODDS),
     FEED_FOLLOW(FamilyNames.FEED_FOLLOW, "feedFollow", null, Settings.HIDE_FEED_FOLLOW, Settings.HIDE_FEED_SUBSCRIBE),
     EDITS_LABEL(FamilyNames.EDITS_LABEL, "editsLabel", null, Settings.HIDE_EDITS_LABEL),
     FEED_HEADER_LINE(FamilyNames.FEED_HEADER_LINE, "feedHeaderLine", null, Settings.HIDE_FEED_HEADER_LINE,
@@ -369,7 +370,7 @@ public enum PatchFamily {
             Settings.TITLES_AT_START, Settings.SHOW_REELS_TAB, Settings.FAVORITES_ON_REELS_TAB,
             Settings.SHOW_MESSAGES_TAB, Settings.MESSAGES_BUTTON_ON_HOME, Settings.SETTINGS_BUTTON_ON_HOME, Settings.MENU_BUTTON_ON_HOME, Settings.LOGOUT_IN_HOME_MENU, Settings.HISTORY_BUTTON_ON_HOME, Settings.HIDE_HOME_MESSAGES_BUTTON,
             Settings.SHOW_ACTIVITY_TAB, Settings.HIDE_HOME_TAB, Settings.HIDE_MESSAGES_TAB, Settings.HIDE_MESSAGES_BADGE,
-            Settings.FULL_SIZE_REELS_ICON, Settings.TAB_NAMES),
+            Settings.HIDE_LONE_TAB_BAR, Settings.FULL_SIZE_REELS_ICON, Settings.TAB_NAMES),
     REELS_SUGGESTIONS(FamilyNames.REELS_SUGGESTIONS, "reelsSuggestions", null, Settings.HIDE_REELS_SUGGESTIONS,
             Settings.HIDE_REELS_STORIES, Settings.HIDE_REELS_THREADS),
     PAID_PARTNERSHIP_REELS(FamilyNames.PAID_PARTNERSHIP_REELS, "paidPartnershipReels", null,
@@ -747,6 +748,17 @@ public enum PatchFamily {
     }
 
     /**
+     * Whether this build can count your share of a sheet's loaded comments (#1053). Search comments
+     * goes in without it when the sort's places, a comment's writer, the comments screens' session or
+     * the posts Instagram keeps have moved, so that switch isn't offered then.
+     */
+    public static boolean commentOddsInBuild() {
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(COMMENT_SEARCH);
+        return COMMENT_SEARCH.inBuild() && SettingsStatus.commentOdds();
+    }
+
+    /**
      * Whether this build can keep a reaction's push out of the shade (#1248). Group Instagram's
      * notifications goes in without it when Instagram's check of a push has moved, so that switch
      * isn't offered then.
@@ -886,6 +898,22 @@ public enum PatchFamily {
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(REEL_DOWNLOAD);
         return REEL_DOWNLOAD.inBuild() && SettingsStatus.reelDontSuggest();
+    }
+
+    /** Whether a test says this build can put View transcript in the reel menu, instead of asking {@link SettingsStatus}. */
+    @Nullable
+    static volatile Boolean reelTranscriptForTests;
+
+    /**
+     * Whether this build can put View transcript in a reel's menu (#993). Download any reel goes in
+     * without it when the player's loader of a caption file has moved, so the switch isn't offered then.
+     */
+    public static boolean reelTranscriptInBuild() {
+        Boolean forced = reelTranscriptForTests;
+        if (forced != null) return forced;
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(REEL_DOWNLOAD);
+        return REEL_DOWNLOAD.inBuild() && SettingsStatus.reelTranscript();
     }
 
     /** Whether a test says this build can offer Interested everywhere, instead of asking {@link SettingsStatus}. */
@@ -1111,6 +1139,23 @@ public enum PatchFamily {
         Set<PatchFamily> families = inBuildForTests;
         if (families != null) return families.contains(SAVED_ON_PROFILE);
         return SAVED_ON_PROFILE.inBuild() && SettingsStatus.likesShortcut();
+    }
+
+    /** Whether a test says this build can open the liked feed, instead of asking {@link SettingsStatus}. */
+    @Nullable
+    static volatile Boolean likedFeedForTests;
+
+    /**
+     * Whether this build can open Instagram's liked feed from a row (#1120). Saved on your profile goes
+     * in without it when the feed's maker, its arguments or its registry name didn't match, so its
+     * switch isn't offered then.
+     */
+    public static boolean likedFeedInBuild() {
+        Boolean forced = likedFeedForTests;
+        if (forced != null) return forced;
+        Set<PatchFamily> families = inBuildForTests;
+        if (families != null) return families.contains(SAVED_ON_PROFILE);
+        return SAVED_ON_PROFILE.inBuild() && SettingsStatus.likedFeed();
     }
 
     /** Whether a test says this build can put the unsave button on Saved's posts, instead of asking {@link SettingsStatus}. */
@@ -1389,8 +1434,26 @@ public enum PatchFamily {
             }
             else absent.add(family.patchName);
         }
+        for (RegisteredFamily family : RegisteredFamily.all()) {
+            if (family.inBuild()) lines.add(registeredLine(family, paused));
+            else absent.add(family.patchName);
+        }
         if (!absent.isEmpty()) lines.add("not in this build: " + String.join(", ", absent));
         return lines;
+    }
+
+    /** [family]'s report line, written as an enum family with the same switches and no choice gets its. */
+    static String registeredLine(RegisteredFamily family, boolean paused) {
+        StringBuilder line = new StringBuilder(family.patchName).append(": ");
+        boolean anyOn = false;
+        boolean othersOn = false;
+        for (BooleanSetting setting : family.switches) {
+            boolean acts = setting.savedValue() && reachable(setting);
+            anyOn |= acts;
+            othersOn |= acts && setting != family.switches.get(0);
+        }
+        boolean throughOthers = othersOn && !family.switches.get(0).savedValue();
+        return switchesPart(line, family.switches, paused, anyOn, throughOthers, "", null);
     }
 
     /**
@@ -1436,6 +1499,9 @@ public enum PatchFamily {
         if (family == COMMENT_SEARCH && !commentSortInBuild()) {
             parts.add("Sort comments by likes: not in this build (the comment rows or the comments list didn't match)");
         }
+        if (family == COMMENT_SEARCH && !commentOddsInBuild()) {
+            parts.add("Giveaway odds: not in this build (the comment rows, the comment's writer or the post's count didn't match)");
+        }
         if (family == HIDE_COMMENTS && !commentReplyInBuild()) {
             parts.add("Hide Reply on comments: not in this build (the line under a comment didn't match)");
         }
@@ -1463,6 +1529,9 @@ public enum PatchFamily {
         if (family == REEL_DOWNLOAD && !reelDontSuggestInBuild()) {
             parts.add("Don't suggest in the reel menu: not in this build (the sheet after Not interested didn't match)");
         }
+        if (family == REEL_DOWNLOAD && !reelTranscriptInBuild()) {
+            parts.add("Transcript in the reel menu: not in this build (the player's loader of a caption file didn't match)");
+        }
         if (family == ALL_RECENT_SEARCHES && !searchRecentStoriesInBuild()) {
             parts.add("Hide Recent stories in Search: not in this build (the Recent group's row-of-circles flag didn't match)");
         }
@@ -1486,6 +1555,9 @@ public enum PatchFamily {
         }
         if (family == SAVED_ON_PROFILE && !likesShortcutInBuild()) {
             parts.add("Likes in the profile menu: not in this build (the launch Bloks links use didn't match)");
+        }
+        if (family == SAVED_ON_PROFILE && !likedFeedInBuild()) {
+            parts.add("Likes feed in the profile menu: not in this build (Instagram's liked feed didn't match)");
         }
         if (family == SAVED_ON_PROFILE && !savedTileUnsaveInBuild()) {
             parts.add("Unsave button in Saved: not in this build (the save call or Saved's tile binds didn't match)");
@@ -1669,6 +1741,12 @@ public enum PatchFamily {
                 && Settings.TAB_BAR_LAYOUT.savedValue() != app.hushgram.extension.instagram.reels.TabBarLayoutChoice.INSTAGRAM;
         // A chosen emoji pack or file draws with Google's style switch off (#946).
         anyOn |= this == EMOJI_STYLE && Settings.EMOJI_FONT.savedValue() != EmojiChoice.PHONE;
+        return switchesPart(line, switches, paused, anyOn, throughOthers, choiceText(), staysWhilePaused);
+    }
+
+    /** The rest of a report line after the patch's name: how its switches stand, then any choice. */
+    private static String switchesPart(StringBuilder line, List<BooleanSetting> switches, boolean paused, boolean anyOn,
+                                       boolean throughOthers, String chosen, @Nullable String staysWhilePaused) {
         line.append(paused ? "disabled while paused (saved " : !anyOn ? "disabled by its switch ("
                 : throughOthers ? "on through its other switches (" : "on (");
         for (int i = 0; i < switches.size(); i++) {
@@ -1676,7 +1754,6 @@ public enum PatchFamily {
             BooleanSetting setting = switches.get(i);
             line.append(setting.key).append(setting.savedValue() ? "=on" : "=off");
         }
-        String chosen = choiceText();
         if (!chosen.isEmpty()) line.append(", ").append(chosen);
         line.append(')');
         if (staysWhilePaused != null) line.append("; stays in while paused: ").append(staysWhilePaused);
@@ -1784,6 +1861,13 @@ public enum PatchFamily {
                     : !setting.defaultValue.equals(setting.savedValue());
             PatchFamily family = owning(setting);
             if (set && reachable(setting) && (family == null || inBuild.contains(family))) on.add(setting.key);
+        }
+        for (RegisteredFamily family : RegisteredFamily.all()) {
+            for (Setting<?> setting : family.metaSees()) {
+                boolean set = setting instanceof BooleanSetting ? ((BooleanSetting) setting).savedValue()
+                        : !setting.defaultValue.equals(setting.savedValue());
+                if (set && reachable(setting) && family.inBuild()) on.add(setting.key);
+            }
         }
         String line = "red ! switches on: " + (on.isEmpty() ? "none" : String.join(", ", on));
         return paused && !on.isEmpty() ? line + " (disabled while paused)" : line;

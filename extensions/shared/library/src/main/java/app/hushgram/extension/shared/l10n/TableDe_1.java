@@ -381,6 +381,8 @@ public final class TableDe_1 {
                 "Eine helle Kapsel mit dunklen Punkten, wie bisher.");
         table.put("A light tick each time the highlight slides past a tab, so it follows the bar as you tap or swipe between screens.",
                 "Ein leichtes Ticken, sobald das Highlight an einem Tab vorbeigleitet, damit es der Leiste folgt, wenn du tippst oder zwischen Bildschirmen wischst.");
+        table.put("A line over a post's comments says how many of the comments loaded are yours, as a share, and how many the post has. Replies don't count as entries. Scroll to load more.",
+                "Eine Zeile \u00fcber den Kommentaren eines Beitrags zeigt, wie viele der geladenen Kommentare von dir sind, als Anteil, und wie viele der Beitrag hat. Antworten z\u00e4hlen nicht als Teilnahme. Scrolle, um mehr zu laden.");
         table.put("A little higher",
                 "Etwas h\u00f6her");
         table.put("A little more",
@@ -445,11 +447,11 @@ public final class TableDe_1 {
                 "Ein Reel, das du \u00fcber einen Beitrag auf der Startseite, eine Reihe vorgeschlagener Reels oder eine Nachricht \u00f6ffnest, l\u00e4uft f\u00fcr sich allein. Wischen, Herunterziehen und automatisches Scrollen wechseln nicht zu einem anderen Reel, also spielt es am Ende noch einmal. Der Reels-Tab scrollt wie gewohnt. Wenn Durch die Reels eines Chats wischen an ist, lassen sich die Reels eines Chats weiter wischen.");
         table.put("A reel you open from the Reels tab, a profile, a chat or a post on Home plays with sound, and Home is muted again when you go back. Your phone's ringer and volume still count.",
                 "Ein Reel, das du im Reels-Tab, auf einem Profil, in einem Chat oder \u00fcber einen Beitrag auf der Startseite \u00f6ffnest, spielt mit Ton, und die Startseite ist wieder stumm, wenn du zur\u00fcckgehst. Klingelmodus und Lautst\u00e4rke deines Telefons z\u00e4hlen weiterhin.");
-        table.put("A reel you open in Reels from your saved posts or a collection, with Watch more reels or a tap, swipes through the reels you saved there instead of ones Instagram picks, and stops at the last one.",
-                "Ein Reel, das du aus deinen gespeicherten Beitr\u00e4gen oder einer Sammlung mit \u201eMehr Reels ansehen\u201c oder per Tippen in Reels \u00f6ffnest, wischt durch die Reels, die du dort gespeichert hast, statt durch die, die Instagram ausw\u00e4hlt, und h\u00e4lt beim letzten an.");
     }
 
     private static void fill3(Map<String, String> table) {
+        table.put("A reel you open in Reels from your saved posts or a collection, with Watch more reels or a tap, swipes through the reels you saved there instead of ones Instagram picks, and stops at the last one.",
+                "Ein Reel, das du aus deinen gespeicherten Beitr\u00e4gen oder einer Sammlung mit \u201eMehr Reels ansehen\u201c oder per Tippen in Reels \u00f6ffnest, wischt durch die Reels, die du dort gespeichert hast, statt durch die, die Instagram ausw\u00e4hlt, und h\u00e4lt beim letzten an.");
         table.put("A reel you swipe away from picks up where you left it when you swipe back, until you close Instagram.",
                 "Ein Reel, von dem du wegwischst, l\u00e4uft an derselben Stelle weiter, wenn du zur\u00fcckwischst, bis du Instagram schlie\u00dft.");
         table.put("A reel's comments open with its caption at the top, the way a post's comments do.",
@@ -568,11 +570,11 @@ public final class TableDe_1 {
                 "Akzentfarbe");
         table.put("Account %1$s",
                 "Konto %1$s");
-        table.put("Accounts mentioned in this story",
-                "In dieser Story erw\u00e4hnte Konten");
     }
 
     private static void fill4(Map<String, String> table) {
+        table.put("Accounts mentioned in this story",
+                "In dieser Story erw\u00e4hnte Konten");
         table.put("Active %1$s at %2$s",
                 "Aktiv am %1$s um %2$s");
         table.put("Active at %1$s",
@@ -651,6 +653,8 @@ public final class TableDe_1 {
                 "Zeigt Folgt dir oder Folgt dir nicht neben dem Namen im Profil einer Person, hinter den Pronomen, falls angegeben. Es erscheint erst etwas, wenn Instagram es gepr\u00fcft hat.");
         table.put("Adds Interested to the three-dot menu of posts and reels that leave it out, like reels from accounts you follow.",
                 "F\u00fcgt \u201eInteressiert\u201c zum Drei-Punkte-Men\u00fc von Beitr\u00e4gen und Reels hinzu, die es nicht anbieten, etwa bei Reels von Konten, denen du folgst.");
+        table.put("Adds Likes feed to the top of the screen the three lines on your profile open. It opens the posts and reels you liked as one feed, newest first, and older likes load as you scroll.",
+                "F\u00fcgt den \u201eGef\u00e4llt mir\u201c-Feed oben in den Bildschirm ein, den die drei Striche in deinem Profil \u00f6ffnen. Er zeigt die Beitr\u00e4ge und Reels, die dir gefallen haben, als einen Feed, die neuesten zuerst, und \u00e4ltere laden beim Scrollen nach.");
         table.put("Adds Likes to the top of the screen the three lines on your profile open. It opens the posts and reels you liked, the same screen Your activity shows.",
                 "F\u00fcgt \u201eGef\u00e4llt mir\u201c-Angaben oben in den Bildschirm ein, den die drei Striche in deinem Profil \u00f6ffnen. Es \u00f6ffnet die Beitr\u00e4ge und Reels, die dir gefallen haben, denselben Bildschirm wie unter Deine Aktivit\u00e4ten.");
         table.put("Adds Links to the menu a story's three dots open when the story has a link sticker. It lists each link with its tracking tags taken off. Tap one to open it, or press and hold to copy it.",
@@ -689,19 +693,21 @@ public final class TableDe_1 {
                 "F\u00fcgt dem Men\u00fc eines ausgew\u00e4hlten Kommentars \u201eIn einem Chat senden\u201c hinzu. Es \u00f6ffnet das Teilen-Men\u00fc des Beitrags mit dem Text des Kommentars im Nachrichtenfeld. Gesendet wird erst, wenn du auf Senden tippst.");
         table.put("Adds Show the whole reel to the menu a reel's three dots open. A tap fits that reel inside the screen until you swipe to the next one. Fill the screen there crops it again.",
                 "F\u00fcgt \u201eGanzes Reel zeigen\u201c zum Men\u00fc hinzu, das die drei Punkte eines Reels \u00f6ffnen. Ein Tipp zeigt dieses Reel ganz auf dem Bildschirm, bis du zum n\u00e4chsten wischst. \u201eBildschirm f\u00fcllen\u201c an derselben Stelle schneidet es wieder zu.");
+    }
+
+    private static void fill5(Map<String, String> table) {
         table.put("Adds Show the whole story to the menu a story's three dots open while Stories fill the screen is on. A tap fits that story inside the screen until the next one. Fill the screen there fills it again.",
                 "F\u00fcgt \u201eGanze Story zeigen\u201c zum Men\u00fc hinzu, das die drei Punkte einer Story \u00f6ffnen, solange \u201eStorys f\u00fcllen den Bildschirm\u201c an ist. Ein Tipp zeigt diese Story ganz auf dem Bildschirm, bis die n\u00e4chste kommt. \u201eBildschirm f\u00fcllen\u201c an derselben Stelle f\u00fcllt ihn wieder.");
         table.put("Adds Translate to a selected comment's menu while Instagram offers to translate it, as if you'd tapped See translation.",
                 "F\u00fcgt dem Men\u00fc eines ausgew\u00e4hlten Kommentars \u201e\u00dcbersetzen\u201c hinzu, solange Instagram ihn \u00fcbersetzen kann, als h\u00e4ttest du auf \u00dcbersetzung anzeigen getippt.");
-    }
-
-    private static void fill5(Map<String, String> table) {
         table.put("Adds Turn on auto scroll or Turn off auto scroll to the menu a reel's three dots open, so one tap changes it from the next reel on. It works on accounts where Instagram doesn't offer auto scroll too. Restart Instagram to see the change.",
                 "F\u00fcgt Automatisches Scrollen einschalten oder Automatisches Scrollen ausschalten zum Men\u00fc hinzu, das die drei Punkte eines Reels \u00f6ffnen, sodass ein Tipp es ab dem n\u00e4chsten Reel \u00e4ndert. Das funktioniert auch bei Konten, denen Instagram automatisches Scrollen nicht anbietet. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Adds View profile picture to the menu on someone's profile. Opens their picture full screen at the largest size Instagram has, with pinch zoom and a Save button.",
                 "F\u00fcgt dem Men\u00fc auf dem Profil einer Person Profilbild ansehen hinzu. \u00d6ffnet das Bild im Vollbild in der gr\u00f6\u00dften Gr\u00f6\u00dfe, die Instagram hat, mit Zoom per Fingergeste und einem Speichern-Button.");
         table.put("Adds View profile to a selected comment's menu, for the account that wrote it.",
                 "F\u00fcgt dem Men\u00fc eines ausgew\u00e4hlten Kommentars \u201eProfil ansehen\u201c hinzu, f\u00fcr das Konto, das ihn geschrieben hat.");
+        table.put("Adds View transcript to the menu a reel's three dots open when the reel has captions. It lists what the captions say, each line with its time, and Copy all copies them. Turn on Instagram's captions first.",
+                "F\u00fcgt \u201eTranskript ansehen\u201c zum Men\u00fc hinzu, das die drei Punkte eines Reels \u00f6ffnen, wenn das Reel Untertitel hat. Es zeigt, was die Untertitel sagen, jede Zeile mit ihrer Zeit, und \u201eAlles kopieren\u201c kopiert sie. Schalte zuerst die Untertitel in Instagram ein.");
         table.put("Adds a Messages button at the top of Home when Instagram moved Messages to your tab bar. A tap opens your messages like the tab does. Restart Instagram to see the change.",
                 "F\u00fcgt oben auf der Startseite eine Nachrichten-Taste hinzu, wenn Instagram die Nachrichten in deine Tab-Leiste verschoben hat. Ein Tippen \u00f6ffnet deine Nachrichten wie der Tab. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Adds a Record button to the call screen. It saves the call's sound, both sides, as an audio file on your phone. Some places require everyone on the call to agree to being recorded.",
@@ -810,15 +816,15 @@ public final class TableDe_1 {
                 "Gesehen in diesem Chat immer senden");
         table.put("Always show seek bar in clear mode",
                 "Zeitleiste im klaren Modus immer zeigen");
+    }
+
+    private static void fill6(Map<String, String> table) {
         table.put("Ambient light",
                 "Umgebungslicht");
         table.put("Ambient light in stories",
                 "Umgebungslicht in Stories");
         table.put("An HTTP proxy's address and port, with a colon between them, like 192.168.1.10:8080. Proxies that need a password, and SOCKS proxies, don't work here. Instagram needs a restart to use it.",
                 "Adresse und Port eines HTTP-Proxys mit einem Doppelpunkt dazwischen, z. B. 192.168.1.10:8080. Proxys mit Passwort und SOCKS-Proxys funktionieren hier nicht. Instagram muss neu starten, um ihn zu nutzen.");
-    }
-
-    private static void fill6(Map<String, String> table) {
         table.put("An earlier import still needs Restore previous overrides, or Discard saved overrides if Restore can't run. Nothing changed.",
                 "Ein fr\u00fcherer Import braucht noch \u201eVorherige \u00dcberschreibungen wiederherstellen\u201c oder \u201eGespeicherte \u00dcberschreibungen verwerfen\u201c, falls die Wiederherstellung nicht klappt. Es wurde nichts ge\u00e4ndert.");
         table.put("An emoji font file",
@@ -933,15 +939,15 @@ public final class TableDe_1 {
                 "Licht an den R\u00e4ndern brechen");
         table.put("Best",
                 "Beste");
+    }
+
+    private static void fill7(Map<String, String> table) {
         table.put("Best, even above 1080p",
                 "Beste, auch \u00fcber 1080p");
         table.put("Bigger seek bar on reels",
                 "Gr\u00f6\u00dfere Zeitleiste bei Reels");
         table.put("Biggest: %1$s.",
                 "Am gr\u00f6\u00dften: %1$s.");
-    }
-
-    private static void fill7(Map<String, String> table) {
         table.put("Bio",
                 "Steckbrief");
         table.put("Bio copied",
@@ -1056,15 +1062,15 @@ public final class TableDe_1 {
                 "Text oben zentrieren");
         table.put("Center the logo on Home's header",
                 "Logo oben auf der Startseite zentrieren");
+    }
+
+    private static void fill8(Map<String, String> table) {
         table.put("Center the name on profiles",
                 "Namen auf Profilen zentrieren");
         table.put("Center titles on other screens",
                 "Titel auf anderen Seiten zentrieren");
         table.put("Centered above the story",
                 "Mittig \u00fcber der Story");
-    }
-
-    private static void fill8(Map<String, String> table) {
         table.put("Change how Instagram looks, from its colors to its emoji.",
                 "\u00c4ndere, wie Instagram aussieht, von den Farben bis zu den Emojis.");
         table.put("Change the like animation",
@@ -1175,8 +1181,13 @@ public final class TableDe_1 {
                 "Verlauf der angesehenen Inhalte l\u00f6schen");
         table.put("Close",
                 "Schlie\u00dfen");
+        table.put("Close Instants after the last one",
+                "Instants nach dem letzten schlie\u00dfen");
         table.put("Collapsed",
                 "Zugeklappt");
+    }
+
+    private static void fill9(Map<String, String> table) {
         table.put("Color",
                 "Farbe");
         table.put("Color saturation",
@@ -1185,9 +1196,6 @@ public final class TableDe_1 {
                 "Wenn du zu Instagram zur\u00fcckkehrst, bleibt die Startseite bei dem Beitrag, bei dem du warst, egal wie lange du weg warst. Zum Aktualisieren nach unten ziehen l\u00e4dt sie weiterhin neu.");
         table.put("Comment",
                 "Kommentar");
-    }
-
-    private static void fill9(Map<String, String> table) {
         table.put("Comment copied",
                 "Kommentar kopiert");
         table.put("Comment line height on stories",
@@ -1212,6 +1220,8 @@ public final class TableDe_1 {
                 "Kommentare sind im Ghost-Modus aus.");
         table.put("Comments aren't looked at",
                 "Kommentare z\u00e4hlen nicht");
+        table.put("Comments on the post: %1$s.",
+                "Kommentare unter dem Beitrag: %1$s.");
         table.put("Comments open with the keyboard down. A tap in the comment box, or on Reply, still brings it up.",
                 "Kommentare \u00f6ffnen sich ohne Tastatur. Ein Tippen ins Kommentarfeld oder auf Antworten holt sie weiterhin hervor.");
         table.put("Comments per 1,000 views",
@@ -1298,6 +1308,9 @@ public final class TableDe_1 {
                 "Der belegte Speicher lie\u00df sich nicht berechnen.");
         table.put("Couldn't change the lock. Try again.",
                 "Sperre nicht ge\u00e4ndert. Versuch es noch mal.");
+    }
+
+    private static void fill10(Map<String, String> table) {
         table.put("Couldn't change this save.",
                 "Speichern lie\u00df sich nicht \u00e4ndern.");
         table.put("Couldn't clear the download history. Try again.",
@@ -1308,9 +1321,6 @@ public final class TableDe_1 {
                 "Profilverlauf nicht gel\u00f6scht.");
         table.put("Couldn't clear the saved copies. Try again.",
                 "Gespeicherte Kopien nicht gel\u00f6scht. Erneut versuchen.");
-    }
-
-    private static void fill10(Map<String, String> table) {
         table.put("Couldn't clear the sent requests. Try again.",
                 "Anfragen nicht gel\u00f6scht. Erneut versuchen.");
         table.put("Couldn't clear the story viewers. Try again.",
@@ -1367,6 +1377,8 @@ public final class TableDe_1 {
                 "Schriftart nicht geladen. W\u00e4hle sie unter Layout neu.");
         table.put("Couldn't mark as read",
                 "Konnte nicht als gelesen markiert werden");
+        table.put("Couldn't open Likes feed.",
+                "\u201eGef\u00e4llt mir\u201c-Feed lie\u00df sich nicht \u00f6ffnen.");
         table.put("Couldn't open Likes.",
                 "\u201eGef\u00e4llt mir\u201c lie\u00df sich nicht \u00f6ffnen.");
         table.put("Couldn't open another player",
@@ -1419,6 +1431,9 @@ public final class TableDe_1 {
                 "Die PIN konnte nicht gespeichert werden.");
         table.put("Couldn't save the call recording",
                 "Anrufaufnahme konnte nicht gespeichert werden");
+    }
+
+    private static void fill11(Map<String, String> table) {
         table.put("Couldn't save the chat.",
                 "Chat nicht gespeichert.");
         table.put("Couldn't save the choice",
@@ -1431,9 +1446,6 @@ public final class TableDe_1 {
                 "Das Bild konnte nicht gespeichert werden.");
         table.put("Couldn't save the quality. Set it in HushGram settings.",
                 "Qualit\u00e4t nicht gespeichert. Stell sie in HushGram ein.");
-    }
-
-    private static void fill11(Map<String, String> table) {
         table.put("Couldn't save the settings. The previous values were restored.",
                 "Die Einstellungen konnten nicht gespeichert werden. Die vorherigen Werte wurden wiederhergestellt.");
         table.put("Couldn't save the usernames.",
@@ -1542,6 +1554,9 @@ public final class TableDe_1 {
                 "Abdunkeln nach");
         table.put("Dim stories too",
                 "Auch Storys abdunkeln");
+    }
+
+    private static void fill12(Map<String, String> table) {
         table.put("Dim the like animation too",
                 "Auch die Like-Animation abdunkeln");
         table.put("Dim when idle",
@@ -1554,9 +1569,6 @@ public final class TableDe_1 {
                 "Discard saved overrides");
         table.put("Discord",
                 "Discord");
-    }
-
-    private static void fill12(Map<String, String> table) {
         table.put("Divider color",
                 "Farbe der Trennlinien");
         table.put("Docked tab bar",
@@ -1665,6 +1677,9 @@ public final class TableDe_1 {
                 "Ziehen zum Verschieben, zwei Finger zum Zoomen.");
         table.put("Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.",
                 "Zeichnet Instagrams Tab-Leiste als schwebende, abgerundete Glaspille mit einer Hervorhebung des aktuellen Tabs. Starte Instagram nach der \u00c4nderung neu.");
+    }
+
+    private static void fill13(Map<String, String> table) {
         table.put("Draws a clear line around a chat's message bar, so it stands out over a busy chat theme or a bright photo.",
                 "Zeichnet eine klare Linie um die Nachrichtenleiste eines Chats, damit sie sich von einem unruhigen Chat-Design oder einem hellen Foto abhebt.");
         table.put("Draws the Reels icon on the tab bar a bit bigger, so it looks as big as the icons beside it. Tab icon size still sizes every icon on top of that.",
@@ -1677,9 +1692,6 @@ public final class TableDe_1 {
                 "Zeigt die Highlights auf Profilen ohne Ring, sodass eine neue Story darin ihn nicht einf\u00e4rbt. Die Titelbilder bleiben.");
         table.put("Draws the mention pill's text in red instead of white, so it stands out on bright stories.",
                 "Zeigt den Text der Erw\u00e4hnungs-Kapsel in Rot statt Wei\u00df, damit er auf hellen Stories auff\u00e4llt.");
-    }
-
-    private static void fill13(Map<String, String> table) {
         table.put("Draws the rings in the stories row at the top of Home at the size below, and the rings of stories you haven't watched in the color below. Story rings take the thickness below. Restart Instagram to see a change.",
                 "Zeichnet die Ringe in der Story-Leiste oben auf der Startseite in der unten gew\u00e4hlten Gr\u00f6\u00dfe und die Ringe von Stories, die du noch nicht angesehen hast, in der unten gew\u00e4hlten Farbe. Story-Ringe bekommen die unten gew\u00e4hlte St\u00e4rke. Starte Instagram neu, um eine \u00c4nderung zu sehen.");
         table.put("Drop quality to keep playing",
@@ -1788,6 +1800,9 @@ public final class TableDe_1 {
                 "\u00dcberall");
         table.put("Everywhere but Explore",
                 "\u00dcberall au\u00dfer in Entdecken");
+    }
+
+    private static void fill14(Map<String, String> table) {
         table.put("Everywhere but Reels",
                 "\u00dcberall au\u00dfer in Reels");
         table.put("Everywhere but Reels and Explore",
@@ -1800,9 +1815,6 @@ public final class TableDe_1 {
                 "Beschreibungen bei Reels ausklappen");
         table.put("Expandable categories",
                 "Aufklappbare Kategorien");
-    }
-
-    private static void fill14(Map<String, String> table) {
         table.put("Expanded",
                 "Aufgeklappt");
         table.put("Experimental. Adds the Primary and General tabs that professional accounts get to your messages. Instagram may put every chat in Primary at first. Starts off. Restart Instagram to see the change.",
@@ -1911,6 +1923,9 @@ public final class TableDe_1 {
                 "Suchergebnisse nach Datum filtern");
         table.put("Filter the Stories tray by verified accounts",
                 "Stories-Leiste nach verifizierten Konten filtern");
+    }
+
+    private static void fill15(Map<String, String> table) {
         table.put("Filters in the accent color",
                 "Filter in der Akzentfarbe");
         table.put("Find a post, reel, story or profile you saw before.",
@@ -1923,9 +1938,6 @@ public final class TableDe_1 {
                 "Nur Fingerabdruck oder Gesicht");
         table.put("Fingers",
                 "Finger");
-    }
-
-    private static void fill15(Map<String, String> table) {
         table.put("Floating buttons on a long press",
                 "Schwebende Tasten bei langem Dr\u00fccken");
         table.put("Folder name",
@@ -2034,6 +2046,9 @@ public final class TableDe_1 {
                 "Vollbild-Reels");
         table.put("Full screen Reels and Home hide only the navigation bar at the bottom. The status bar stays.",
                 "Vollbild-Reels und Vollbild-Startseite blenden nur die Navigationsleiste unten aus. Die Statusleiste bleibt.");
+    }
+
+    private static void fill16(Map<String, String> table) {
         table.put("Full screen Reels and Home hide only the status bar at the top. The navigation bar stays.",
                 "Vollbild-Reels und Vollbild-Startseite blenden nur die Statusleiste oben aus. Die Navigationsleiste bleibt.");
         table.put("Full screen Reels and Home hide the status bar and the navigation bar.",
@@ -2046,9 +2061,6 @@ public final class TableDe_1 {
                 "Vollbild-Profil");
         table.put("Full screen stories",
                 "Vollbild-Stories");
-    }
-
-    private static void fill16(Map<String, String> table) {
         table.put("Full size covers",
                 "Cover in voller Gr\u00f6\u00dfe");
         table.put("Full tick",
@@ -2099,6 +2111,8 @@ public final class TableDe_1 {
                 "Ghost-Modus teils ge\u00e4ndert. Schalter unten pr\u00fcfen.");
         table.put("Ghost mode's time is up, so it's off.",
                 "Die Zeit des Ghost-Modus ist um, er ist aus.");
+        table.put("Giveaway odds",
+                "Gewinnspielchancen");
         table.put("Gives Search and your messages a plain search bar and removes Meta AI's buttons, follow-up bar and inbox row. Restart Instagram to see the change.",
                 "Gibt der Suche und deinen Nachrichten eine schlichte Suchleiste und entfernt die Buttons, die Folgefrage-Leiste und die Posteingangszeile von Meta AI. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Gives a chat's top bar and message bar frosted glass and puts the back, call and video buttons on round glass circles. It shows the next time you open a chat. Needs Android 12 or newer for the blur.",
@@ -2155,6 +2169,9 @@ public final class TableDe_1 {
                 "Angesehene Stories ausgrauen");
         table.put("Gray text in the accent color",
                 "Grauer Text in der Akzentfarbe");
+    }
+
+    private static void fill17(Map<String, String> table) {
         table.put("Gray text, like times and labels, takes a softer shade of the same color. Restart Instagram to see the change.",
                 "Grauer Text wie Zeiten und Beschriftungen nimmt einen sanfteren Ton derselben Farbe an. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Green",
@@ -2169,9 +2186,6 @@ public final class TableDe_1 {
                 "Gruppieren oder verstecken");
         table.put("Group or mute Instagram's notifications so they don't pile up.",
                 "Gruppiere Instagrams Benachrichtigungen oder schalte sie stumm, damit sie sich nicht stapeln.");
-    }
-
-    private static void fill17(Map<String, String> table) {
         table.put("Group or mute Instagram's notifications, and take suggestions off the Notifications page.",
                 "Gruppiere Instagrams Benachrichtigungen oder schalte sie stumm und nimm Vorschl\u00e4ge von der Benachrichtigungsseite.");
         table.put("Grow the heart",
@@ -2262,6 +2276,8 @@ public final class TableDe_1 {
                 "Instagrams Countdown ausblenden");
         table.put("Hide Instants",
                 "Instants ausblenden");
+        table.put("Hide Instants when there are none",
+                "Instants ausblenden, wenn keine da sind");
         table.put("Hide Liked by",
                 "\u201eGef\u00e4llt\u201c-Zeile ausblenden");
         table.put("Hide Made with Edits",
@@ -2276,6 +2292,9 @@ public final class TableDe_1 {
                 "Meta AI im Teilen-Men\u00fc ausblenden");
         table.put("Hide Meta AI posts",
                 "Meta-AI-Beitr\u00e4ge ausblenden");
+    }
+
+    private static void fill18(Map<String, String> table) {
         table.put("Hide Meta AI restyle credits",
                 "Meta-AI-Umgestaltungshinweise ausblenden");
         table.put("Hide Not interested and Interested",
@@ -2292,9 +2311,6 @@ public final class TableDe_1 {
                 "Antworten bei Kommentaren ausblenden");
         table.put("Hide Saved in the plus menu",
                 "Gespeichert im Plus-Men\u00fc ausblenden");
-    }
-
-    private static void fill18(Map<String, String> table) {
         table.put("Hide Saved on the Search tab",
                 "Gespeichert im Suche-Tab ausblenden");
         table.put("Hide See translation on stories",
@@ -2399,6 +2415,9 @@ public final class TableDe_1 {
                 "Beitr\u00e4ge dieses Kontos ausblenden");
         table.put("Hide posts when you block someone",
                 "Beitr\u00e4ge beim Blockieren ausblenden");
+    }
+
+    private static void fill19(Map<String, String> table) {
         table.put("Hide posts you've liked",
                 "Beitr\u00e4ge ausblenden, die dir gefallen");
         table.put("Hide promotion buttons on reels",
@@ -2415,9 +2434,6 @@ public final class TableDe_1 {
                 "Bereits gesehene Reels ausblenden");
         table.put("Hide repost counts on reels",
                 "Repost-Zahlen bei Reels ausblenden");
-    }
-
-    private static void fill19(Map<String, String> table) {
         table.put("Hide rings outside the stories row",
                 "Ringe au\u00dferhalb der Story-Leiste ausblenden");
         table.put("Hide save counts on reels",
@@ -2522,6 +2538,9 @@ public final class TableDe_1 {
                 "Button \u201eNeue Sammlung\u201c ausblenden");
         table.put("Hide the New message button",
                 "Button \u201eNeue Nachricht\u201c ausblenden");
+    }
+
+    private static void fill20(Map<String, String> table) {
         table.put("Hide the Profile tab",
                 "Den Profil-Tab ausblenden");
         table.put("Hide the Reels tab",
@@ -2538,9 +2557,6 @@ public final class TableDe_1 {
                 "Den Suche-Tab ausblenden");
         table.put("Hide the Share button",
                 "Teilen-Button ausblenden");
-    }
-
-    private static void fill20(Map<String, String> table) {
         table.put("Hide the Share button on stories",
                 "Teilen-Button in Stories ausblenden");
         table.put("Hide the Stories tray",
@@ -2615,6 +2631,8 @@ public final class TableDe_1 {
                 "Tab-Leiste beim Scrollen ausblenden");
         table.put("Hide the tab bar on Reels",
                 "Tab-Leiste bei Reels ausblenden");
+        table.put("Hide the tab bar with one tab left",
+                "Tab-Leiste bei nur einem Tab ausblenden");
         table.put("Hide the tag icon on posts",
                 "Markierungssymbol bei Beitr\u00e4gen ausblenden");
         table.put("Hide the top bar on other reels",
@@ -2643,6 +2661,9 @@ public final class TableDe_1 {
                 "Blendet gesponserte Beitr\u00e4ge, Reels, Stories und die Anzeige in den Kommentaren aus. Dort, wo eine Anzeige gewesen w\u00e4re, bleibt keine L\u00fccke.");
         table.put("Hides stories from accounts you don't follow, and accounts Instagram suggests, in the row at the top of Home. Stories from accounts you follow stay.",
                 "Blendet Stories von Konten, denen du nicht folgst, und von Instagram vorgeschlagene Konten in der Leiste oben auf der Startseite aus. Stories von Konten, denen du folgst, bleiben.");
+    }
+
+    private static void fill21(Map<String, String> table) {
         table.put("Hides the Add a comment bar under a reel you open from a profile's reposts. The comment button still opens the comments.",
                 "Blendet die Leiste Kommentar hinzuf\u00fcgen unter einem Reel aus, das du aus den erneut geteilten Beitr\u00e4gen eines Profils \u00f6ffnest. Der Kommentar-Button \u00f6ffnet die Kommentare weiterhin.");
         table.put("Hides the Add a comment bar under every reel, including the ones in the Reels tab. The comment button still opens the comments.",
@@ -2661,9 +2682,6 @@ public final class TableDe_1 {
                 "Blendet die Karte nach den Beitr\u00e4gen von Konten, denen du folgst, aus, die sagt, dass du die neuesten gesehen hast, samt ihrem Link zu \u00e4lteren Beitr\u00e4gen. Wenn die Startseite gar keine neuen Beitr\u00e4ge hat, verschwindet nur dieser Satz und der Link bleibt. Ziehe die Startseite nach dem \u00c4ndern nach unten, um sie zu aktualisieren.");
         table.put("Hides the cards between posts that ask you to rate what you saw.",
                 "Blendet die Karten zwischen Beitr\u00e4gen aus, die dich bitten zu bewerten, was du gesehen hast.");
-    }
-
-    private static void fill21(Map<String, String> table) {
         table.put("Hides the grid of posts and reels under the Search tab's bar. Search, recent searches and results stay.",
                 "Blendet das Raster mit Beitr\u00e4gen und Reels unter der Leiste des Suchtabs aus. Suche, letzte Suchen und Ergebnisse bleiben.");
         table.put("Hides the posts, accounts and communities from Threads that Instagram mixes into your feed.",
@@ -2766,6 +2784,9 @@ public final class TableDe_1 {
                 "Wie die Kopfzeile einer Story zeigt, wann sie gepostet wurde.");
         table.put("How big Instagram's text is, next to the size your phone's font setting gives it. Restart Instagram to see a change.",
                 "Wie gro\u00df der Text in Instagram ist, verglichen mit der Gr\u00f6\u00dfe aus der Schrifteinstellung deines Handys. Starte Instagram neu, um die \u00c4nderung zu sehen.");
+    }
+
+    private static void fill22(Map<String, String> table) {
         table.put("How big the rings are in the stories row at the top of Home.",
                 "Wie gro\u00df die Ringe in der Story-Reihe oben auf der Startseite sind.");
         table.put("How big the tab bar's icons are, next to Instagram's size.",
@@ -2784,9 +2805,6 @@ public final class TableDe_1 {
                 "Wie weit die Tastenreihe neben dem Namen nach unten r\u00fcckt. Sie geht nie \u00fcber die Zeilen unter dem Namen hinaus.");
         table.put("How far the glow reaches out from a post's photo or video.",
                 "Wie weit das Leuchten vom Foto oder Video eines Beitrags nach au\u00dfen reicht.");
-    }
-
-    private static void fill22(Map<String, String> table) {
         table.put("How long Burn-in guard waits without a touch before it dims a reel's buttons.",
                 "Wie lange der Einbrennschutz ohne Ber\u00fchrung wartet, bevor er die Buttons eines Reels dimmt.");
         table.put("How long Instagram has to stay in the background before swiping in Reels works again.",
@@ -2889,6 +2907,9 @@ public final class TableDe_1 {
                 "HushGram-Einstellungen sind gesperrt");
         table.put("HushGram settings couldn't open",
                 "HushGram-Einstellungen lie\u00dfen sich nicht \u00f6ffnen");
+    }
+
+    private static void fill23(Map<String, String> table) {
         table.put("HushGram settings exported.",
                 "HushGram-Einstellungen exportiert.");
         table.put("HushGram turns back on when Instagram restarts.",
@@ -2907,9 +2928,6 @@ public final class TableDe_1 {
                 "HushGrams eigene Dateien belegen %1$s.");
         table.put("HushGram's own pop-up menus open on a rounded glass pane with what's behind them blurred. Needs Android 12 or newer for the blur.",
                 "HushGrams eigene Popup-Men\u00fcs \u00f6ffnen sich auf einer abgerundeten Glasfl\u00e4che, und was dahinter liegt, wird unscharf. Der Weichzeichner braucht Android 12 oder neuer.");
-    }
-
-    private static void fill23(Map<String, String> table) {
         table.put("HushGram's own short messages, like Saved, show just above the tab bar and look like it. They're glass with Glass tab bar on and take the bar's colors with it off. Screens with no tab bar and Instagram's own messages keep the usual spot.",
                 "HushGrams eigene kurze Meldungen wie \u201eGespeichert\u201c erscheinen direkt \u00fcber der Tab-Leiste und sehen aus wie sie. Mit \u201eGlas-Tab-Leiste\u201c an sind sie aus Glas, sonst in den Farben der Leiste. Bildschirme ohne Tab-Leiste und Instagrams eigene Meldungen bleiben an der gewohnten Stelle.");
         table.put("Icons in the accent color",
@@ -3012,6 +3030,9 @@ public final class TableDe_1 {
                 "Instagram w\u00e4hlt die Tab-Leiste f\u00fcr dein Konto und kann von selbst zwischen den beiden wechseln.");
         table.put("Instagram sees a Google Pixel 11 Pro XL with HDR developer options enabled. Restart Instagram to see a change.",
                 "Instagram erkennt ein Google Pixel 11 Pro XL mit aktivierten HDR-Entwickleroptionen. Starte Instagram neu, um eine \u00c4nderung zu sehen.");
+    }
+
+    private static void fill24(Map<String, String> table) {
         table.put("Instagram sees a Samsung Galaxy S26 Ultra with HDR developer options enabled. Restart Instagram to see a change.",
                 "Instagram erkennt ein Samsung Galaxy S26 Ultra mit aktivierten HDR-Entwickleroptionen. Starte Instagram neu, um eine \u00c4nderung zu sehen.");
         table.put("Instagram sets an alarm that wakes your phone five minutes later to send its usage events. This skips that wake-up only. Instagram still sends the same events the next time you use the app.",
@@ -3030,9 +3051,6 @@ public final class TableDe_1 {
                 "Solange ein anderer Weg HushGram \u00f6ffnet, fehlt die HushGram-Zeile auf Instagrams Seite Einstellungen und Aktivit\u00e4t. Sind alle anderen Wege aus, ist die Zeile wieder da.");
         table.put("Instagram's choice",
                 "Auswahl von Instagram");
-    }
-
-    private static void fill24(Map<String, String> table) {
         table.put("Instagram's colors",
                 "Farben von Instagram");
         table.put("Instagram's dark mode uses pure black instead of its near-black gray, and so do the menus that slide up from the bottom. Buttons keep their own grays.",
@@ -3135,6 +3153,9 @@ public final class TableDe_1 {
                 "HDR bei Reels unter Glas behalten");
         table.put("Keep HDR on video uploads",
                 "HDR beim Hochladen von Videos behalten");
+    }
+
+    private static void fill25(Map<String, String> table) {
         table.put("Keep Home's top bar",
                 "Obere Leiste der Startseite fixieren");
         table.put("Keep Instagram's saved photos and videos from filling your phone.",
@@ -3153,9 +3174,6 @@ public final class TableDe_1 {
                 "Automatisches Scrollen anlassen");
         table.put("Keep chats unread here",
                 "Chats hier ungelesen lassen");
-    }
-
-    private static void fill25(Map<String, String> table) {
         table.put("Keep clear mode on",
                 "Klaren Modus anlassen");
         table.put("Keep hidden accounts in Favorites",
@@ -3258,6 +3276,9 @@ public final class TableDe_1 {
                 "H\u00e4lt die Meldung, die Instagram zeigt, wenn du die Geschwindigkeit eines Reels sperrst und wenn die Sperre endet, vom Bildschirm fern. Die Sperre funktioniert weiter.");
         table.put("Keeps the newer bar, with Messages on it, and you can swipe sideways between every tab, even if Instagram moves your account back to the older one. Restart Instagram to see the change.",
                 "Beh\u00e4lt die neuere Leiste mit Nachrichten darauf, und du kannst seitlich zwischen allen Tabs wischen, auch wenn Instagram dein Konto zur\u00fcck auf die \u00e4ltere setzt. Starte Instagram neu, um die \u00c4nderung zu sehen.");
+    }
+
+    private static void fill26(Map<String, String> table) {
         table.put("Keeps the older bar, with Create on it and Messages at the top of Home. Swiping only moves between Home and the screens beside it. Restart Instagram to see the change.",
                 "Beh\u00e4lt die \u00e4ltere Leiste mit Erstellen darauf und Nachrichten oben auf der Startseite. Wischen wechselt nur zwischen der Startseite und den Bildschirmen daneben. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Keeps the seek bar on a reel in clear mode, and you can still drag it, while the other buttons stay hidden. Short reels get a bar too, in clear mode or not.",
@@ -3276,9 +3297,6 @@ public final class TableDe_1 {
                 "Sprachen behalten");
         table.put("Languages to leave alone",
                 "Sprachen nicht \u00fcbersetzen");
-    }
-
-    private static void fill26(Map<String, String> table) {
         table.put("Large",
                 "Gro\u00df");
         table.put("Last 30 days",
@@ -3381,6 +3399,9 @@ public final class TableDe_1 {
                 "Damit wischst du am unteren Rand der Stories einer Person entlang, um zwischen ihnen zu wechseln, so wie es bei Highlights schon geht. Es erscheint ab der n\u00e4chsten Story, die du \u00f6ffnest.");
         table.put("Lets you tap a profile photo to see it bigger, with a setting in Account Privacy.",
                 "Lets you tap a profile photo to see it bigger, with a setting in Account Privacy.");
+    }
+
+    private static void fill27(Map<String, String> table) {
         table.put("Licenses",
                 "Lizenzen");
         table.put("Light",
@@ -3399,9 +3420,6 @@ public final class TableDe_1 {
                 "Diesen Kommentar liken oder nicht mehr liken?");
         table.put("Like or unlike this post?",
                 "Diesen Beitrag liken oder nicht mehr liken?");
-    }
-
-    private static void fill27(Map<String, String> table) {
         table.put("Likes",
                 "\u201eGef\u00e4llt mir\u201c-Angaben");
         table.put("Likes and plays, Share and the More menu open part way up on a reel, like its comments, with the reel above them. With Likes and plays or Share open, the reel keeps playing.",
@@ -3410,6 +3428,10 @@ public final class TableDe_1 {
                 "Likes sind im Ghost-Modus aus.");
         table.put("Likes aren't looked at",
                 "Likes z\u00e4hlen nicht");
+        table.put("Likes feed",
+                "\u201eGef\u00e4llt mir\u201c-Feed");
+        table.put("Likes feed in the profile menu",
+                "\u201eGef\u00e4llt mir\u201c-Feed im Profilmen\u00fc");
         table.put("Likes in the profile menu",
                 "\u201eGef\u00e4llt mir\u201c-Angaben im Profilmen\u00fc");
         table.put("Likes per 1,000 views",
@@ -3500,6 +3522,9 @@ public final class TableDe_1 {
                 "Dr\u00fccke lange auf %1$s, um statt der \u00fcblichen Tab-Aktion \u201eFavoriten\u201c zu \u00f6ffnen. Normales Tippen und andere Tabs bleiben wie sie sind. \u00d6ffnet derselbe Tab HushGram, w\u00e4hlt er die Wiedergabequalit\u00e4t, schaltet er den Ghost-Modus ein oder aus oder \u00f6ffnet er Gespeicherte Profile, hat das Vorrang.");
         table.put("Long press %1$s to open HushGram instead of that tab's usual action. Normal taps and other tabs stay the same. Only tabs your account shows can be used.",
                 "Dr\u00fccke lange auf %1$s, um HushGram statt der \u00fcblichen Tab-Aktion zu \u00f6ffnen. Normales Tippen und andere Tabs bleiben gleich. Nur Tabs, die dein Konto anzeigt, k\u00f6nnen verwendet werden.");
+    }
+
+    private static void fill28(Map<String, String> table) {
         table.put("Long press %1$s to open Your saved profiles instead of that tab's usual action. Normal taps and other tabs stay the same. Needs Saved profiles on. If the same tab opens HushGram, picks the playback quality or turns Ghost mode on or off, that comes first.",
                 "Dr\u00fccke lange auf %1$s, um statt der \u00fcblichen Tab-Aktion Deine gespeicherten Profile zu \u00f6ffnen. Normales Tippen und andere Tabs bleiben wie sie sind. Gespeicherte Profile muss an sein. \u00d6ffnet derselbe Tab HushGram, w\u00e4hlt er die Wiedergabequalit\u00e4t oder schaltet er den Ghost-Modus ein oder aus, hat das Vorrang.");
         table.put("Long press %1$s to open your Saved posts and reels instead of that tab's usual action. Normal taps and other tabs stay the same. If the same tab opens HushGram, picks the playback quality, turns Ghost mode on or off, or opens Saved profiles or Favorites, that comes first.",
@@ -3522,9 +3547,6 @@ public final class TableDe_1 {
                 "Foto lange dr\u00fccken zum Zoomen");
         table.put("Long press a post for full screen",
                 "Beitrag gedr\u00fcckt halten f\u00fcr Vollbild");
-    }
-
-    private static void fill28(Map<String, String> table) {
         table.put("Long press a profile picture to view it",
                 "Profilbild durch langes Dr\u00fccken ansehen");
         table.put("Long press the picture at the top of a profile to open the whole square picture at full size, with Save under it, instead of Instagram's own preview. A tap works as before.",
@@ -3623,6 +3645,9 @@ public final class TableDe_1 {
                 "Material You braucht Android 12 oder neuer, deshalb bleibt das Blau von Instagram.");
         table.put("Material look",
                 "Material-Look");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("Maximum comments",
                 "H\u00f6chst-Kommentare");
         table.put("Maximum likes",
@@ -3645,9 +3670,6 @@ public final class TableDe_1 {
                 "Der Medienlink ist die Datei mit %1$d \u00d7 %2$d");
         table.put("Media quality, auto-play and controls.",
                 "Medienqualit\u00e4t, automatische Wiedergabe und Optionen.");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("Medium",
                 "Mittel");
         table.put("Mentioned in this story",
@@ -3746,6 +3768,9 @@ public final class TableDe_1 {
                 "Verschiebt die Buttons f\u00fcr Galerie und Mikrofon aus der Nachrichtenleiste ins Plus-Men\u00fc. Sie funktionieren wie bisher. Schaltest du es aus, sind sie beim n\u00e4chsten \u00d6ffnen eines Chats wieder da.");
         table.put("Moves the search bar on Search down to the middle of the bar it sits in, so it has room under the status bar and barely moves when you tap it.",
                 "R\u00fcckt die Suchleiste in der Suche in die Mitte der Leiste, in der sie sitzt. So hat sie Platz unter der Statusleiste und bewegt sich kaum, wenn du darauf tippst.");
+    }
+
+    private static void fill30(Map<String, String> table) {
         table.put("Mute",
                 "Stummschalten");
         table.put("Mute button in clear mode",
@@ -3768,9 +3793,6 @@ public final class TableDe_1 {
                 "Schmal");
         table.put("Never",
                 "Nie");
-    }
-
-    private static void fill30(Map<String, String> table) {
         table.put("Never save AV1 video",
                 "AV1-Videos nie speichern");
         table.put("Never save HDR video",
@@ -3841,6 +3863,8 @@ public final class TableDe_1 {
                 "Kein Chat hat ein Hintergrundbild.");
         table.put("No color emoji in that file. Nothing changed.",
                 "Keine Farb-Emojis in der Datei. Nichts ge\u00e4ndert.");
+        table.put("No comments loaded yet.",
+                "Noch keine Kommentare geladen.");
         table.put("No daily limit",
                 "Kein Tageslimit");
         table.put("No direct link for this one",
@@ -3867,6 +3891,9 @@ public final class TableDe_1 {
                 "Kein Men\u00fc bei langem Dr\u00fccken");
         table.put("No message when a save starts or when it's saved. One that fails, comes out in lower quality or was saved before still says so, and its notification still shows while it runs.",
                 "Keine Meldung, wenn ein Speichern beginnt oder fertig ist. Schl\u00e4gt es fehl, kommt es in geringerer Qualit\u00e4t oder war es schon gespeichert, wird das weiter gemeldet, und seine Benachrichtigung bleibt sichtbar, solange es l\u00e4uft.");
+    }
+
+    private static void fill31(Map<String, String> table) {
         table.put("No messages found to save.",
                 "Keine Nachrichten zum Speichern.");
         table.put("No more matches",
@@ -3891,9 +3918,6 @@ public final class TableDe_1 {
                 "Keine Reels in diesem Profil");
         table.put("No requests waiting. With Sent follow requests on, a request you send, or one whose follow button you see, shows up here.",
                 "Keine offenen Anfragen. Ist \u201eGesendete Follower-Anfragen\u201c an, erscheint hier jede Anfrage, die du sendest oder deren Folgen-Button du siehst.");
-    }
-
-    private static void fill31(Map<String, String> table) {
         table.put("No room for more favorite GIFs",
                 "Kein Platz f\u00fcr weitere Favoriten-GIFs");
         table.put("No saved overrides to discard.",
@@ -3990,6 +4014,9 @@ public final class TableDe_1 {
                 "Noch nichts gespeichert. Ist \u201eKommentare speichern\u201c an, halte einen Kommentar gedr\u00fcckt und tippe auf \u201eKommentar speichern\u201c.");
         table.put("Nothing saved yet. With Saved profiles on, tap Save profile in the menu on someone's profile and it shows up here.",
                 "Noch nichts gespeichert. Ist \u201eGespeicherte Profile\u201c an, tippe im Men\u00fc auf einem Profil auf \u201eProfil speichern\u201c, dann erscheint es hier.");
+    }
+
+    private static void fill32(Map<String, String> table) {
         table.put("Nothing to compare yet. With Recent unfollowers on, open your own Followers list and scroll to the end. The next time you do, anyone missing shows here.",
                 "Noch nichts zum Vergleichen. \u00d6ffne mit \u201eK\u00fcrzlich entfolgt\u201c deine eigene Follower-Liste und scrolle bis zum Ende. Beim n\u00e4chsten Mal steht hier, wer fehlt.");
         table.put("Nothing to do for this profile",
@@ -4014,9 +4041,6 @@ public final class TableDe_1 {
                 "Aus. Kann die Schaltfl\u00e4chen eines Reels blasser machen, solange niemand den Bildschirm ber\u00fchrt, damit sie sich nicht in einen OLED-Bildschirm einbrennen.");
         table.put("Old bio, %s",
                 "Alter Steckbrief, %s");
-    }
-
-    private static void fill32(Map<String, String> table) {
         table.put("Old profile picture, %s",
                 "Altes Profilbild, %s");
         table.put("Oldest first",
@@ -4113,6 +4137,9 @@ public final class TableDe_1 {
                 "\u00d6ffnen");
         table.put("Open Accounts first in search results",
                 "Konten zuerst in Suchergebnissen \u00f6ffnen");
+    }
+
+    private static void fill33(Map<String, String> table) {
         table.put("Open Favorites with a tab long press",
                 "\u201eFavoriten\u201c durch langes Dr\u00fccken auf einen Tab \u00f6ffnen");
         table.put("Open Instagram's help page",
@@ -4137,9 +4164,6 @@ public final class TableDe_1 {
                 "\u00d6ffne einen Chat in Instagram und komm dann hierher zur\u00fcck, um ihn anzupinnen.");
         table.put("Open a chat, tap the clock button next to the call buttons at the top, or long press the chat's name, and pick Export chat. The whole chat is saved as a text file in Downloads, HushGram folder, one line per message. Select messages in the same menu lets you tick messages to copy, share or save.",
                 "\u00d6ffne einen Chat, tippe oben auf die Uhr-Taste neben den Anruf-Tasten oder halte den Namen des Chats gedr\u00fcckt und w\u00e4hle Chat exportieren. Der ganze Chat wird als Textdatei im Ordner HushGram unter Downloads gespeichert, eine Zeile pro Nachricht. Mit Nachrichten ausw\u00e4hlen im selben Men\u00fc hakst du Nachrichten zum Kopieren, Teilen oder Speichern ab.");
-    }
-
-    private static void fill33(Map<String, String> table) {
         table.put("Open a chat, tap the clock button next to the call buttons at the top, or long press the chat's name, and pick Jump to the first message or Jump to a date. The chat loads its older messages on its own, with a count and a Cancel button.",
                 "\u00d6ffne einen Chat, tippe oben auf die Uhr-Taste neben den Anruf-Tasten oder halte den Namen des Chats gedr\u00fcckt und w\u00e4hle Zur ersten Nachricht springen oder Zu einem Datum springen. Der Chat l\u00e4dt seine \u00e4lteren Nachrichten von selbst, mit Z\u00e4hler und Abbrechen-Taste.");
         table.put("Open a creator's profile from a reel, then their Reels tab, and it scrolls to that reel and labels it You just watched for a few seconds. A photo reel is found in their posts. Stop looking ends the search where it is.",
@@ -4236,6 +4260,9 @@ public final class TableDe_1 {
                 "Patch-Zustand");
         table.put("Pause",
                 "Pausieren");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("Pause HushGram",
                 "HushGram pausieren");
         table.put("Pause HushGram, lock these settings, or make a report when something breaks.",
@@ -4260,9 +4287,6 @@ public final class TableDe_1 {
                 "Deine Chatpartner sehen beim Schreiben keine Tipp-Punkte, und du siehst ihre weiterhin.");
         table.put("Phone layout on big screens",
                 "Handy-Layout auf gro\u00dfen Bildschirmen");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("Phone lock",
                 "Handy-Sperre");
         table.put("Phone width in landscape",
@@ -4359,6 +4383,9 @@ public final class TableDe_1 {
                 "Position der Pille");
         table.put("Pinch a reel with two fingers to turn clear mode on, and pinch again to leave it. While Pinch to zoom is on, two fingers zoom instead.",
                 "Zieh ein Reel mit zwei Fingern zusammen, um den klaren Modus einzuschalten, und noch einmal, um ihn zu verlassen. Solange Mit zwei Fingern zoomen an ist, zoomen zwei Finger stattdessen.");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("Pinch for clear mode",
                 "Klarer Modus mit zwei Fingern");
         table.put("Pinch to zoom",
@@ -4383,9 +4410,6 @@ public final class TableDe_1 {
                 "Nur das ge\u00f6ffnete Reel abspielen");
         table.put("Playback",
                 "Wiedergabe");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("Playback and controls in the Reels tab.",
                 "Wiedergabe und Optionen im Reels-Tab.");
         table.put("Playback didn't change",
@@ -4482,6 +4506,9 @@ public final class TableDe_1 {
                 "Datenschutz");
         table.put("Privacy and controls for your chats.",
                 "Datenschutz und Optionen f\u00fcr deine Chats.");
+    }
+
+    private static void fill36(Map<String, String> table) {
         table.put("Private accounts",
                 "Private Konten");
         table.put("Profile",
@@ -4506,9 +4533,6 @@ public final class TableDe_1 {
                 "Rein schwarzer Dunkelmodus");
         table.put("Pure black dark mode isn't in this build",
                 "Rein schwarzer Dunkelmodus ist nicht in diesem Build");
-    }
-
-    private static void fill36(Map<String, String> table) {
         table.put("Purple",
                 "Lila");
         table.put("Push notifications and Instagram's other requests for Google Play services go to microG-RE, which is installed and turned on.",
@@ -4605,6 +4629,9 @@ public final class TableDe_1 {
                 "Setzt ein (i) neben die drei Punkte in einem Profil, das Instagrams \u201e\u00dcber dieses Konto\u201c f\u00fcr dieses Konto \u00f6ffnet. Instagram hat sein eigenes entfernt.");
         table.put("Puts an Interested icon above Not interested beside a reel, so one tap does what Interested in its menu does.",
                 "Setzt ein \u201eInteressiert\u201c-Symbol \u00fcber \u201eKein Interesse\u201c neben ein Reel, damit ein Tippen dasselbe macht wie \u201eInteressiert\u201c in seinem Men\u00fc.");
+    }
+
+    private static void fill37(Map<String, String> table) {
         table.put("Puts back the overrides saved before your last import for this account and Instagram version.",
                 "Stellt die vor deinem letzten Import gespeicherten Overrides f\u00fcr dieses Konto und diese Instagram-Version wieder her.");
         table.put("Puts each button at the top of Home on a round glass disc, HushGram's own buttons included.",
@@ -4629,9 +4656,6 @@ public final class TableDe_1 {
                 "Zeigt die Zeit in der Ecke unter dem Markierungen-Button statt in der Mitte der Zeitleiste.");
         table.put("Puts the time in the top corner of the video instead of over the bar, just below anything Instagram shows there, like its countdown.",
                 "Zeigt die Zeit in der oberen Ecke des Videos statt \u00fcber der Zeitleiste, direkt unter allem, was Instagram dort zeigt, etwa dem Countdown.");
-    }
-
-    private static void fill37(Map<String, String> table) {
         table.put("Puts the title in the middle of the bar at the top of other screens, like notifications, as far as the buttons beside it allow. The buttons stay where they are.",
                 "Setzt den Titel in die Mitte der Leiste oben auf anderen Seiten, etwa den Benachrichtigungen, so weit die Schaltfl\u00e4chen daneben es zulassen. Die Schaltfl\u00e4chen bleiben, wo sie sind.");
         table.put("Puts the username in the middle of the bar at the top of a profile, yours and other people's. The buttons stay where they are.",
@@ -4728,6 +4752,9 @@ public final class TableDe_1 {
                 "Reels zeigen ihre ganze Beschreibung, ohne \u201emehr\u201c zum Antippen. Eine lange Beschreibung verdeckt mehr vom Video.");
         table.put("Reels that are a photo with a song get the same seek bar and time as a video reel, following the song. Drag it to seek.",
                 "Reels, die aus einem Foto mit einem Song bestehen, bekommen dieselbe Zeitleiste und Zeit wie ein Video-Reel, passend zum Song. Zum Spulen ziehen.");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("Reels that are nearly the screen's shape fill it, cut a little at the sides, instead of showing black bars above and below. Square and wide videos still fit.",
                 "Reels, die fast die Form des Bildschirms haben, f\u00fcllen ihn aus und werden an den Seiten etwas abgeschnitten, statt oben und unten schwarze Balken zu zeigen. Quadratische und breite Videos passen weiterhin hinein.");
         table.put("Reels wait for your tap. Feed videos and stories play as Instagram plays them.",
@@ -4752,9 +4779,6 @@ public final class TableDe_1 {
                 "Reels mit mehr Likes werden weggelassen. Gib eine ganze Zahl ein, oder 0 f\u00fcr kein Maximum.");
         table.put("Reels with more saves than this are left out. Type a whole number, or 0 for no maximum.",
                 "Reels, die \u00f6fter gespeichert wurden, werden weggelassen. Gib eine ganze Zahl ein, oder 0 f\u00fcr kein Maximum.");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("Reels with more shares than this are left out. Type a whole number, or 0 for no maximum.",
                 "Reels, die \u00f6fter geteilt wurden, werden weggelassen. Gib eine ganze Zahl ein, oder 0 f\u00fcr kein Maximum.");
         table.put("Reels with more views than this are left out. Type a whole number, or 0 for no maximum.",
@@ -4851,6 +4875,9 @@ public final class TableDe_1 {
                 "Entfernt die Blend-Einladungsschaltfl\u00e4che von Reels. Alles andere an einem Reel bleibt.");
         table.put("Removes the Meet Muse card, with its Try Muse button, from Home and your profile. Your other cards stay.",
                 "Entfernt die Karte \u201eMeet Muse\u201c mit der Schaltfl\u00e4che \u201eTry Muse\u201c von der Startseite und deinem Profil. Deine anderen Karten bleiben.");
+    }
+
+    private static void fill39(Map<String, String> table) {
         table.put("Removes the Muse button from the top bar of your profile. Your username and the menu stay.",
                 "Entfernt die Muse-Schaltfl\u00e4che aus der oberen Leiste deines Profils. Dein Benutzername und das Men\u00fc bleiben.");
         table.put("Removes the empty gap under Instagram's tab bar that appears when your phone hides its navigation bar or Instagram is in a pop-up window. Restart Instagram to see the change.",
@@ -4875,9 +4902,6 @@ public final class TableDe_1 {
                 "Antworten sind im Ghost-Modus aus.");
         table.put("Reply to author (posts and reels)",
                 "Dem Autor antworten (Beitr\u00e4ge und Reels)");
-    }
-
-    private static void fill39(Map<String, String> table) {
         table.put("Reply with a comment's GIF",
                 "Mit dem GIF eines Kommentars antworten");
         table.put("Reply with a favorite GIF",
@@ -4974,6 +4998,9 @@ public final class TableDe_1 {
                 "Wieder speichern");
         table.put("Save all",
                 "Alle speichern");
+    }
+
+    private static void fill40(Map<String, String> table) {
         table.put("Save canceled",
                 "Speichern abgebrochen");
         table.put("Save changed pictures to the gallery",
@@ -4998,9 +5025,6 @@ public final class TableDe_1 {
                 "Fotos in voller Gr\u00f6\u00dfe speichern");
         table.put("Save photos with music as photos",
                 "Fotos mit Musik als Fotos speichern");
-    }
-
-    private static void fill40(Map<String, String> table) {
         table.put("Save photos, videos and more, and choose where they go.",
                 "Speichere Fotos, Videos und mehr, und w\u00e4hle, wo sie landen.");
         table.put("Save picture",
@@ -5097,6 +5121,9 @@ public final class TableDe_1 {
                 "Speichert deine Overrides (\u00c4nderungen an Instagrams versteckten Einstellungen) f\u00fcr genau diese Instagram-Version.");
         table.put("Saving a carousel",
                 "Karussell wird gespeichert");
+    }
+
+    private static void fill41(Map<String, String> table) {
         table.put("Saving a photo",
                 "Foto wird gespeichert");
         table.put("Saving a photo from @%1$s",
@@ -5121,9 +5148,6 @@ public final class TableDe_1 {
                 "Speichern... Abbrechen kannst du unter \u201eDownloads\u201c in den HushGram-Einstellungen.");
         table.put("Screens, panels, cards and menus take a dark or light shade of the color you picked. Story and reel viewers keep their own background. Wins over Pure black dark mode. Restart Instagram to see the change.",
                 "Bildschirme, Bereiche, Karten und Men\u00fcs nehmen einen dunklen oder hellen Ton der Farbe an, die du ausgew\u00e4hlt hast. Story- und Reel-Ansichten behalten ihren eigenen Hintergrund. Hat Vorrang vor Pure black dark mode. Starte Instagram neu, um die \u00c4nderung zu sehen.");
-    }
-
-    private static void fill41(Map<String, String> table) {
         table.put("Screenshots and screen recordings work wherever Instagram blocks them, like disappearing photos and videos. Turn on Don't report screenshots too if the sender shouldn't hear about it.",
                 "Screenshots und Bildschirmaufnahmen funktionieren \u00fcberall, wo Instagram sie sperrt, etwa bei verschwindenden Fotos und Videos. Schalte auch \u201eScreenshots nicht melden\u201c ein, wenn der Absender nichts davon erfahren soll.");
         table.put("Script",
@@ -5220,6 +5244,9 @@ public final class TableDe_1 {
                 "Text ausw\u00e4hlen");
         table.put("Select text to copy",
                 "Text zum Kopieren ausw\u00e4hlen");
+    }
+
+    private static void fill42(Map<String, String> table) {
         table.put("Send",
                 "Senden");
         table.put("Send a comment in a chat",
@@ -5244,9 +5271,6 @@ public final class TableDe_1 {
                 "Senden an");
         table.put("Sending a message in a chat lets the other person see that you've read what they sent before it. Chats you don't answer stay unseen to them.",
                 "Wenn du in einem Chat eine Nachricht sendest, sieht die andere Person, dass du ihre vorherigen Nachrichten gelesen hast. Chats, auf die du nicht antwortest, bleiben f\u00fcr sie ungesehen.");
-    }
-
-    private static void fill42(Map<String, String> table) {
         table.put("Sends Instagram through the HTTP proxy set below. Other apps and your phone's own settings aren't changed.",
                 "Leitet Instagram \u00fcber den unten festgelegten HTTP-Proxy. Andere Apps und die Einstellungen deines Handys bleiben unver\u00e4ndert.");
         table.put("Sent",
@@ -5343,6 +5367,9 @@ public final class TableDe_1 {
                 "K\u00fcrzer als %1$s Sekunden");
         table.put("Shortest video",
                 "K\u00fcrzestes Video");
+    }
+
+    private static void fill43(Map<String, String> table) {
         table.put("Show 2x after you let go",
                 "2x nach dem Loslassen zeigen");
         table.put("Show a comment GIF's name",
@@ -5367,9 +5394,6 @@ public final class TableDe_1 {
                 "Als Raster anzeigen");
         table.put("Show as list",
                 "Als Liste anzeigen");
-    }
-
-    private static void fill43(Map<String, String> table) {
         table.put("Show categories as a grid",
                 "Kategorien als Raster anzeigen");
         table.put("Show categories as rows",
@@ -5466,6 +5490,9 @@ public final class TableDe_1 {
                 "Zeigt im Feed mehr von der Beschreibung eines Beitrags vor \u201emehr\u201c, zu Beginn die ganze Beschreibung. Reels und Stories bleiben, wie sie sind.");
         table.put("Shows reels on Home like other posts, with the name and the three-dot menu above the video instead of on top of it. Posts already on screen change when they load again.",
                 "Zeigt Reels auf der Startseite wie andere Beitr\u00e4ge, mit dem Namen und dem Drei-Punkte-Men\u00fc \u00fcber dem Video statt darauf. Beitr\u00e4ge, die schon zu sehen sind, \u00e4ndern sich, wenn sie neu laden.");
+    }
+
+    private static void fill44(Map<String, String> table) {
         table.put("Shows the Import and Restore rows. An import changes Instagram's hidden settings for this signed-in account.",
                 "Zeigt die Zeilen \u201eImport\u201c und \u201eWiederherstellen\u201c. Ein Import \u00e4ndert Instagrams versteckte Einstellungen f\u00fcr dieses angemeldete Konto.");
         table.put("Shows the date and time a reel was posted under the author's name, like Oct 2, 3:45 PM. A change shows from the next reel.",
@@ -5490,9 +5517,6 @@ public final class TableDe_1 {
                 "Pille beim Scrollen verkleinern");
         table.put("Side margin",
                 "Seitenabstand");
-    }
-
-    private static void fill44(Map<String, String> table) {
         table.put("Sign in at instagram.com in a browser or in the official Instagram app, and follow the steps on the suspension screen. The notice says how long you have to appeal, usually 180 days.",
                 "Melde dich auf instagram.com in einem Browser oder in der offiziellen Instagram-App an und folge den Schritten auf dem Sperrbildschirm. Dort steht, wie lange du Einspruch einlegen kannst, meist 180 Tage.");
         table.put("Since %s",
@@ -5589,6 +5613,9 @@ public final class TableDe_1 {
                 "Notizen-Reihe aufteilen");
         table.put("Splits the row of notes into three stacks, Instants, Notes and Stories, the layout Instagram is trying out. Restart Instagram to see the change.",
                 "Teilt die Reihe mit Notizen in drei Stapel auf, Instants, Notizen und Stories, das Layout, das Instagram gerade testet. Starte Instagram neu, um die \u00c4nderung zu sehen.");
+    }
+
+    private static void fill45(Map<String, String> table) {
         table.put("Spoof device",
                 "Ger\u00e4t vort\u00e4uschen");
         table.put("Spoof location",
@@ -5613,9 +5640,6 @@ public final class TableDe_1 {
                 "Feed-Videos mit Ton starten");
         table.put("Start reels muted",
                 "Reels stumm starten");
-    }
-
-    private static void fill45(Map<String, String> table) {
         table.put("Start reels with sound",
                 "Reels mit Ton starten");
         table.put("Start stories with sound",
@@ -5712,6 +5736,9 @@ public final class TableDe_1 {
                 "Stoppt die Benachrichtigungsarten, die du ankreuzt, auch solche, die Instagrams eigene Benachrichtigungseinstellungen nicht ausschalten k\u00f6nnen.");
         table.put("Stops the red dot on the heart from showing up for Featured alone. Likes, comments and new followers still light it.",
                 "Verhindert, dass der rote Punkt am Herz allein wegen \u201eEmpfohlen\u201c erscheint. Likes, Kommentare und neue Follower lassen ihn weiter leuchten.");
+    }
+
+    private static void fill46(Map<String, String> table) {
         table.put("Stops the short buzz Instagram plays when a reel opens in clear mode. With Keep clear mode on, that's every swipe.",
                 "Stoppt das kurze Vibrieren, das Instagram abspielt, wenn ein Reel im klaren Modus \u00f6ffnet. Mit Klaren Modus anlassen ist das bei jedem Wischen.");
         table.put("Storage",
@@ -5736,9 +5763,6 @@ public final class TableDe_1 {
                 "Stories beginnen mit %1$s.");
         table.put("Stories to keep",
                 "Behaltene Stories");
-    }
-
-    private static void fill46(Map<String, String> table) {
         table.put("Stories viewed: %1$d of %2$d, the newest posted %3$s",
                 "Angesehene Stories: %1$d von %2$d, die neueste gepostet %3$s");
         table.put("Stories, posts and reels",
@@ -5835,6 +5859,9 @@ public final class TableDe_1 {
                 "Langes Dr\u00fccken auf Tabs f\u00fchrt weiter die Instagram-Aktion aus. W\u00e4hle einen Tab, um stattdessen die Wiedergabequalit\u00e4t zu w\u00e4hlen.");
         table.put("Tab long presses keep Instagram's own action. Choose one to turn Ghost mode on or off instead.",
                 "Langes Dr\u00fccken auf Tabs f\u00fchrt weiter die Instagram-Aktion aus. W\u00e4hle einen Tab, um stattdessen den Ghost-Modus ein- oder auszuschalten.");
+    }
+
+    private static void fill47(Map<String, String> table) {
         table.put("Tab names",
                 "Tab-Namen");
         table.put("Tab order",
@@ -5859,9 +5886,6 @@ public final class TableDe_1 {
                 "Entfernt KI-Bilder aus dem Men\u00fc, das der Plus-Button in der Nachrichtenleiste eines Chats \u00f6ffnet.");
         table.put("Takes AI info, the AI-generated profile label, Translated with AI and Meta AI credits off the line under the name on reels and posts, and the Translate with AI offer off captions. The song and the place stay.",
                 "Entfernt KI-Info, den Hinweis auf ein KI-generiertes Profil, \u201eMit KI \u00fcbersetzt\u201c und Meta-AI-Vermerke aus der Zeile unter dem Namen auf Reels und Beitr\u00e4gen und das Angebot \u201eMit KI \u00fcbersetzen\u201c aus Bildunterschriften. Song und Ort bleiben.");
-    }
-
-    private static void fill47(Map<String, String> table) {
         table.put("Takes AI-generated profile and similar AI labels off the line with a commenter's name. The name and the time stay.",
                 "Entfernt \u201eKI-generiertes Profil\u201c und \u00e4hnliche KI-Labels aus der Zeile mit dem Namen der kommentierenden Person. Name und Zeit bleiben.");
         table.put("Takes Create off the tab bar and closes up the gap. Restart Instagram to see the change.",
@@ -5958,6 +5982,9 @@ public final class TableDe_1 {
                 "Entfernt die Buttons \u201eFolgen\u201c und \u201eAbonnieren\u201c oben an Beitr\u00e4gen in deinem Feed. Name, Uhrzeit und Men\u00fc bleiben.");
         table.put("Takes the Follow button off the top of stories from accounts you don't follow. The name, time and menu stay.",
                 "Entfernt den Folgen-Button oben in Stories von Konten, denen du nicht folgst. Name, Uhrzeit und Men\u00fc bleiben.");
+    }
+
+    private static void fill48(Map<String, String> table) {
         table.put("Takes the Followers and Following buttons off the top of profiles, yours included, with no gap left. The post count stays.",
                 "Entfernt die Schaltfl\u00e4chen \u201eFollower\u201c und \u201eGefolgt\u201c oben auf Profilen, auch auf deinem, ohne eine L\u00fccke zu lassen. Die Zahl der Beitr\u00e4ge bleibt.");
         table.put("Takes the Friends tab, with reels the people you follow shared, off the top of the Reels tab. Reels stays where it is.",
@@ -5982,9 +6009,6 @@ public final class TableDe_1 {
                 "Entfernt das Lesezeichen f\u00fcr Gespeichert oben aus dem Suche-Tab. Starte Instagram nach der \u00c4nderung neu.");
         table.put("Takes the See translation line out from under a story's name. The story stays as it was posted.",
                 "Entfernt die Zeile \u00dcbersetzung anzeigen unter dem Namen einer Story. Die Story bleibt, wie sie gepostet wurde.");
-    }
-
-    private static void fill48(Map<String, String> table) {
         table.put("Takes the Send message box off the bottom of other people's stories. The like and share buttons next to it stay where they are.",
                 "Blendet das Feld Nachricht senden unten in den Stories anderer Personen aus. Die Buttons zum Liken und Teilen daneben bleiben an ihrem Platz.");
         table.put("Takes the Share button and its count off the posts in your feed and off reels.",
@@ -6007,6 +6031,8 @@ public final class TableDe_1 {
                 "Entfernt den Button Dein Algorithmus oben im Reels-Tab und schlie\u00dft die L\u00fccke. Der Rest der Leiste bleibt.");
         table.put("Takes the accounts Instagram suggests off the bottom of your messages and out of the search there. Your chats and follow requests stay. Restart Instagram to see the change.",
                 "Entfernt die Konten, die Instagram dir vorschl\u00e4gt, unten aus deinen Nachrichten und aus der Suche dort. Deine Chats und Followeranfragen bleiben. Starte Instagram neu, um die \u00c4nderung zu sehen.");
+        table.put("Takes the add Instants card out of your messages while no friend has an Instant for you. The stack comes back when one does. Restart Instagram to see the change.",
+                "Entfernt die Karte zum Hinzuf\u00fcgen von Instants aus deinen Nachrichten, solange kein Freund ein Instant f\u00fcr dich hat. Der Stapel kommt zur\u00fcck, sobald es eins gibt. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.",
                 "Entfernt den Pfeil am Ende der Schaltfl\u00e4chenreihe eines Profils samt dem Men\u00fc, das er \u00f6ffnet, und die anderen Schaltfl\u00e4chen werden breiter und f\u00fcllen den Platz.");
         table.put("Takes the back arrow and the title off the top of reels you open from Explore, a profile, a post, Saved or a chat. Your phone's back button or gesture still goes back.",
@@ -6079,6 +6105,9 @@ public final class TableDe_1 {
                 "Entfernt die \u00fcbrigen Banner unter dem Steckbrief auf den Profilen anderer, etwa Events, Spendenaktionen, Schulen und \u00d6ffnungszeiten. Deins beh\u00e4lt sie.");
         table.put("Takes the row of links, like a website or a business's links, from under the bio on other people's profiles. Yours keeps it.",
                 "Entfernt die Reihe mit Links, etwa eine Website oder die Links eines Unternehmens, unter dem Steckbrief auf den Profilen anderer. Deins beh\u00e4lt sie.");
+    }
+
+    private static void fill49(Map<String, String> table) {
         table.put("Takes the row of notes off the top of your messages, the Map bubble in it too. Your chats, search and requests stay.",
                 "Entfernt die Reihe mit Notizen oben in deinen Nachrichten, auch die Karte darin. Deine Chats, die Suche und Anfragen bleiben.");
         table.put("Takes the row of quick emoji off above the comment box. The box itself stays.",
@@ -6105,9 +6134,6 @@ public final class TableDe_1 {
                 "Entfernt die Story- und Live-Ringe von Profilbildern bei Beitr\u00e4gen, Kommentaren, Reels und Profilen. Die Bilder bleiben, ebenso die Ringe in der Story-Leiste.");
         table.put("Takes the thin rim off the glass pill and its highlight, so the glass has no edge line.",
                 "Entfernt den d\u00fcnnen Rand der Glaspille und ihrer Markierung, sodass das Glas keine Kantenlinie hat.");
-    }
-
-    private static void fill49(Map<String, String> table) {
         table.put("Takes the three dots, and the menu they open, off the bottom of the column of buttons beside a reel. Repost and Share have their own switches under Sharing.",
                 "Nimmt die drei Punkte und das Men\u00fc, das sie \u00f6ffnen, unten aus der Button-Spalte neben einem Reel. Repost und Teilen haben unter Teilen eigene Schalter.");
         table.put("Takes the unread count off the Messages button on the tab bar. Chats still show as unread in your inbox, and notifications still come. Restart Instagram to see the change.",
@@ -6202,6 +6228,9 @@ public final class TableDe_1 {
                 "Das ist kein Ort. Gib Breite, L\u00e4nge ein.");
         table.put("That isn't a proxy server. Try 10.0.0.2:8080.",
                 "Kein Proxyserver. Probier 10.0.0.2:8080.");
+    }
+
+    private static void fill50(Map<String, String> table) {
         table.put("That picture is over %1$d MB.",
                 "Das Bild ist gr\u00f6\u00dfer als %1$d MB.");
         table.put("That reel isn't on their profile. It might be a trial reel.",
@@ -6228,9 +6257,6 @@ public final class TableDe_1 {
                 "Die PINs stimmen nicht \u00fcberein.");
         table.put("The Reels tab opens on Following, the way Instagram does when it remembers you picked it. Pick Following there once first. You can still switch back at the top.",
                 "Der Reels-Tab \u00f6ffnet sich auf \u201eGefolgt\u201c, so wie Instagram es macht, wenn es sich deine Wahl merkt. W\u00e4hle dort zuerst einmal \u201eGefolgt\u201c. Oben kannst du weiter zur\u00fcckwechseln.");
-    }
-
-    private static void fill50(Map<String, String> table) {
         table.put("The Reels video fills the screen behind the pill. Its caption, buttons and seek bar sit just above the pill. With Glass tab bar off, it works with Instagram's own floating bar.",
                 "Das Reels-Video f\u00fcllt den Bildschirm hinter der Pille. Beschreibung, Schaltfl\u00e4chen und Zeitleiste liegen direkt dar\u00fcber. Ist Glas-Tab-Leiste aus, funktioniert es mit Instagrams eigener schwebender Leiste.");
         table.put("The author's name and the caption on a reel take the color you picked instead of white. Pick Custom above for any color. Restart Instagram to see the change.",
@@ -6325,6 +6351,9 @@ public final class TableDe_1 {
                 "Die Zeile zum Schreiben eines Kommentars sitzt etwas h\u00f6her in der Story.");
         table.put("The line for writing a comment sits higher on the story, well clear of the bottom edge.",
                 "Die Zeile zum Schreiben eines Kommentars sitzt h\u00f6her in der Story, mit viel Abstand zum unteren Rand.");
+    }
+
+    private static void fill51(Map<String, String> table) {
         table.put("The line for writing a comment sits where Instagram puts it, at the bottom of the story.",
                 "Die Zeile zum Schreiben eines Kommentars bleibt, wo Instagram sie platziert, unten in der Story.");
         table.put("The liquid highlight draws out toward the tab you picked and pulls back together as it lands, like a drop of liquid.",
@@ -6351,9 +6380,6 @@ public final class TableDe_1 {
                 "The newer animations when you like a post, and the emoji ones on stories.");
         table.put("The newer layout of the Explore tab.",
                 "The newer layout of the Explore tab.");
-    }
-
-    private static void fill51(Map<String, String> table) {
         table.put("The newer layout of the notification settings.",
                 "The newer layout of the notification settings.");
         table.put("The newer list of who viewed and replied to your story.",
@@ -6448,6 +6474,9 @@ public final class TableDe_1 {
                 "Das Video, das l\u00e4uft, w\u00e4hrend Instagram im Hintergrund ist, mit Tasten zum Pausieren oder Stoppen");
         table.put("The video quality a download asks for. Photos always save whole.",
                 "Die Videoqualit\u00e4t, die ein Download anfordert. Fotos werden immer vollst\u00e4ndig gespeichert.");
+    }
+
+    private static void fill52(Map<String, String> table) {
         table.put("The whole caption shows, with no \"more\" to tap.",
                 "Die ganze Beschreibung wird angezeigt, ohne \u201emehr\u201c zum Antippen.");
         table.put("The widest gap between the name, progress bar, story, seek bar and reply box. The story moves down to make room.",
@@ -6474,9 +6503,6 @@ public final class TableDe_1 {
                 "Diese Einstellungen sind gesperrt. Tippe, um die Wartezeit von %1$s zu starten, danach sind sie 10 Minuten lang offen.");
         table.put("These settings are locked. Tap to unlock them with your PIN.",
                 "Diese Einstellungen sind gesperrt. Tippe, um sie mit deiner PIN zu entsperren.");
-    }
-
-    private static void fill52(Map<String, String> table) {
         table.put("These settings are locked. Tap to unlock them with your fingerprint, face or phone lock.",
                 "Diese Einstellungen sind gesperrt. Tippe, um sie mit Fingerabdruck, Gesicht oder Handy-Sperre zu entsperren.");
         table.put("These settings open at %1$s, for 10 minutes.",
@@ -6571,6 +6597,9 @@ public final class TableDe_1 {
                 "Damit der Dunkelmodus rein schwarz statt dunkelgrau ist, was auf einem OLED-Bildschirm Akku sparen kann, w\u00e4hle beim n\u00e4chsten Patchen von Instagram in Morphe Manager Rein schwarzer Dunkelmodus aus.");
         table.put("To see followers with no view recorded, turn on Recent unfollowers and open your Followers list once.",
                 "Um Follower ohne erfassten Aufruf zu sehen, schalte K\u00fcrzlich entfolgt ein und \u00f6ffne einmal deine Follower-Liste.");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Toasts above the tab bar",
                 "Hinweise \u00fcber der Tab-Leiste");
         table.put("Today",
@@ -6583,6 +6612,10 @@ public final class TableDe_1 {
                 "Obere Leiste, @1");
         table.put("Top bar, @1 mention",
                 "Obere Leiste, @1 Erw\u00e4hnung");
+        table.put("Transcript",
+                "Transkript");
+        table.put("Transcript in the reel menu",
+                "Transkript im Reel-Men\u00fc");
         table.put("Translate",
                 "\u00dcbersetzen");
         table.put("Translate caption",
@@ -6597,9 +6630,6 @@ public final class TableDe_1 {
                 "Versuche es noch einmal oder kehre zu Instagram zur\u00fcck.");
         table.put("Try another word. Settings only appear for patches included in this install.",
                 "Versuche einen anderen Begriff. Es werden nur Einstellungen f\u00fcr Patches angezeigt, die in dieser Installation enthalten sind.");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Turn Ghost mode on or off with a tab long press",
                 "Ghost-Modus durch langes Dr\u00fccken auf einen Tab ein- oder ausschalten");
         table.put("Turn HushGram back on",
@@ -6680,6 +6710,8 @@ public final class TableDe_1 {
                 "Aktiviere \u201eZum Abspielen tippen\u201c, um diese Auswahl zu nutzen.");
         table.put("Turn on auto scroll",
                 "Automatisches Scrollen einschalten");
+        table.put("Turn on captions first.",
+                "Schalte zuerst die Untertitel ein.");
         table.put("Turn the lock off",
                 "Sperre ausschalten");
         table.put("Turns Instagram's blue, on Follow buttons, links and the like, into the color you pick below. Restart Instagram to see the change.",
@@ -6688,6 +6720,9 @@ public final class TableDe_1 {
                 "Schaltet zwei Helfer ab, mit denen Instagram weiterl\u00e4uft, nachdem du es verlassen hast. Android kann es dann fr\u00fcher schlie\u00dfen. Instagram \u00f6ffnet nach einer Weile vielleicht etwas langsamer, und Benachrichtigungen kommen weiter an.");
         table.put("Turns the switches that keep what you do to yourself on or off in one go, like View stories anonymously and Hide that you're typing. Each one keeps its own switch.",
                 "Schaltet die Schalter, die dein Tun f\u00fcr dich behalten, auf einmal ein oder aus, etwa \u201eStories anonym ansehen\u201c und \u201eVerbergen, dass du schreibst\u201c. Jeder beh\u00e4lt seinen eigenen Schalter.");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Twice as thick",
                 "Doppelt so dick");
         table.put("Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.",
@@ -6720,9 +6755,6 @@ public final class TableDe_1 {
                 "Gel\u00f6schte Wiedergabepositionen wiederherstellen");
         table.put("Undo couldn't fully restore the settings. Check the shown values. Undo has been used up.",
                 "R\u00fcckg\u00e4ngig konnte die Einstellungen nicht vollst\u00e4ndig wiederherstellen. Pr\u00fcfe die angezeigten Werte. R\u00fcckg\u00e4ngig wurde verbraucht.");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Undo has expired.",
                 "R\u00fcckg\u00e4ngig nicht mehr m\u00f6glich.");
         table.put("Undo is available until %1$s.",
@@ -6811,6 +6843,9 @@ public final class TableDe_1 {
                 "Usernames in Messages and notifications");
         table.put("Usernames saved in Downloads/HushGram.",
                 "Nutzernamen gespeichert in Downloads/HushGram.");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Usernames saved in the app's Download folder.",
                 "Namen im Download-Ordner der App gespeichert.");
         table.put("Usernames, one on each line. A leading @ and capital letters don't matter.",
@@ -6843,9 +6878,6 @@ public final class TableDe_1 {
                 "Video gespeichert");
         table.put("Video stories you post are sent at 1080p and a higher bitrate, as with Instagram's own Upload at highest quality setting on. Instagram still shrinks story videos to 720p on its servers, so the difference viewers see is small. Photo stories already go up larger than Instagram keeps.",
                 "Video-Stories, die du postest, werden in 1080p und mit h\u00f6herer Bitrate gesendet, so wie mit Instagrams eigener Einstellung \u201eIn h\u00f6chster Qualit\u00e4t hochladen\u201c. Instagram verkleinert Story-Videos auf seinen Servern trotzdem auf 720p, daher ist der sichtbare Unterschied gering. Foto-Stories werden schon gr\u00f6\u00dfer hochgeladen, als Instagram sie beh\u00e4lt.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("Videos and photos use %1$s.",
                 "Videos und Fotos verwenden %1$s.");
         table.put("Videos and photos use %1$s. A post without a caption leaves it out.",
@@ -6896,6 +6928,8 @@ public final class TableDe_1 {
                 "Profil des Kommentierenden ansehen");
         table.put("View the cover",
                 "Titelbild ansehen");
+        table.put("View transcript",
+                "Transkript ansehen");
         table.put("Viewed this story",
                 "Hat diese Story angesehen");
         table.put("Viewers",
@@ -6932,6 +6966,9 @@ public final class TableDe_1 {
                 "Warten abgebrochen. Weiterhin gesperrt.");
         table.put("Waiting for the saves before it",
                 "Wartet auf die Speicherungen davor");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Was @%1$s, %2$s",
                 "War @%1$s, %2$s");
         table.put("Watch again in the feed",
@@ -6966,9 +7003,6 @@ public final class TableDe_1 {
                 "Neuigkeiten");
         table.put("WhatsApp",
                 "WhatsApp");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("WhatsApp isn't on this phone",
                 "WhatsApp ist auf diesem Handy nicht installiert");
         table.put("WhatsApp status",
@@ -6995,10 +7029,14 @@ public final class TableDe_1 {
                 "Wenn Name und Fortschrittsbalken nach oben r\u00fccken, bleibt der Fortschrittsbalken oben und der Name darunter.");
         table.put("When the reel isn't on the first screen, the profile shows a Find the reel button instead of scrolling on its own.",
                 "Ist das Reel nicht auf dem ersten Bildschirm, zeigt das Profil eine Schaltfl\u00e4che \u201eReel finden\u201c, statt selbst zu scrollen.");
+        table.put("When the switches above leave a single tab, the tab bar goes away and screens fill its space. Back still works. Restart Instagram to see the change.",
+                "Wenn die Schalter oben nur einen Tab \u00fcbrig lassen, verschwindet die Tab-Leiste und die Bildschirme nutzen ihren Platz. Zur\u00fcck funktioniert weiter. Starte Instagram neu, um die \u00c4nderung zu sehen.");
         table.put("When you block someone, their posts in Home go away right away instead of after you refresh it.",
                 "Wenn du jemanden blockierst, verschwinden seine Beitr\u00e4ge auf der Startseite sofort statt erst nach dem Aktualisieren.");
         table.put("When you're back in, turn off the switches marked with a red ! if you'd rather not risk it again.",
                 "Wenn du wieder drin bist, schalte die Schalter mit einem roten ! aus, falls du es nicht noch einmal riskieren m\u00f6chtest.");
+        table.put("When you've seen every friend's Instant, Instants closes instead of opening its camera, so it doesn't ask for camera access.",
+                "Wenn du das Instant jedes Freundes gesehen hast, schlie\u00dft sich Instants, statt die Kamera zu \u00f6ffnen, und fragt nicht nach Kamerazugriff.");
         table.put("When your connection can't keep up, a video drops to the next lower quality instead of stalling. Turn this off to keep the quality you picked.",
                 "Kommt deine Verbindung nicht mit, schaltet ein Video eine Qualit\u00e4tsstufe herunter, statt h\u00e4ngen zu bleiben. Schalte das aus, um die gew\u00e4hlte Qualit\u00e4t zu behalten.");
         table.put("When your phone checks its accounts, as it does at startup and when an account changes, Instagram never answers. Android then keeps it running for up to 15 minutes, even after you swipe it away. This answers right away so Instagram can close. Your login is unaffected.",
@@ -7051,6 +7089,9 @@ public final class TableDe_1 {
                 "Beim Durchwischen der Reels eines Chats zeigt ein Banner an, wenn die andere Person nach dem Reel auf dem Bildschirm eine Nachricht gesendet hat. Tippe darauf, um zum Chat bei dieser Nachricht zur\u00fcckzukehren. Funktioniert, wenn Durch die Reels eines Chats wischen an ist.");
         table.put("While you view anonymously, a story you've watched turns gray and moves to the end of the row, on this phone only. Instagram still isn't told you watched it.",
                 "W\u00e4hrend du Stories anonym ansiehst, wird eine angesehene Story grau und r\u00fcckt ans Ende der Reihe, nur auf diesem Handy. Instagram erf\u00e4hrt weiterhin nicht, dass du sie angesehen hast.");
+    }
+
+    private static void fill57(Map<String, String> table) {
         table.put("While you view anonymously, liking a story, replying to it or sending it a quick reaction puts you on that story's viewer list first. The other stories stay hidden.",
                 "W\u00e4hrend du Stories anonym ansiehst, setzt dich ein Like, eine Antwort oder eine schnelle Reaktion auf eine Story zuerst auf die Zuschauerliste dieser Story. Die anderen Stories bleiben verborgen.");
         table.put("White rows and dialogs, with HushGram's name at the top. Takes the place of Black settings page while it's on.",
@@ -7089,9 +7130,6 @@ public final class TableDe_1 {
                 "Ist \u201eGespeichertes nach Konto und Beitragszeit benennen\u201c an, gilt dieser Name nur f\u00fcr Gespeichertes, bei dem nicht bekannt ist, wer es gepostet hat oder wann.");
         table.put("With Pinch to zoom, a reel stays zoomed in when you lift your fingers. Drag with one finger to look around. A tap lets it go back.",
                 "Bei Mit zwei Fingern zoomen bleibt ein Reel vergr\u00f6\u00dfert, wenn du die Finger wegnimmst. Zieh mit einem Finger, um dich umzusehen. Ein Tippen l\u00e4sst es zur\u00fcckspringen.");
-    }
-
-    private static void fill57(Map<String, String> table) {
         table.put("With Stop Reels scrolling on, reels you open from Search, Explore, a hashtag or a place still move on when you swipe.",
                 "Wenn Scrollen in Reels stoppen an ist, wechseln Reels, die du \u00fcber Suche, Entdecken, einen Hashtag oder einen Ort \u00f6ffnest, beim Wischen trotzdem weiter.");
         table.put("With Stop Reels scrolling on, reels you open from a profile still move on when you swipe.",
@@ -7168,10 +7206,15 @@ public final class TableDe_1 {
                 "Dein Konto k\u00f6nnte gesperrt werden");
         table.put("Your call list",
                 "Deine Anrufliste");
+        table.put("Your comments: %1$s of the %2$s loaded (%3$s).",
+                "Deine Kommentare: %1$s von %2$s geladenen (%3$s).");
         table.put("Your fingerprint, face or screen lock unlocks your messages.",
                 "Fingerabdruck, Gesicht oder Bildschirmsperre deines Handys entsperrt deine Nachrichten.");
         table.put("Your font",
                 "Deine Schriftart");
+    }
+
+    private static void fill58(Map<String, String> table) {
         table.put("Your font on shared posts",
                 "Deine Schriftart auf geteilten Beitr\u00e4gen");
         table.put("Your font on stickers",
@@ -7212,9 +7255,6 @@ public final class TableDe_1 {
                 "Deine Story-Schriftarten");
         table.put("Your version, the source code and licenses.",
                 "Deine Version, der Quellcode und die Lizenzen.");
-    }
-
-    private static void fill58(Map<String, String> table) {
         table.put("Your words",
                 "Dein Text");
         table.put("Zoom comment photos",

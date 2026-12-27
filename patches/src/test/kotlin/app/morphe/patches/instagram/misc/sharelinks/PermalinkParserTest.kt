@@ -6,7 +6,7 @@ package app.morphe.patches.instagram.misc.sharelinks
 
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.instagram.FixtureDex
@@ -54,7 +54,7 @@ class PermalinkParserTest {
     fun aParserLoadingBothNamesItselfCleansTheLink() {
         val context = PatchContexts.of(listOf(parser()))
 
-        assertNull(context.cleanPermalink())
+        assertNull(cleanPermalink())
 
         assertCleanedBeforeTheStore(context.parserCode())
     }
@@ -63,7 +63,7 @@ class PermalinkParserTest {
     fun aParserAskingAPoolForItsTypeCleansTheLink() {
         val context = PatchContexts.of(listOf(parser(pooledType = true), pool()))
 
-        assertNull(context.cleanPermalink())
+        assertNull(cleanPermalink())
 
         assertCleanedBeforeTheStore(context.parserCode())
     }
@@ -72,7 +72,7 @@ class PermalinkParserTest {
     fun aParserAskingAPoolForItsFieldCleansTheLink() {
         val context = PatchContexts.of(listOf(parser(pooledField = true), pool()))
 
-        assertNull(context.cleanPermalink())
+        assertNull(cleanPermalink())
 
         assertCleanedBeforeTheStore(context.parserCode())
     }
@@ -118,7 +118,7 @@ class PermalinkParserTest {
         val askers = FixtureDex.classesLoading(bundle, PERMALINK_PATH).filter { it.type != type }
         val context = PatchContexts.of(FixtureDex.withStringPools(bundle, parsers + askers))
 
-        assertNull(label, context.cleanPermalink())
+        assertNull(label, cleanPermalink())
         asksRemembered(label, context, askers, type)
 
         val code = context.mutableClassDefBy(type).methods.single { it.isNativeParser() }.implementation!!.instructions.toList()
@@ -204,7 +204,7 @@ class PermalinkParserTest {
     private fun leftAlone(classes: List<ClassDef>) {
         val context = PatchContexts.of(classes)
         val before = context.parserCode().map { it.opcode }
-        assertEquals("expected one parser naming $PERMALINK_TYPE, found 0", context.cleanPermalink())
+        assertEquals("expected one parser naming $PERMALINK_TYPE, found 0", cleanPermalink())
         assertEquals(before, context.parserCode().map { it.opcode })
     }
 
@@ -259,7 +259,7 @@ class PermalinkParserTest {
                     AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, null, null,
                     ImmutableMethodImplementation(5, emptyList(), null, null),
                 ),
-            ).apply { addInstructionsWithLabels(0, body) }.let(ImmutableMethod::of)
+            ).apply { addInstructions(0, body) }.let(ImmutableMethod::of)
             return ImmutableClassDef(PARSER, AccessFlags.PUBLIC.value, "Ljava/lang/Object;", null, null, null, null, listOf(method))
         }
 

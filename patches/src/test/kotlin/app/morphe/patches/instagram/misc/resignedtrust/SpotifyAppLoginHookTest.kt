@@ -7,7 +7,7 @@ package app.morphe.patches.instagram.misc.resignedtrust
 import app.morphe.ExtensionDex
 import app.morphe.Fixtures
 import app.morphe.PatchContexts
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.instagram.FixtureDex
@@ -68,7 +68,7 @@ class SpotifyAppLoginHookTest {
         val kept = FixtureDex.withStringPools(bundle, FixtureDex.classesCreating(bundle, setOf(SPOTIFY_AUTH_REQUEST)))
             .map { ImmutableClassDef.of(it) }
         val context = PatchContexts.of(kept.distinctBy { it.type })
-        val found = context.spotifyAppLogins()
+        val found = spotifyAppLogins()
         val names = found.map { "${it.definingClass}->${it.name}" }
 
         // The Notes music link and Meta's third party sign-in helper, each asking about Spotify.
@@ -77,7 +77,7 @@ class SpotifyAppLoginHookTest {
         for (each in found) {
             val method = context.mutableClassDefBy(each.definingClass).methods.single { it.toString() == each.toString() }
             val what = "$label ${method.definingClass}->${method.name}"
-            assertTrue("$what: asks about the Spotify app", context.loadsString(method, "com.spotify.music"))
+            assertTrue("$what: asks about the Spotify app", loadsString(method, "com.spotify.music"))
 
             val stock = method.code()
             val at = method.appInstalledChecks().single()
@@ -112,7 +112,7 @@ class SpotifyAppLoginHookTest {
             AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, null, null,
             ImmutableMethodImplementation(registers, emptyList(), null, null),
         ),
-    ).apply { addInstructionsWithLabels(0, body) }
+    ).apply { addInstructions(0, body) }
 
     @Test
     fun `a check over a register range hands on its first register`() {

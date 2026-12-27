@@ -7,6 +7,7 @@ package app.morphe.patches.instagram.direct.viewonce
 import app.morphe.ExtensionDex
 import app.morphe.PatchContexts
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patches.instagram.ContractRules
 import app.morphe.patches.instagram.direct.lock.HIDDEN_CHATS_TAP
 import app.morphe.patches.instagram.direct.lock.findHiddenChatsTouch
 import app.morphe.patches.instagram.direct.lock.hookHiddenChatsTouch
@@ -32,7 +33,6 @@ import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstructio
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction3rc
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -79,7 +79,7 @@ class ViewOnceZoomHookTest {
     /** Every touch reaches the zoom first thing, a yes answers it as handled, and a no runs Instagram's code. */
     @Test
     fun everyTouchReachesTheZoomFirstThingInTheActivity() {
-        val touch = PatchContexts.of(listOf(activity())).findViewOnceZoomTouch()
+        val touch = PatchContexts.of(listOf(activity())).let { _ -> findViewOnceZoomTouch() }
         hookViewOnceZoom(touch)
 
         val code = touch.implementation!!.instructions.toList()
@@ -98,8 +98,8 @@ class ViewOnceZoomHookTest {
     @Test
     fun withTapToPlayAndTheOtherTouchHooksTheyChain() {
         val context = PatchContexts.of(listOf(activity(tapClock = true)))
-        hookHiddenChatsTouch(context.findHiddenChatsTouch())
-        val touch = context.findViewOnceZoomTouch()
+        hookHiddenChatsTouch(findHiddenChatsTouch())
+        val touch = findViewOnceZoomTouch()
         hookViewOnceZoom(touch)
 
         val code = touch.implementation!!.instructions.toList()
@@ -113,19 +113,19 @@ class ViewOnceZoomHookTest {
     @Test
     fun aSecondHookFailsAndTheMarkGoesInWithoutIt() {
         val context = PatchContexts.of(listOf(activity()))
-        hookViewOnceZoom(context.findViewOnceZoomTouch())
-        refuses("already calls the zoom") { context.findViewOnceZoomTouch() }
-        assertFalse("the optional part answers no rather than failing the patch", context.addViewOnceZoom())
+        hookViewOnceZoom(findViewOnceZoomTouch())
+        refuses("already calls the zoom") { findViewOnceZoomTouch() }
+        assertFalse("the optional part answers no rather than failing the patch", addViewOnceZoom())
     }
 
     @Test
     fun anActivityWithNoLocalFailsTheZoom() = refuses("no local register") {
-        PatchContexts.of(listOf(activity(locals = 0))).findViewOnceZoomTouch()
+        PatchContexts.of(listOf(activity(locals = 0))).let { _ -> findViewOnceZoomTouch() }
     }
 
     @Test
     fun noActivityFailsTheZoom() = refuses("this build has no") {
-        PatchContexts.of(emptyList()).findViewOnceZoomTouch()
+        PatchContexts.of(emptyList()).let { _ -> findViewOnceZoomTouch() }
     }
 
     /** The zoom adds no call to a save, a download, a file or the network, and writes no field of Instagram. */
@@ -147,7 +147,7 @@ class ViewOnceZoomHookTest {
     /** The DexDiff rule holding the hook to IgFragmentActivity.dispatchTouchEvent is in the contracts. */
     @Test
     fun theContractHoldsTheHook() {
-        val contracts = File("../scripts/injected-mutation-contracts.txt").takeIf { it.isFile } ?: File("scripts/injected-mutation-contracts.txt")
+        val contracts = ContractRules
         val rule = "once-call $VIEW_ONCE_ZOOM in instance (Landroid/view/MotionEvent;)Z holding dispatchTouchEvent"
         assertTrue("no rule: $rule", contracts.readLines().any { it.trim() == rule })
     }

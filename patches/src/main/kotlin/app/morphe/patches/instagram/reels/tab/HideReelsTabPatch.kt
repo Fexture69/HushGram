@@ -6,9 +6,11 @@ package app.morphe.patches.instagram.reels.tab
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.instagram.misc.extension.EXTENSION_PACKAGE
 import app.morphe.patches.instagram.misc.extension.classesHolding
@@ -76,18 +78,22 @@ internal const val SESSION = "Lcom/instagram/common/session/UserSession;"
  * two tabs that can start the stack again. Each asks the extension, which answers with the Start tab
  * while Home is off the bar.
  *
+ * Hide the tab bar with one tab left adds two, see LoneTabBarTargets: the main activity's methods that
+ * take the visibility its tab bar is to have hand it to the extension first, which answers GONE while
+ * the switches leave one tab on the bar, so Instagram hides the bar and lays its screens out without it.
+ *
  * In the default selection with its switch off, so the tab bar stays as it was until the reader turns it
  * on.
  */
 @Suppress("unused")
-val hideReelsTabPatch = bytecodePatch(
+val hideReelsTabPatch = patch(
     name = "Hide the Reels tab",
     description = "Takes the Reels tab off the tab bar and brings Tab order, which puts your tabs in the order you pick. " +
         "It also brings Show the Activity tab, which puts Activity on the bar, and the buttons for Home's header. " +
         "Reels in your feed and reels people send you still open. A second switch, Show the Reels tab, puts it back after Home " +
         "when Instagram built your bar without one, and Hide wins if both are on. Restart Instagram to see the change. " +
         "Starts off. Turn it on in HushGram settings > Tab bar. " +
-        "Under Tab bar, switches do the same for Home, Search, Create, Messages and Profile, one takes the unread count off the Messages button, one puts Messages on the bar when Instagram left it off, switches take the Create and notifications buttons off Home's header, others add a Search, Messages, Ghost mode or menu button to it or put Instagram's logo in its middle, two center the name at the top of profiles and the title on other screens, and another picks the tab Instagram opens on.",
+        "Under Tab bar, switches do the same for Home, Search, Create, Messages and Profile, one hides the whole bar once only one tab is left, one takes the unread count off the Messages button, one puts Messages on the bar when Instagram left it off, switches take the Create and notifications buttons off Home's header, others add a Search, Messages, Ghost mode or menu button to it or put Instagram's logo in its middle, two center the name at the top of profiles and the title on other screens, and another picks the tab Instagram opens on.",
 ) {
     // Most of its switches sit under Tab bar, as the glass tab bar's do, and Reels was past 15 patches.
     category("Interface")
@@ -106,6 +112,7 @@ val hideReelsTabPatch = bytecodePatch(
         val search = findSearchButton(tabs)
         val home = findHomeTab(tabs)
         val badge = findMessagesBadge()
+        val loneBar = findLoneTabBar()
         // Log out in Home's menu is left out alone when a build moved Instagram's own Log out.
         val logout = findHomeLogout()
         hideReelsTab(tabs)
@@ -114,13 +121,14 @@ val hideReelsTabPatch = bytecodePatch(
         addSearchButton(search)
         hideHomeTab(home)
         hideMessagesBadge(badge)
+        hideLoneTabBar(loneBar)
         logout?.let { writeHomeLogout(it) }
         enableStatus("reelsTab")
     }
 }
 
 /** Checks the three hooks [found], then writes them. A build that fails any check is left as it was. */
-internal fun BytecodePatchContext.hideReelsTab(found: ReelsTabHooks = findReelsTab()) {
+internal fun hideReelsTab(found: ReelsTabHooks = findReelsTab()) {
     val builder = mutable(found.builder)
     val home = mutable(found.home)
     val switch = mutable(found.switch)
@@ -154,7 +162,7 @@ internal class ReelsTabHooks(
     val pagerStart: FlagLoad,
 )
 
-internal fun BytecodePatchContext.findReelsTab(): ReelsTabHooks {
+internal fun findReelsTab(): ReelsTabHooks {
     val enums = mutableListOf<ClassDef>()
     val hosts = mutableListOf<Method>()
     val holders = (classesHolding(REELS, REELS_MODULE) + classesHolding(TAB_HOST_STATE)).mapTo(HashSet()) { it.type }
@@ -266,7 +274,7 @@ private fun askBefore(method: MutableMethod, index: Int, register: Int, tabType:
 
 private fun refuse(detail: String): Nothing = throw PatchException("$PATCH: $detail")
 
-private fun BytecodePatchContext.mutable(method: Method): MutableMethod =
+private fun mutable(method: Method): MutableMethod =
     mutableClassDefBy(method.definingClass).methods.single { it.sameAs(method) }
 
 private fun MutableMethod.labelled(index: Int): Boolean =
