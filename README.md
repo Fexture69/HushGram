@@ -33,7 +33,7 @@ This project has no connection to Meta or to the Morphe project. Neither endorse
 ## Install
 
 1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager) 2.12.0 or newer.
-2. Add this fork as a patch source by opening [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram) on your phone. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/Fexture69/HushGram` (or `github.com/Fexture69/HushGram/tree/Hi` for a specific branch). Use HushGram as your only Instagram source (disable or remove upstream `SysAdminDoc/HushGram` if installed), since mixing two Instagram sources can stop patching.
+2. Add this fork as a patch source by opening [this link](https://morphe.software/add-source?github=Fexture69%2FHushGram) on your phone. Or in Manager open **Sources**, tap **+**, choose **Remote** and enter `github.com/Fexture69/HushGram`. Use HushGram as your only Instagram source (disable or remove upstream `SysAdminDoc/HushGram` if installed), since mixing two Instagram sources can stop patching.
 3. Get Instagram 460.0.0.45.74 from APKMirror. Take [the bundle labelled (arm64-v8a) (320-640dpi) (Android 9.0+), build 386614099](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-45-74-release/). Older 32-bit phones take the armeabi-v7a bundle, build 386614098, and x86 emulators the x86 one, build 386614100 (see [Supported Instagram builds](#supported-instagram-builds)).
 4. Uninstall the Instagram you got from the Play Store. The patched app is signed with your own key, so Android won't install it over Meta's. Uninstalling signs you out, so have your password and two-factor codes ready. On a rooted phone, Manager's Root Mount can lay HushGram over the Play Store app instead, and you stay signed in.
 5. In Morphe Manager, pick the Instagram file, keep the default patch selection or change it, and patch.
@@ -84,16 +84,8 @@ This fork is [SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram) plu
 
 | Patch | Change |
 |---|---|
-| **Read messages without the seen receipt** | Also clears the sent and reply seen receipts, so answering or liking a message doesn't hand back the read receipt you were hiding. |
 | **Phone layout on big screens** | The foldable hinge check accepts the spoofed device's `hasSystemFeature`, so a spoofed model keeps the layout it claims. |
-| **Hide live reels** | Its switch sits under **Ads** here instead of **Reels**. |
-
-### Features behind those patches
-
-- **Ghost mode**: Block likes, replies and posts while it's on, so post likes, reel likes, double-tap likes, comments, story replies, new posts and link shares are held back with an on-screen toast. And mark a story seen only when you like or reply, leaving every other view anonymous.
-- **Inbox**: Primary and General tabs on personal accounts, chat groups from a long press on Messages, and copyable links from automated account chat buttons.
-- **Media quality**: 10-bit HLG HDR kept on Android 13+ video uploads, Ultra HDR gain maps kept on Android 14+ photo posts, and Select all across the grids in Your activity.
-- **Interface**: glass tab bar styling with custom tint colours (Material You wallpaper colours and AMOLED black included), the liquid glass look with Search in the floating pill, and high-DPI tab icons that stay crisp when enlarged.
+| **Hide live reels** | Categorized under **Ads** in Expert mode instead of **Reels**. |
 
 ## Patches
 
@@ -434,10 +426,10 @@ Meta signs genuine Instagram builds with one of two certificates, and Morphe Man
 
 ## Verify a download
 
-Each [release](https://github.com/SysAdminDoc/HushGram/releases) ships `SHA256SUMS.txt` beside the bundle. Every line is a SHA-256 hash, two spaces and a file name, and it covers the `.mpp` bundle, its SBOM (`.cdx.json`) and the release receipt. Download them from the same tag and compare:
+Each [release](https://github.com/Fexture69/HushGram/releases) ships `bundle.sha256` beside the `.mpp` bundle, its SBOM (`.cdx.json`) and `patches-bundle.json`. Download them from the same tag and compare:
 
 ```bash
-sha256sum -c SHA256SUMS.txt --ignore-missing
+sha256sum -c bundle.sha256 --ignore-missing
 ```
 
 On Windows, `Get-FileHash -Algorithm SHA256 .\patches-<version>.mpp` prints the hash to compare with the bundle's line.
@@ -451,7 +443,6 @@ HushGram doesn't collect anything and has no server. It opens connections itself
 - `ko-fi.com`, for the Support HushGram row at the end of settings, again only when you tap it.
 - `help.instagram.com`, for Instagram's page on suspended accounts and appeals. The link sits under If your account gets suspended in settings and opens in your browser when you tap it.
 - `www.instagram.com`, in the link Send downloads to another app hands to the app you pick, in the profile links See who a story mentions opens inside Instagram, and for the VP9 question above.
-- `help.instagram.com`, for the help link in `If your account gets suspended` at the bottom of settings. It opens in your browser, only when you tap it.
 
 The diagnostic report stays on your phone until you copy or share it yourself.
 
