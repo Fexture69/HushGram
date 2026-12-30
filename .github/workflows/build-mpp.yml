@@ -6,6 +6,7 @@ on:
       - main
     paths-ignore:
       - '**.md'
+      - 'patches-bundle.json'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/FUNDING.yml'
   schedule:
@@ -72,13 +73,17 @@ jobs:
           FULL_SHA=$(git rev-parse HEAD)
           SHORT_SHA=$(git rev-parse --short=7 HEAD)
           COMMIT_DATE=$(git show -s --format=%cI HEAD)
-          TAG="v${VERSION}-${SHORT_SHA}"
+          COMMIT_SUBJECT=$(git show -s --format=%s HEAD)
+          BUNDLE_VERSION="${VERSION}-${SHORT_SHA}"
+          TAG="v${BUNDLE_VERSION}"
           BUNDLE_NAME="patches-${VERSION}.mpp"
 
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "bundle_version=${BUNDLE_VERSION}" >> "$GITHUB_OUTPUT"
           echo "full_sha=${FULL_SHA}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
           echo "commit_date=${COMMIT_DATE}" >> "$GITHUB_OUTPUT"
+          echo "commit_subject=${COMMIT_SUBJECT}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "bundle_name=${BUNDLE_NAME}" >> "$GITHUB_OUTPUT"
 
@@ -122,10 +127,12 @@ jobs:
           REPO: ${{ github.repository }}
           SOURCE_REPO: ${{ steps.source.outputs.repo }}
           VERSION: ${{ steps.meta.outputs.version }}
+          BUNDLE_VERSION: ${{ steps.meta.outputs.bundle_version }}
           TAG: ${{ steps.meta.outputs.tag }}
           SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
           FULL_SHA: ${{ steps.meta.outputs.full_sha }}
           COMMIT_DATE: ${{ steps.meta.outputs.commit_date }}
+          COMMIT_SUBJECT: ${{ steps.meta.outputs.commit_subject }}
           BUNDLE_NAME: ${{ steps.meta.outputs.bundle_name }}
         run: |
           set -euo pipefail
@@ -145,14 +152,14 @@ jobs:
           e = os.environ
           manifest = {
               "created_at": e["COMMIT_DATE"],
-              "description": "HushGram {} built from {}@{} ({}).".format(
-                  e["VERSION"], e["SOURCE_REPO"], e["SHORT_SHA"], e["FULL_SHA"]
+              "description": "HushGram {} built from {}@{} ({}): {}".format(
+                  e["VERSION"], e["SOURCE_REPO"], e["SHORT_SHA"], e["FULL_SHA"], e["COMMIT_SUBJECT"]
               ),
               "download_url": "https://github.com/{}/releases/download/{}/{}".format(
                   e["REPO"], e["TAG"], e["BUNDLE_NAME"]
               ),
               "signature_download_url": "",
-              "version": e["VERSION"],
+              "version": e["BUNDLE_VERSION"],
           }
           out = Path("patches/build/release/patches-bundle.json")
           out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -197,3 +204,23 @@ jobs:
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update patches-bundle.json for Morphe Manager
+        if: |
+          steps.meta.outputs.skip != 'true' &&
+          (github.event_name != 'workflow_dispatch' || inputs.publish_release == true)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          BUNDLE_VERSION: ${{ steps.meta.outputs.bundle_version }}
+        run: |
+          set -euo pipefail
+          FILE_SHA=$(gh api "repos/${REPO}/contents/patches-bundle.json?ref=main" --jq '.sha')
+          CONTENT_B64=$(base64 -w0 < patches/build/release/patches-bundle.json)
+          gh api -X PUT "repos/${REPO}/contents/patches-bundle.json" \
+            -f message="chore(bundle): update patches-bundle.json for ${TAG} [skip ci]" \
+            -f content="${CONTENT_B64}" \
+            -f sha="${FILE_SHA}" \
+            -f branch="main" \
+            --jq '.commit.sha'
