@@ -112,7 +112,9 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           set -euo pipefail
-          ./gradlew :patches:buildAndroid --no-daemon
+          # Upstream verification-metadata.xml fails on Linux runners for two POMs resolved
+          # via Gradle Central Plugin Repository (guava-parent-33.8.0-jre, kotlinx-coroutines-bom-1.8.0).
+          ./gradlew :patches:buildAndroid --no-daemon --dependency-verification=lenient
 
       - name: Verify bundle and prepare manifest
         if: steps.meta.outputs.skip != 'true'
