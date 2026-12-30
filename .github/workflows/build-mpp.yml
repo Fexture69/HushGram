@@ -1,0 +1,197 @@
+name: Build HushGram .mpp Bundle
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
+  schedule:
+    # Daily check for new commits on upstream main (04:00 UTC)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Source repository to build from'
+        type: choice
+        options:
+          - upstream
+          - fork
+        default: upstream
+      publish_release:
+        description: 'Publish the built .mpp bundle as a GitHub Release'
+        type: boolean
+        default: true
+      force_release:
+        description: 'Rebuild and update release even if this commit was already released'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build .mpp Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Determine source repository
+        id: source
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || \
+             ([ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.source }}" != "fork" ]); then
+            echo "repo=SysAdminDoc/HushGram" >> "$GITHUB_OUTPUT"
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          else
+            echo "repo=${{ github.repository }}" >> "$GITHUB_OUTPUT"
+            echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.source.outputs.repo }}
+          ref: ${{ steps.source.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Read version and check existing release
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(grep -E '^version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2 | tr -d '[:space:]')
+          FULL_SHA=$(git rev-parse HEAD)
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          COMMIT_DATE=$(git show -s --format=%cI HEAD)
+          TAG="v${VERSION}-${SHORT_SHA}"
+          BUNDLE_NAME="patches-${VERSION}.mpp"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "full_sha=${FULL_SHA}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "commit_date=${COMMIT_DATE}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "bundle_name=${BUNDLE_NAME}" >> "$GITHUB_OUTPUT"
+
+          SKIP="false"
+          if [ "${{ github.event_name }}" = "schedule" ] || \
+             ([ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_release }}" != "true" ] && [ "${{ inputs.publish_release }}" = "true" ]); then
+            if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+              echo "Release ${TAG} already exists in ${{ github.repository }}. Skipping build."
+              SKIP="true"
+            fi
+          fi
+          echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
+
+          echo "Source: ${{ steps.source.outputs.repo }}@${SHORT_SHA} (version ${VERSION}, tag ${TAG}, skip=${SKIP})"
+
+      - name: Set up JDK 21
+        if: steps.meta.outputs.skip != 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Make gradlew executable
+        if: steps.meta.outputs.skip != 'true'
+        run: chmod +x gradlew
+
+      - name: Build .mpp bundle
+        if: steps.meta.outputs.skip != 'true'
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          set -euo pipefail
+          ./gradlew :patches:buildAndroid --no-daemon
+
+      - name: Verify bundle and prepare manifest
+        if: steps.meta.outputs.skip != 'true'
+        env:
+          REPO: ${{ github.repository }}
+          SOURCE_REPO: ${{ steps.source.outputs.repo }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          FULL_SHA: ${{ steps.meta.outputs.full_sha }}
+          COMMIT_DATE: ${{ steps.meta.outputs.commit_date }}
+          BUNDLE_NAME: ${{ steps.meta.outputs.bundle_name }}
+        run: |
+          set -euo pipefail
+          BUNDLE_PATH="patches/build/release/${BUNDLE_NAME}"
+          if [ ! -f "$BUNDLE_PATH" ]; then
+            echo "::error::Expected bundle not found at ${BUNDLE_PATH}"
+            ls -la patches/build/release/ || true
+            exit 1
+          fi
+
+          ls -lh patches/build/release/
+          echo "SHA-256: $(cat patches/build/release/bundle.sha256)"
+
+          python3 -c '
+          import json, os
+          from pathlib import Path
+          e = os.environ
+          manifest = {
+              "created_at": e["COMMIT_DATE"],
+              "description": "HushGram {} built from {}@{} ({}).".format(
+                  e["VERSION"], e["SOURCE_REPO"], e["SHORT_SHA"], e["FULL_SHA"]
+              ),
+              "download_url": "https://github.com/{}/releases/download/{}/{}".format(
+                  e["REPO"], e["TAG"], e["BUNDLE_NAME"]
+              ),
+              "signature_download_url": "",
+              "version": e["VERSION"],
+          }
+          out = Path("patches/build/release/patches-bundle.json")
+          out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          '
+
+      - name: Upload workflow artifact
+        if: steps.meta.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hushgram-${{ steps.meta.outputs.tag }}
+          path: |
+            patches/build/release/*.mpp
+            patches/build/release/*.cdx.json
+            patches/build/release/bundle.sha256
+            patches/build/release/patches-bundle.json
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: |
+          steps.meta.outputs.skip != 'true' &&
+          (github.event_name != 'workflow_dispatch' || inputs.publish_release == true)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "HushGram ${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.short_sha }})"
+          body: |
+            Automated build of **${{ steps.source.outputs.repo }}** commit [`${{ steps.meta.outputs.short_sha }}`](https://github.com/${{ steps.source.outputs.repo }}/commit/${{ steps.meta.outputs.full_sha }}).
+
+            ### Assets
+            - `${{ steps.meta.outputs.bundle_name }}` — Morphe patch bundle
+            - `bundle.sha256` — SHA-256 checksum
+            - `patches-${{ steps.meta.outputs.version }}.cdx.json` — CycloneDX SBOM
+            - `patches-bundle.json` — bundle manifest
+          files: |
+            patches/build/release/*.mpp
+            patches/build/release/*.cdx.json
+            patches/build/release/bundle.sha256
+            patches/build/release/patches-bundle.json
+          draft: false
+          prerelease: false
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
