@@ -1,4 +1,4 @@
-name: Build HushGram .mpp Bundle
+name: Sync Upstream & Build HushGram .mpp Bundle
 
 on:
   push:
@@ -10,19 +10,16 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/FUNDING.yml'
   schedule:
-    # Daily check for new commits on upstream main (04:00 UTC)
-    - cron: '0 4 * * *'
+    # Check upstream every 6 hours; skips build if upstream has no new commits
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
-      source:
-        description: 'Source repository to build from'
-        type: choice
-        options:
-          - upstream
-          - fork
-        default: upstream
+      sync_upstream:
+        description: 'Sync fork main branch with SysAdminDoc/HushGram:main before building'
+        type: boolean
+        default: true
       publish_release:
-        description: 'Publish the built .mpp bundle as a GitHub Release'
+        description: 'Publish the built .mpp bundle as a GitHub Release and update patches-bundle.json'
         type: boolean
         default: true
       force_release:
@@ -32,36 +29,98 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build .mpp Bundle
+  sync-and-build:
+    name: Sync & Build .mpp Bundle
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
-      - name: Determine source repository
-        id: source
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || \
-             ([ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.source }}" != "fork" ]); then
-            echo "repo=SysAdminDoc/HushGram" >> "$GITHUB_OUTPUT"
-            echo "ref=main" >> "$GITHUB_OUTPUT"
-          else
-            echo "repo=${{ github.repository }}" >> "$GITHUB_OUTPUT"
-            echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Checkout source
+      - name: Checkout fork main
         uses: actions/checkout@v4
         with:
-          repository: ${{ steps.source.outputs.repo }}
-          ref: ${{ steps.source.outputs.ref }}
+          ref: main
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync fork with upstream (SysAdminDoc/HushGram:main)
+        id: sync
+        run: |
+          set -euo pipefail
+
+          SHOULD_SYNC="true"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.sync_upstream }}" != "true" ]; then
+            SHOULD_SYNC="false"
+          fi
+
+          git remote add upstream https://github.com/SysAdminDoc/HushGram.git 2>/dev/null \
+            || git remote set-url upstream https://github.com/SysAdminDoc/HushGram.git
+
+          if [ "$SHOULD_SYNC" = "true" ]; then
+            git fetch upstream main
+            UPSTREAM_SHA=$(git rev-parse upstream/main)
+            UPSTREAM_SHORT=$(git rev-parse --short=7 upstream/main)
+            BEHIND=$(git rev-list --count HEAD..upstream/main)
+
+            echo "Upstream main: ${UPSTREAM_SHORT} (${UPSTREAM_SHA}), fork behind by ${BEHIND} commit(s)."
+
+            if [ "$BEHIND" -gt 0 ]; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+              if ! git merge --no-commit --no-ff -X theirs upstream/main; then
+                echo "Merge had non-content conflicts; resolving in favor of upstream/main..."
+                while IFS= read -r f; do
+                  [ -z "$f" ] && continue
+                  if git cat-file -e "upstream/main:${f}" 2>/dev/null; then
+                    git checkout upstream/main -- "$f"
+                  else
+                    git rm -f "$f"
+                  fi
+                done < <(git diff --name-only --diff-filter=U)
+              fi
+
+              # Preserve fork workflow files (GITHUB_TOKEN cannot push workflow changes)
+              # and keep the current Morphe Manager manifest intact until the new build succeeds.
+              git checkout HEAD -- .github/workflows/ patches-bundle.json
+              git diff --cached --name-only --diff-filter=A -- .github/workflows/ | xargs -r git rm -f --
+
+              if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+                echo "::error::Unresolved merge conflicts remain:"
+                git diff --name-only --diff-filter=U
+                git merge --abort || true
+                exit 1
+              fi
+
+              git commit --no-edit -m "chore(sync): sync with SysAdminDoc/HushGram@${UPSTREAM_SHORT} [skip ci]"
+              git push origin HEAD:main
+              echo "synced=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "Fork main is already up to date with upstream/main."
+              echo "synced=false" >> "$GITHUB_OUTPUT"
+            fi
+
+            echo "source_repo=SysAdminDoc/HushGram" >> "$GITHUB_OUTPUT"
+            echo "source_sha=${UPSTREAM_SHA}" >> "$GITHUB_OUTPUT"
+            echo "source_short=${UPSTREAM_SHORT}" >> "$GITHUB_OUTPUT"
+            echo "source_date=$(git show -s --format=%cI upstream/main)" >> "$GITHUB_OUTPUT"
+            echo "source_subject=$(git show -s --format=%s upstream/main)" >> "$GITHUB_OUTPUT"
+          else
+            HEAD_SHA=$(git rev-parse HEAD)
+            HEAD_SHORT=$(git rev-parse --short=7 HEAD)
+            echo "Skipping upstream sync; building fork HEAD ${HEAD_SHORT}."
+            echo "synced=false" >> "$GITHUB_OUTPUT"
+            echo "source_repo=${{ github.repository }}" >> "$GITHUB_OUTPUT"
+            echo "source_sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
+            echo "source_short=${HEAD_SHORT}" >> "$GITHUB_OUTPUT"
+            echo "source_date=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
+            echo "source_subject=$(git show -s --format=%s HEAD)" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Read version and check existing release
         id: meta
@@ -70,20 +129,13 @@ jobs:
         run: |
           set -euo pipefail
           VERSION=$(grep -E '^version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2 | tr -d '[:space:]')
-          FULL_SHA=$(git rev-parse HEAD)
-          SHORT_SHA=$(git rev-parse --short=7 HEAD)
-          COMMIT_DATE=$(git show -s --format=%cI HEAD)
-          COMMIT_SUBJECT=$(git show -s --format=%s HEAD)
+          SHORT_SHA="${{ steps.sync.outputs.source_short }}"
           BUNDLE_VERSION="${VERSION}-${SHORT_SHA}"
           TAG="v${BUNDLE_VERSION}"
           BUNDLE_NAME="patches-${VERSION}.mpp"
 
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "bundle_version=${BUNDLE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "full_sha=${FULL_SHA}" >> "$GITHUB_OUTPUT"
-          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-          echo "commit_date=${COMMIT_DATE}" >> "$GITHUB_OUTPUT"
-          echo "commit_subject=${COMMIT_SUBJECT}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "bundle_name=${BUNDLE_NAME}" >> "$GITHUB_OUTPUT"
 
@@ -97,7 +149,7 @@ jobs:
           fi
           echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
 
-          echo "Source: ${{ steps.source.outputs.repo }}@${SHORT_SHA} (version ${VERSION}, tag ${TAG}, skip=${SKIP})"
+          echo "Target: ${{ steps.sync.outputs.source_repo }}@${SHORT_SHA} (version=${VERSION}, tag=${TAG}, synced=${{ steps.sync.outputs.synced }}, skip=${SKIP})"
 
       - name: Set up JDK 21
         if: steps.meta.outputs.skip != 'true'
@@ -125,14 +177,14 @@ jobs:
         if: steps.meta.outputs.skip != 'true'
         env:
           REPO: ${{ github.repository }}
-          SOURCE_REPO: ${{ steps.source.outputs.repo }}
+          SOURCE_REPO: ${{ steps.sync.outputs.source_repo }}
           VERSION: ${{ steps.meta.outputs.version }}
           BUNDLE_VERSION: ${{ steps.meta.outputs.bundle_version }}
           TAG: ${{ steps.meta.outputs.tag }}
-          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
-          FULL_SHA: ${{ steps.meta.outputs.full_sha }}
-          COMMIT_DATE: ${{ steps.meta.outputs.commit_date }}
-          COMMIT_SUBJECT: ${{ steps.meta.outputs.commit_subject }}
+          SHORT_SHA: ${{ steps.sync.outputs.source_short }}
+          FULL_SHA: ${{ steps.sync.outputs.source_sha }}
+          COMMIT_DATE: ${{ steps.sync.outputs.source_date }}
+          COMMIT_SUBJECT: ${{ steps.sync.outputs.source_subject }}
           BUNDLE_NAME: ${{ steps.meta.outputs.bundle_name }}
         run: |
           set -euo pipefail
@@ -185,9 +237,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "HushGram ${{ steps.meta.outputs.version }} (${{ steps.meta.outputs.short_sha }})"
+          target_commitish: main
+          name: "HushGram ${{ steps.meta.outputs.version }} (${{ steps.sync.outputs.source_short }})"
           body: |
-            Automated build of **${{ steps.source.outputs.repo }}** commit [`${{ steps.meta.outputs.short_sha }}`](https://github.com/${{ steps.source.outputs.repo }}/commit/${{ steps.meta.outputs.full_sha }}).
+            Automated build of **${{ steps.sync.outputs.source_repo }}** commit [`${{ steps.sync.outputs.source_short }}`](https://github.com/${{ steps.sync.outputs.source_repo }}/commit/${{ steps.sync.outputs.source_sha }}).
 
             ### Assets
             - `${{ steps.meta.outputs.bundle_name }}` — Morphe patch bundle
@@ -213,9 +266,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           TAG: ${{ steps.meta.outputs.tag }}
-          BUNDLE_VERSION: ${{ steps.meta.outputs.bundle_version }}
         run: |
           set -euo pipefail
+          if cmp -s patches-bundle.json patches/build/release/patches-bundle.json; then
+            echo "patches-bundle.json is already up to date for ${TAG}; skipping commit."
+            exit 0
+          fi
           FILE_SHA=$(gh api "repos/${REPO}/contents/patches-bundle.json?ref=main" --jq '.sha')
           CONTENT_B64=$(base64 -w0 < patches/build/release/patches-bundle.json)
           gh api -X PUT "repos/${REPO}/contents/patches-bundle.json" \
