@@ -1,7 +1,7 @@
 {
-    "created_at":  "2026-12-30T16:10:42Z",
-    "description":  "HushGram 0.0.27 built from SysAdminDoc/HushGram@e78f23c (clean fork CI build).",
-    "download_url":  "https://github.com/Fexture69/HushGram/releases/download/v0.0.27-e37768e/patches-0.0.27.mpp",
-    "signature_download_url":  "",
-    "version":  "0.0.27-e37768e"
+  "created_at": "2026-12-30T12:31:00-05:00",
+  "description": "HushGram 0.0.28 built from SysAdminDoc/HushGram@74097a6 (74097a6cb49dbea4c3fc8810017fdd36d4cb4bf6): chore(release): prepare 0.0.28 for publication",
+  "download_url": "https://github.com/Fexture69/HushGram/releases/download/v0.0.28-74097a6/patches-0.0.28.mpp",
+  "signature_download_url": "",
+  "version": "0.0.28-74097a6"
 }
